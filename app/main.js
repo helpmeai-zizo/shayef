@@ -876,7 +876,10 @@ function settings() {
   return {
     version: app.getVersion(),
     packaged: app.isPackaged,
-    automaticUpdates: config.automaticUpdates !== false,
+    // Upstream publishes to its own repository. An automatic update would
+    // replace this build with the English upstream one, so it is off unless
+    // he turns it on.
+    automaticUpdates: config.automaticUpdates === true,
     updatesItself: updates.installs(),
     updateProgress,
     provider: connection,
@@ -1902,7 +1905,7 @@ function stop(message = "") {
   voice = busy = holding = false;
   visibility?.cancelFocus?.();
   visibility?.restore(false);
-  presence?.setToolTip("Opensky");
+  presence?.setToolTip("شايف");
   globalShortcut.unregister("Escape");
   ui("reset");
   if (blocked) {
@@ -1953,7 +1956,7 @@ function finish(message, kind = "done") {
   guard.reset(numbers.active, { keepWarm: true });
   restPointer();
   visibility?.restore();
-  presence?.setToolTip(voice ? listeningTip() : "Opensky");
+  presence?.setToolTip(voice ? listeningTip() : "شايف");
   disarm();
   voiceHandoff = undefined;
   placed = undefined;
@@ -4120,7 +4123,9 @@ else
   app.whenReady().then(() => {
     startedAtLogin = login.launchedAtLogin();
     if (!waylandOnly) login.repair();
-    locale = language(app.getPreferredSystemLanguages()[0] || app.getLocale());
+    // This build speaks Arabic. The system language no longer decides it, and
+    // a language he picks himself still wins, so English is one choice away.
+    locale = "ar";
     // Arabic needs more room for the same sentence. 560 is 480 plus about
     // a sixth, which is how much longer Arabic runs at the bar's text size.
     layout.limit = locale === "ar" ? 560 : 480;
@@ -4152,6 +4157,11 @@ else
         console.warn("Could not read preferences. Using defaults.");
       }
     }
+    // Arabic is what this build starts on. A language he chose in Settings
+    // wins, so the switch is real and survives a restart; "auto" is not a
+    // choice of interface.
+    if (config.language && config.language !== "auto")
+      locale = language(config.language);
     packagedWhisper();
     useConnectorFolder(path.join(app.getPath("userData"), "connector"));
     // Voice works with every model here. Keep the choice of anyone who made one.

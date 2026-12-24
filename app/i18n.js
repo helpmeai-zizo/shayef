@@ -2762,13 +2762,13 @@ const arabic = {
   "Paused · Open the app in Wayland mode to type.":
     "متوقف · افتح التطبيق في وضع Wayland علشان تكتب.",
   "Opensky checks one picture of your screen on this computer, then discards it.":
-    "أوبنسكاي بياخد صورة واحدة لشاشتك على الجهاز ده، وبعدها بيمسحها.",
+    "شايف بياخد صورة واحدة لشاشتك على الجهاز ده، وبعدها بيمسحها.",
   "Check screen": "اتأكد من الشاشة",
   "Replace text in “{name}”?": "أستبدل النص اللي في «{name}»؟",
   "Choose an option for “{name}”?": "أختار حاجة من «{name}»؟",
   "Inside “{scope}”.": "جوه «{scope}».",
   "Opensky couldn’t confirm the change. Check the page before continuing.":
-    "أوبنسكاي ما اتأكدش من التغيير. بص على الصفحة قبل ما تكمّل.",
+    "شايف ما اتأكدش من التغيير. بص على الصفحة قبل ما تكمّل.",
   "Open a site first. Type “open browser” followed by its https:// address.":
     "افتح موقع الأول. اكتب «open browser» وبعدها عنوان https:// بتاعه.",
   "Keep one matching control in view and check its name.":
@@ -2790,7 +2790,7 @@ const arabic = {
   "That name is taken. Change it or press Escape to discard the draft.":
     "الاسم ده محجوز. غيّره أو دوس Escape علشان تمسح المسودة.",
   "Couldn’t save the workflow. Check that Opensky can write to its data folder.":
-    "ما قدرتش أحفظ الخطوات. اتأكد إن أوبنسكاي يقدر يكتب في فولدر البيانات بتاعه.",
+    "ما قدرتش أحفظ الخطوات. اتأكد إن شايف يقدر يكتب في فولدر البيانات بتاعه.",
   "Check the name and steps. Use {{text}} for typing. Escape discards the draft.":
     "اتأكد من الاسم والخطوات. استخدم {{text}} للنص اللي هيتكتب. Escape بيمسح المسودة.",
   "Type commands, then “review workflow”. Text and clicks become placeholders. Escape discards the draft.":
@@ -2808,7 +2808,7 @@ const arabic = {
   Cancelled: "اتلغى",
   "Paused · Waiting for a new screen.": "متوقف · مستني شاشة جديدة.",
   "Opensky did the first part, but can’t tell if it’s finished. Check the screen, then ask for the next step.":
-    "أوبنسكاي عمل الجزء الأول، بس مش متأكد إنه خلص. بص على الشاشة واطلب الخطوة اللي بعدها.",
+    "شايف عمل الجزء الأول، بس مش متأكد إنه خلص. بص على الشاشة واطلب الخطوة اللي بعدها.",
   "Your voice and the screen with the active window go to {service} until you stop.":
     "صوتك والشاشة اللي عليها النافذة الشغالة بيروحوا لـ{service} لحد ما توقف.",
   "Your voice and the screen with the active window go to {service} until you stop. This can cost money.":
@@ -2818,18 +2818,18 @@ const arabic = {
   "Encrypted on {computer}. Only ever sent to Google. On its free plan, Google may use what you send to improve its products.":
     "متشفر على {computer}. بيتبعت لجوجل بس. في خطتها المجانية، جوجل ممكن تستخدم اللي بتبعته علشان تحسّن منتجاتها.",
   "Checking for updates…": "بيتأكد من التحديثات…",
-  "Opensky is up to date": "أوبنسكاي محدّث",
+  "Opensky is up to date": "شايف محدّث",
   "You’re running {version}. No newer compatible download is available.":
     "انت شغال على {version}. مفيش نسخة أحدث متوافقة.",
-  "Opensky {version} is available": "فيه أوبنسكاي {version}",
+  "Opensky {version} is available": "فيه شايف {version}",
   "Current version {version}. Download the update now? You’ll choose when to restart.":
     "النسخة الحالية {version}. أنزّل التحديث دلوقتي؟ انت اللي هتختار امتى تعيد التشغيل.",
   "Current version {version}. Open the release page to update this installation manually.":
     "النسخة الحالية {version}. افتح صفحة الإصدارات علشان تحدّث النسخة دي بنفسك.",
   "Update downloaded": "التحديث اتنزل",
   "Stop what Opensky is doing, then check for updates again to restart.":
-    "وقّف اللي أوبنسكاي بيعمله، وبعدها اتأكد من التحديثات تاني علشان يعيد التشغيل.",
-  "Opensky {version} is ready": "أوبنسكاي {version} جاهز",
+    "وقّف اللي شايف بيعمله، وبعدها اتأكد من التحديثات تاني علشان يعيد التشغيل.",
+  "Opensky {version} is ready": "شايف {version} جاهز",
   "A session is active": "فيه جلسة شغالة",
   "Stop the session before restarting.": "وقّف الجلسة قبل إعادة التشغيل.",
   "Couldn’t complete the update": "التحديث ما كملش",
@@ -2849,13 +2849,13 @@ const arabic = {
   "Pick the best model on your plan": "اختار أحسن موديل في خطتك",
   "Needs to see the screen and answer quickly": "لازم يشوف الشاشة ويرد بسرعة",
   "Connecting ChatGPT": "بيوصل ChatGPT",
-  "Opensky handles each of these for you.": "أوبنسكاي بيعمل كل ده بدالك.",
+  "Opensky handles each of these for you.": "شايف بيعمل كل ده بدالك.",
   "{done} of {total} MB": "{done} من {total} ميجا",
   "{done} of {total} GB": "{done} من {total} جيجا",
   Added: "اتضاف",
   "ChatGPT is connected": "ChatGPT اتوصل",
   "Opensky picked {model}. You can change it in Settings.":
-    "أوبنسكاي اختار {model}. تقدر تغيّره من الإعدادات.",
+    "شايف اختار {model}. تقدر تغيّره من الإعدادات.",
   "Enough memory": "الذاكرة كفاية",
   "Enough storage": "المساحة كفاية",
   "Good at questions and simple steps. ChatGPT does better at longer tasks.":
@@ -2875,25 +2875,25 @@ const arabic = {
   "Check again": "اتأكد تاني",
   Resume: "كمّل التنزيل",
   "This needs the Opensky app for macOS or Windows. Connect Ollama or another server instead.":
-    "ده محتاج تطبيق أوبنسكاي على ماك أو ويندوز. وصّل Ollama أو سيرفر تاني بداله.",
+    "ده محتاج تطبيق شايف على ماك أو ويندوز. وصّل Ollama أو سيرفر تاني بداله.",
   "This model needs more memory than {computer} has. ChatGPT or an API key works well here.":
     "الموديل ده محتاج ذاكرة أكتر من اللي في {computer}. ChatGPT أو مفتاح API بيشتغلوا كويس هنا.",
   "Paste a key": "الصق المفتاح",
   "Checking…": "بيتأكد…",
   "Not accepted": "مش مقبول",
   "Encrypted on {computer}. Only ever sent to {service}, never to Opensky.":
-    "متشفر على {computer}. بيتبعت لـ{service} بس، ومش بيوصل لأوبنسكاي.",
+    "متشفر على {computer}. بيتبعت لـ{service} بس، ومش بيوصل لشايف.",
   "Encrypted on {computer}. Only ever sent to the service it belongs to.":
     "متشفر على {computer}. بيتبعت للخدمة بتاعته بس.",
   "A few services use keys like this. Which one is yours from?":
     "فيه خدمات بتستخدم مفاتيح زي دي. مفتاحك من أنهي واحدة؟",
   "Opensky doesn’t recognize this key. It works with keys from":
-    "أوبنسكاي مش عارف المفتاح ده. بيشتغل بمفاتيح من",
+    "شايف مش عارف المفتاح ده. بيشتغل بمفاتيح من",
   "Works with keys from these. Choose one to get a key.":
     "بيشتغل بمفاتيح من دول. اختار واحدة تجيب منها مفتاح.",
   "Paste your API key": "الصق مفتاح API بتاعك",
   "Opensky works out who it’s from and suggests a model. You’ll find more in Settings.":
-    "أوبنسكاي هيعرف المفتاح منين ويقترح موديل. فيه أكتر في الإعدادات.",
+    "شايف هيعرف المفتاح منين ويقترح موديل. فيه أكتر في الإعدادات.",
   "Server address": "عنوان السيرفر",
   "Key, only if your server needs one": "المفتاح، بس لو سيرفرك محتاجه",
   Connect: "وصّل",
@@ -2916,9 +2916,9 @@ const arabic = {
   "Anything that speaks the OpenAI API works, like Ollama, LM Studio or vLLM.":
     "أي حاجة بتتكلم OpenAI API بتشتغل، زي Ollama أو LM Studio أو vLLM.",
   "Off. Opensky can explain and point, but can’t click.":
-    "مقفول. أوبنسكاي يشرح ويشاور، بس مش بيدوس.",
+    "مقفول. شايف يشرح ويشاور، بس مش بيدوس.",
   "Off. Opensky can’t find things on your screen.":
-    "مقفول. أوبنسكاي مش بيلاقي حاجة على شاشتك.",
+    "مقفول. شايف مش بيلاقي حاجة على شاشتك.",
   "Continue for now": "كمّل دلوقتي",
   "Open System Settings": "افتح إعدادات النظام",
   "Choose a screen": "اختار شاشة",
@@ -2949,7 +2949,7 @@ const arabic = {
   "No AI yet.": "لسه مفيش ذكاء اصطناعي.",
   "Screen access": "الوصول للشاشة",
   "Screen access is off.": "الوصول للشاشة مقفول.",
-  "Opensky is ready": "أوبنسكاي جاهز",
+  "Opensky is ready": "شايف جاهز",
   "Press {keys} whenever you need it. It’s also in your menu bar and Dock.":
     "دوس {keys} وقت ما تحتاجه. موجود كمان في شريط القوائم والـ Dock.",
   "Press {keys} whenever you need it. It’s also in your tray and taskbar.":
@@ -2958,7 +2958,7 @@ const arabic = {
     "افتحه من شريط الأدوات وقت ما تحتاجه.",
   "Open it from the menu bar whenever you need it.":
     "افتحه من شريط القوائم وقت ما تحتاجه.",
-  "Start using Opensky": "ابدأ استخدم أوبنسكاي",
+  "Start using Opensky": "ابدأ استخدم شايف",
   "Voice couldn’t start. You can skip this and type, then try again later.":
     "الصوت ما اشتغلش. تقدر تعدّي دي وتكتب، وتجرّب تاني بعدين.",
   "Heard {words}. Now try {phrase}.": "سمع {words}. جرّب {phrase} دلوقتي.",
@@ -2968,19 +2968,19 @@ const arabic = {
   "There it is": "أهو ده",
   "Same keys to hide it. You can pick a different shortcut in Settings.":
     "نفس المفاتيح تخفيه. تقدر تختار اختصار تاني من الإعدادات.",
-  "No answer, so Opensky stopped": "مفيش رد، فأوبنسكاي وقف",
+  "No answer, so Opensky stopped": "مفيش رد، فشايف وقف",
   Stopped: "اتوقف",
   "Opensky waits 24 seconds, then cancels to be safe.":
-    "أوبنسكاي بيستنى ٢٤ ثانية، وبعدها بيلغي علشان الأمان.",
+    "شايف بيستنى ٢٤ ثانية، وبعدها بيلغي علشان الأمان.",
   "Everything is still as it was, in case you cancelled by accident.":
     "كل حاجة زي ما هي، لو كنت لغيت بالغلط.",
   Discard: "امسح",
   "Ask me again": "اسألني تاني",
   "Did that work?": "ده نفع؟",
   "Opensky couldn’t confirm the result. It stopped to avoid a second click.":
-    "أوبنسكاي ما اتأكدش من النتيجة. وقف علشان ما يدوسش مرتين.",
+    "شايف ما اتأكدش من النتيجة. وقف علشان ما يدوسش مرتين.",
   "Look again": "بص تاني",
-  "Getting Opensky {version}": "بيجيب أوبنسكاي {version}",
+  "Getting Opensky {version}": "بيجيب شايف {version}",
   "It restarts in a few seconds and keeps your settings.":
     "هيعيد التشغيل بعد كام ثانية وإعداداتك هتفضل زي ما هي.",
   Restart: "إعادة التشغيل",
@@ -2999,7 +2999,7 @@ const arabic = {
   "There isn’t enough free space for the ChatGPT connector.":
     "مفيش مساحة فاضية كفاية لموصل ChatGPT.",
   "The ChatGPT connector didn’t arrive intact, so Opensky threw it away. Try again.":
-    "موصل ChatGPT وصل ناقص، فأوبنسكاي رماه. جرّب تاني.",
+    "موصل ChatGPT وصل ناقص، فشايف رماه. جرّب تاني.",
   "The ChatGPT connector couldn’t be downloaded. Check your internet connection.":
     "موصل ChatGPT ما اتنزّلش. اتأكد من النت.",
   "Sign-in timed out. Try again.": "الدخول خد وقت زيادة. جرّب تاني.",
@@ -3007,11 +3007,11 @@ const arabic = {
   "Sign-in cancelled.": "الدخول اتلغى.",
   "Turn on Voice first.": "شغّل الصوت الأول.",
   "That setting couldn’t be changed.": "الإعداد ده ما اتغيرش.",
-  "Opensky couldn’t see the screen.": "أوبنسكاي ما قدرش يشوف الشاشة.",
+  "Opensky couldn’t see the screen.": "شايف ما قدرش يشوف الشاشة.",
   "Opensky couldn’t see the screen. Check screen capture in Windows Settings.":
-    "أوبنسكاي ما قدرش يشوف الشاشة. اتأكد من تصوير الشاشة في إعدادات ويندوز.",
+    "شايف ما قدرش يشوف الشاشة. اتأكد من تصوير الشاشة في إعدادات ويندوز.",
   "Opensky can’t turn this language into text on this computer yet. Type instead, or choose another language.":
-    "أوبنسكاي لسه ما يقدرش يحوّل اللغة دي لنص على الجهاز ده. اكتب بدالها، أو اختار لغة تانية.",
+    "شايف لسه ما يقدرش يحوّل اللغة دي لنص على الجهاز ده. اكتب بدالها، أو اختار لغة تانية.",
   "Your plan has no model that can see the screen yet.":
     "خطتك مفيش فيها موديل بيشوف الشاشة لسه.",
   "None of its models can see pictures. Load one that can, or type its name.":
@@ -3057,12 +3057,12 @@ const arabic = {
   "Your server": "سيرفرك",
   "On-device AI": "ذكاء على الجهاز",
   "Use another AI": "استخدم ذكاء تاني",
-  "Opensky can’t hear you": "أوبنسكاي مش سامعك",
+  "Opensky can’t hear you": "شايف مش سامعك",
   "Check that the microphone is on and that Opensky may use it. You can still type.":
-    "اتأكد إن المايك شغال وإن أوبنسكاي مسموح له يستخدمه. تقدر تكتب برضه.",
-  "Opensky isn’t allowed to click": "أوبنسكاي مش مسموح له يدوس",
+    "اتأكد إن المايك شغال وإن شايف مسموح له يستخدمه. تقدر تكتب برضه.",
+  "Opensky isn’t allowed to click": "شايف مش مسموح له يدوس",
   "Turn on “Click and type” and Opensky will finish this for you.":
-    "شغّل «الدوس والكتابة» وأوبنسكاي هيكمّل ده بدالك.",
+    "شغّل «الدوس والكتابة» وشايف هيكمّل ده بدالك.",
   "Windows blocked this step": "ويندوز وقف الخطوة دي",
   "This can happen in apps running as administrator. Check the result and finish this step before you carry on.":
     "ده بيحصل في البرامج اللي شغالة كمسؤول. بص على النتيجة وكمّل الخطوة دي قبل ما تروح للي بعدها.",
@@ -3123,13 +3123,13 @@ const arabic = {
     "بيقولهالك بكلام بسيط، وإيه اللي تعمله بعدها.",
   "You’re in control": "انت اللي ماسك",
   "Say or press Stop at any time to end what Opensky is doing.":
-    "قول أو دوس وقف في أي وقت علشان توقف اللي أوبنسكاي بيعمله.",
+    "قول أو دوس وقف في أي وقت علشان توقف اللي شايف بيعمله.",
   "Some access is still off": "فيه وصول لسه مقفول",
   "You can turn it on now, or carry on and do it later.":
     "تقدر تشغّله دلوقتي، أو تكمّل وتعمله بعدين.",
-  "Let Opensky help on screen": "خلّي أوبنسكاي يساعد على الشاشة",
+  "Let Opensky help on screen": "خلّي شايف يساعد على الشاشة",
   "macOS asks you to allow two things. Drag Opensky into each list and you’re done.":
-    "ماك بيطلب منك تسمح بحاجتين. اسحب أوبنسكاي في كل قايمة وخلاص.",
+    "ماك بيطلب منك تسمح بحاجتين. اسحب شايف في كل قايمة وخلاص.",
   "Your desktop asks once. Pick a screen, turn on remote interaction, then press Share.":
     "سطح المكتب بيسأل مرة واحدة. اختار شاشة، شغّل التفاعل عن بعد، وبعدها دوس مشاركة.",
   "This one happens on your real computer, and it’s easy to undo.":
@@ -3139,12 +3139,12 @@ const arabic = {
   "Ask how, and it shows you where to click.":
     "اسأل إزاي، وهو بيوريك تدوس فين.",
   "Click it yourself, or ask Opensky to do it.":
-    "دوسها بنفسك، أو خلّي أوبنسكاي يعملها.",
+    "دوسها بنفسك، أو خلّي شايف يعملها.",
   "Before it moves, sends or buys anything, it checks with you.":
     "قبل ما ينقل أو يبعت أو يشتري أي حاجة، بيسألك.",
   "That’s all it takes": "ده كل اللي محتاجه",
   "Opensky always asks before a step like that.":
-    "أوبنسكاي بيسأل دايمًا قبل خطوة زي دي.",
+    "شايف بيسأل دايمًا قبل خطوة زي دي.",
   "Menu bar": "شريط القوائم",
   Dock: "Dock",
   Tray: "شريط الأدوات",
@@ -3157,7 +3157,7 @@ const arabic = {
   "To the clipboard": "على الحافظة",
   "Seconds of video": "ثواني فيديو",
   "The local model isn’t part of this version of Opensky.":
-    "الموديل المحلي مش جزء من النسخة دي من أوبنسكاي.",
+    "الموديل المحلي مش جزء من النسخة دي من شايف.",
   "I couldn’t locate that control.": "ما قدرتش ألاقي الزرار ده.",
   "Ask a follow-up…": "اسأل كمان…",
   Send: "ابعت",
@@ -3166,14 +3166,14 @@ const arabic = {
   "Recording, {now} of {total}": "بيسجل، {now} من {total}",
   Answering: "بيرد",
   "Press + below the list, then choose Opensky. Finder shows where it is.":
-    "دوس + تحت القايمة، وبعدها اختار أوبنسكاي. الـFinder بيوريك مكانه.",
-  "Drag Opensky into the list": "اسحب أوبنسكاي جوّه القايمة",
+    "دوس + تحت القايمة، وبعدها اختار شايف. الـFinder بيوريك مكانه.",
+  "Drag Opensky into the list": "اسحب شايف جوّه القايمة",
   "This turns on “Click and type”. Your Mac may ask for Touch ID.":
     "ده بيشغّل «الدوس والكتابة». الماك ممكن يطلب Touch ID.",
   "This turns on “See your screen”. If your Mac offers “Quit & Reopen”, choose it.":
     "ده بيشغّل «شوف شاشتك». لو الماك عرض «اقفل وافتح تاني»، اختاره.",
   "Not now": "مش دلوقتي",
-  "Add Opensky to the list": "ضيف أوبنسكاي للقايمة",
+  "Add Opensky to the list": "ضيف شايف للقايمة",
   "A key is still held down. Press Ctrl, Shift and Alt once, then choose Carry on.":
     "فيه زرار لسه مضغوط. دوس Ctrl وShift وAlt مرة، وبعدها اختار كمّل.",
   "Paused. You took over.": "متوقف. انت خدت الشغل.",
@@ -3181,8 +3181,8 @@ const arabic = {
   "Carry on": "كمّل",
   Later: "بعدين",
   "You can keep working.": "تقدر تكمّل شغلك.",
-  "Opensky asks again": "أوبنسكاي بيسأل تاني",
-  "Opensky asks less now": "أوبنسكاي بقى يسأل أقل",
+  "Opensky asks again": "شايف بيسأل تاني",
+  "Opensky asks less now": "شايف بقى يسأل أقل",
   "It checks with you only when it matters, like before paying or deleting. You can go back to approving every step.":
     "بيسألك بس لما يكون مهم، زي قبل الدفع أو المسح. تقدر ترجّع الموافقة على كل خطوة.",
   "You switched AI, so it checks with you before anything that matters.":
@@ -3205,7 +3205,7 @@ const arabic = {
   "Try again": "جرّب تاني",
   "Looking at your screen": "بيبص على شاشتك",
   "Couldn’t find that on your screen.": "ما لقيتهاش على شاشتك.",
-  "Ask Opensky": "اسأل أوبنسكاي",
+  "Ask Opensky": "عايز تعمل إيه؟",
   "Stop listening": "بطّل السمع",
   "Settings…": "الإعدادات…",
   "Check for updates": "اتأكد من التحديثات",
@@ -3241,7 +3241,7 @@ const arabic = {
   "Everything is on": "كل حاجة شغالة",
   Shortcut: "الاختصار",
   "Not set": "مش متظبط",
-  "Show Opensky in": "أوبنسكاي يظهر في",
+  "Show Opensky in": "شايف يظهر في",
   Both: "الاتنين",
   "Open at login": "يفتح مع بداية التشغيل",
   More: "المزيد",
@@ -3279,7 +3279,7 @@ const arabic = {
     "الذكاء الحالي بيفضل موصول لحد ما الجديد يشتغل.",
   "Say it instead of typing": "قوله بدل ما تكتب",
   "You can still type": "تقدر تكتب برضه",
-  "Start listening when Opensky opens": "يبدأ يسمع لما أوبنسكاي يفتح",
+  "Start listening when Opensky opens": "يبدأ يسمع لما شايف يفتح",
   "{service} hears you directly while you talk.":
     "{service} بيسمعك على طول وانت بتتكلم.",
   "Turn speech into text on {computer}": "حوّل الكلام لنص على {computer}",
@@ -3301,7 +3301,7 @@ const arabic = {
   "Slower. You approve each step.": "أبطأ. انت بتوافق على كل خطوة.",
   Never: "أبدًا",
   "Never asks": "ما بيسألش",
-  "Opensky acts without checking with you.": "أوبنسكاي بيتصرف من غير ما يسألك.",
+  "Opensky acts without checking with you.": "شايف بيتصرف من غير ما يسألك.",
   "A wrong click could send, buy or delete something. Stop still works at any time.":
     "دوسة غلط ممكن تبعت أو تشتري أو تمسح حاجة. زرار وقف لسه شغال في أي وقت.",
   "You can always say or press Stop.": "تقدر دايمًا تقول أو تدوس وقف.",
@@ -3315,7 +3315,7 @@ const arabic = {
   "One window only is on. Screen test skipped.":
     "وضع نافذة واحدة شغال. اختبار الشاشة اتعدّى.",
   "Turn on screen access and reopen Opensky.":
-    "شغّل الوصول للشاشة وافتح أوبنسكاي تاني.",
+    "شغّل الوصول للشاشة وافتح شايف تاني.",
   Display: "الشاشة",
   "Check your display selection in More.": "اتأكد من اختيار الشاشة في المزيد.",
   "This desktop can’t report keyboard focus.":
@@ -3365,12 +3365,12 @@ const arabic = {
   "Scroll sent": "السكرول اتبعت",
   "Testing…": "بيجرّب…",
   "Your desktop doesn’t let apps set this. Add a shortcut in its keyboard settings that opens Opensky.":
-    "سطح المكتب بتاعك ما بيسمحش للبرامج تظبط ده. ضيف اختصار في إعدادات الكيبورد بتاعته يفتح أوبنسكاي.",
-  "Opens and hides Opensky from any app.": "بيفتح ويخفي أوبنسكاي من أي برنامج.",
+    "سطح المكتب بتاعك ما بيسمحش للبرامج تظبط ده. ضيف اختصار في إعدادات الكيبورد بتاعته يفتح شايف.",
+  "Opens and hides Opensky from any app.": "بيفتح ويخفي شايف من أي برنامج.",
   "What you can say": "اللي تقدر تقوله",
   "Quick commands that skip your AI": "أوامر سريعة من غير الذكاء",
   Instructions: "تعليمات",
-  "How Opensky should work with you": "أوبنسكاي يشتغل معاك إزاي",
+  "How Opensky should work with you": "شايف يشتغل معاك إزاي",
   "Pause when I move the mouse": "يتوقف لما أحرّك الماوس",
   Easily: "بسهولة",
   Less: "أقل",
@@ -3389,14 +3389,14 @@ const arabic = {
     "بيتبعت لـ{service} مع طلباتك. ما تحطش كلمات سر هنا.",
   Save: "احفظ",
   "Check every day": "اتأكد كل يوم",
-  "Opensky keeps itself up to date": "أوبنسكاي بيحدّث نفسه",
+  "Opensky keeps itself up to date": "شايف بيحدّث نفسه",
   "Once a day, it gets new versions from GitHub and installs them when you quit. GitHub sees your internet address, but nothing you say or do.":
     "مرة كل يوم بيجيب النسخ الجديدة من GitHub ويثبتها لما تقفل. GitHub بيشوف عنوان النت بتاعك، بس مفيش حاجة بتقولها أو بتعملها.",
   "This copy can’t update itself. Download the new one.":
     "النسخة دي ما تقدرش تحدّث نفسها. نزّل الجديدة.",
   "Update automatically": "حدّث تلقائي",
   "Restart to update": "اعمل إعادة تشغيل للتحديث",
-  "Opensky checks for updates": "أوبنسكاي بيتأكد من التحديثات",
+  "Opensky checks for updates": "شايف بيتأكد من التحديثات",
   "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.":
     "مرة كل يوم بيسأل GitHub إذا فيه نسخة جديدة. GitHub بيشوف عنوان النت بتاعك، بس مفيش حاجة بتقولها أو بتعملها.",
   "Keep on": "سيبه شغال",
@@ -3418,8 +3418,8 @@ const arabic = {
   "Step {now} of {total}": "خطوة {now} من {total}",
   "Your computer, by voice": "كمبيوترك، بالكلام",
   "Say what you want, or type it. Opensky sees your screen and does the clicking.":
-    "قول عايز إيه، أو اكتبه. أوبنسكاي بيشوف شاشتك وهو اللي بيدوس.",
-  "Set up Opensky": "ظبط أوبنسكاي",
+    "قول عايز إيه، أو اكتبه. شايف بيشوف شاشتك وهو اللي بيدوس.",
+  "Set up Opensky": "ظبط شايف",
   "Voice needs one more step": "الصوت محتاج خطوة كمان",
   "The built-in voice isn’t in the Linux app yet. You can add it with a short guide, or type for now.":
     "الصوت المدمج لسه مش في نسخة لينكس. تقدر تضيفه بدليل قصير، أو تكتب دلوقتي.",
@@ -3428,10 +3428,10 @@ const arabic = {
   "The microphone is off": "المايك مقفول",
   "Microphone is off": "المايك مقفول",
   "Wrong button? Easy to fix. macOS only asks once, so the switch is now in System Settings. Opensky takes you straight to it.":
-    "دوست غلط؟ تتصلح بسهولة. الماك بيسأل مرة واحدة بس، فالمفتاح بقى في إعدادات النظام. أوبنسكاي بيوديك عليه على طول.",
+    "دوست غلط؟ تتصلح بسهولة. الماك بيسأل مرة واحدة بس، فالمفتاح بقى في إعدادات النظام. شايف بيوديك عليه على طول.",
   "Windows keeps the switch in Settings. Opensky takes you straight to it.":
-    "ويندوز بيحط المفتاح في الإعدادات. أوبنسكاي بيوديك عليه على طول.",
-  "Let Opensky hear you": "خلّي أوبنسكاي يسمعك",
+    "ويندوز بيحط المفتاح في الإعدادات. شايف بيوديك عليه على طول.",
+  "Let Opensky hear you": "خلّي شايف يسمعك",
   "Press the button, then choose Allow when your Mac asks. Your speech turns into text right on this Mac.":
     "دوس الزرار، وبعدها اختار سماح لما الماك يسأل. كلامك بيتحول لنص على الماك ده نفسه.",
   "Press the button and start talking. Your speech turns into text right on this computer.":
@@ -3463,13 +3463,12 @@ const arabic = {
   "Click “{name}”?": "أدوس على «{name}»؟",
   "Double-click “{name}”?": "أدوس مرتين على «{name}»؟",
   "Right-click “{name}”?": "أدوس باليمين على «{name}»؟",
-  "Opensky will press {keys} in {app}.": "أوبنسكاي هيدوس {keys} في {app}.",
-  "Opensky will press {keys}.": "أوبنسكاي هيدوس {keys}.",
-  "Opensky will click “{name}” in {app}.":
-    "أوبنسكاي هيدوس على «{name}» في {app}.",
-  "Opensky will click “{name}”.": "أوبنسكاي هيدوس على «{name}».",
+  "Opensky will press {keys} in {app}.": "شايف هيدوس {keys} في {app}.",
+  "Opensky will press {keys}.": "شايف هيدوس {keys}.",
+  "Opensky will click “{name}” in {app}.": "شايف هيدوس على «{name}» في {app}.",
+  "Opensky will click “{name}”.": "شايف هيدوس على «{name}».",
   "Opensky can’t read what this button does. Check the picture first.":
-    "أوبنسكاي ما يقدرش يقرا الزرار ده بيعمل إيه. بص على الصورة الأول.",
+    "شايف ما يقدرش يقرا الزرار ده بيعمل إيه. بص على الصورة الأول.",
   "Pay for this?": "أدفع ده؟",
   "Don’t pay": "ما أدفعش",
   "Delete this?": "أمسح ده؟",
@@ -3504,9 +3503,9 @@ const arabic = {
   "Scroll to the end first": "انزل لآخر حاجة الأول",
   "Starting voice…": "بيشغّل الصوت…",
   "Part of Opensky’s voice is missing. Install Opensky again to use it. You can still type.":
-    "جزء من صوت أوبنسكاي ناقص. ثبّت أوبنسكاي تاني علشان تستخدمه. تقدر تكتب برضه.",
+    "جزء من صوت شايف ناقص. ثبّت شايف تاني علشان تستخدمه. تقدر تكتب برضه.",
   "Voice couldn’t start. Try again, or reopen Opensky. You can still type.":
-    "الصوت ما اشتغلش. جرّب تاني، أو افتح أوبنسكاي تاني. تقدر تكتب برضه.",
+    "الصوت ما اشتغلش. جرّب تاني، أو افتح شايف تاني. تقدر تكتب برضه.",
   "Voice stopped unexpectedly. Try again.":
     "الصوت وقف من غير ما نتوقع. جرّب تاني.",
   "Choose TrustedRouter for this key.": "اختار TrustedRouter للمفتاح ده.",
@@ -3514,8 +3513,7 @@ const arabic = {
   "Paused · The target changed. Ask again.": "متوقف · الهدف اتغير. اطلب تاني.",
   "Paused · GNOME couldn’t confirm your keyboard layout.":
     "متوقف · GNOME ما اتأكدش من تخطيط الكيبورد.",
-  "Focus a window before opening Opensky.":
-    "ركّز على نافذة قبل ما تفتح أوبنسكاي.",
+  "Focus a window before opening Opensky.": "ركّز على نافذة قبل ما تفتح شايف.",
   "Use one active display on niri or Sway.":
     "استخدم شاشة واحدة شغالة على niri أو Sway.",
   "Check your niri or Sway session.": "اتأكد من جلسة niri أو Sway.",
@@ -3548,8 +3546,8 @@ const arabic = {
     "لقيت أدوات Hyprland. استخدم شاشة واحدة.",
   "X11 input via xdotool.": "إدخال X11 عن طريق xdotool.",
   "Install grim to capture your display.": "ثبّت grim علشان تصور شاشتك.",
-  "Drag to move Opensky": "اسحب علشان تحرّك أوبنسكاي",
-  "Ask Opensky…": "اسأل أوبنسكاي…",
+  "Drag to move Opensky": "اسحب علشان تحرّك شايف",
+  "Ask Opensky…": "عايز تعمل إيه؟",
   Command: "الأمر",
   Settings: "الإعدادات",
   Close: "اقفل",
@@ -3569,10 +3567,10 @@ const arabic = {
   "Choose a model first.": "اختار موديل الأول.",
   Listening: "بيسمع",
   Working: "بيشتغل",
-  "Quit Opensky": "اقفل أوبنسكاي",
-  "Opensky · Sharing screen and microphone": "أوبنسكاي · بيشارك الشاشة والمايك",
-  "Opensky · Listening": "أوبنسكاي · بيسمع",
-  "Opensky · Working": "أوبنسكاي · بيشتغل",
+  "Quit Opensky": "اقفل شايف",
+  "Opensky · Sharing screen and microphone": "شايف · بيشارك الشاشة والمايك",
+  "Opensky · Listening": "شايف · بيسمع",
+  "Opensky · Working": "شايف · بيشتغل",
   "Listening…": "بيسمع…",
   "Whisper didn’t recognize a command. Try again or type it.":
     "Whisper ما عرفش الأمر. جرّب تاني أو اكتبه.",

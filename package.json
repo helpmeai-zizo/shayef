@@ -1,6 +1,6 @@
 {
   "name": "opensky",
-  "productName": "Opensky",
+  "productName": "شايف",
   "version": "0.9.12",
   "private": true,
   "description": "Control your desktop by voice or text",
@@ -169,7 +169,7 @@
         "assets/icon.png"
       ]
     },
-    "artifactName": "Opensky-${version}-${os}-${arch}.${ext}",
+    "artifactName": "Shayef-${version}-${os}-${arch}.${ext}",
     "extraResources": [
       "LICENSE"
     ],
@@ -181,7 +181,7 @@
       "oneClick": true,
       "perMachine": false,
       "packElevateHelper": false,
-      "artifactName": "Opensky-${version}-win-${arch}-Setup.exe"
+      "artifactName": "Shayef-${version}-win-${arch}-Setup.exe"
     }
   },
   "devDependencies": {
