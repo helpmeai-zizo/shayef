@@ -3646,14 +3646,25 @@ function language(locale) {
     : "zh-Hans";
 }
 
+// A Latin name inside an Arabic sentence pulls the words around it apart: the
+// sentence reads as if it were broken. One isolate around each Latin run keeps
+// the Arabic in its own direction, and does it for every string at once rather
+// than with a mark in each translation. Only Arabic needs this; English and the
+// Chinese tables are already left-to-right.
+const latinRun = /[A-Za-z][A-Za-z0-9]*(?:[:/._@+-][A-Za-z0-9]+)*/g;
+function isolate(text) {
+  return text.replace(latinRun, (run) => "\u2066" + run + "\u2069");
+}
+
 function translate(locale, text, values = {}) {
   if (typeof text !== "string") return text;
   const messages = translations[locale];
   const message =
     messages && Object.hasOwn(messages, text) ? messages[text] : text;
-  return message.replace(/\{([a-z]+)\}/g, (token, key) =>
+  const filled = message.replace(/\{([a-z]+)\}/g, (token, key) =>
     Object.hasOwn(values, key) ? String(values[key]) : token,
   );
+  return locale === "ar" ? isolate(filled) : filled;
 }
 
 // Runs once on the shipped HTML, before provider data or model replies arrive.
