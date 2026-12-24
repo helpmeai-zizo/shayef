@@ -67,7 +67,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: opensky-windows
+          name: shayef-windows
           if-no-files-found: error
           path: |
             dist/*Setup.exe
