@@ -1,0 +1,56 @@
+# Builds the Windows installer for this fork on a Windows runner.
+#
+# Why here and not on a Linux machine: the Windows native pieces (whisper-server,
+# llama-server and the C# controls helper) only compile on Windows, and NSIS
+# packaging needs a Windows toolchain. Upstream builds Windows the same way, in
+# .github/workflows/ci.yml. Written but not yet run: it needs a fork under an
+# account, which is the owner's decision, not the builder's.
+name: Windows installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [mazen-arabic]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-installer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  installer:
+    name: Build · windows-latest
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Check package sources and install hooks before installation
+        run: node scripts/check-lockfile.js
+
+      - run: npm ci --ignore-scripts
+
+      # Formatting, the design tokens and the whole test suite, the same check
+      # upstream runs before a release.
+      - run: npm run check
+
+      # Builds the speech servers and the controls helper, then packages the
+      # installer and the zip. Nothing is published.
+      - run: npm run dist -- --win --publish never
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opensky-windows
+          if-no-files-found: error
+          path: |
+            dist/*Setup.exe
+            dist/*.zip
