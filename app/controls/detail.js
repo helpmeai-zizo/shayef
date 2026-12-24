@@ -2,10 +2,13 @@ const { validRegion } = require("../zoom");
 const { detailRect } = require("../screen-sample");
 const changed = "Paused · The target changed. Ask again.";
 
-function jpeg(img, quality = 78) {
+// What the model reads must be sharp enough for small text: a 1920-wide screen
+// is sent at its own size, and only a larger one is scaled. Quality 82 rather
+// than 78 because 12-point text is the first thing JPEG artefacts eat.
+function jpeg(img, quality = 82) {
   const { width, height } = img.getSize();
-  if (Math.max(width, height) > 1440)
-    img = img.resize(width >= height ? { width: 1440 } : { height: 1440 });
+  if (Math.max(width, height) > 1920)
+    img = img.resize(width >= height ? { width: 1920 } : { height: 1920 });
   return "data:image/jpeg;base64," + img.toJPEG(quality).toString("base64");
 }
 
