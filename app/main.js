@@ -3291,6 +3291,9 @@ function connect() {
       return hide ?? showStop();
     },
     error: stop,
+    // One short sentence when the loop hits a wall, spoken through the same
+    // voice as an answer. Nothing else in the loop is spoken.
+    say: (text) => ui("say", text),
     status: (text) => {
       if (text === "Listening…") {
         // New speech interrupts the previous task before it can finish and

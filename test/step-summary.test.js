@@ -56,3 +56,16 @@ test("each action has one spoken form and one attempted form", () => {
   assert.equal(said({ action: "press", text: "primary+c" }), "دوست primary+c");
   assert.equal(said({ action: "unknown" }), "");
 });
+
+test("the wall sentence names what he tried and says he is trying another way", () => {
+  const { wall } = require("../app/step-summary");
+  assert.equal(
+    wall([{ action: "open", app: "Canva" }], Error("Canva is not open.")),
+    "مش قادر أفتح \u2066Canva\u2069، بجرب طريق تاني.",
+  );
+  assert.equal(
+    wall([], Error("Canva is not open.")),
+    "حصلت مشكلة: \u2066Canva\u2069 \u2066is\u2069 \u2066not\u2069 \u2066open\u2069.، بجرب طريق تاني.",
+  );
+  assert.equal(wall([{ action: "move" }], Error("")), "بجرب طريق تاني.");
+});

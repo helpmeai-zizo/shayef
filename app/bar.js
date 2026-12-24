@@ -834,6 +834,9 @@ sky.on("ui", async (name, data) => {
       if (data) show("waiting", tr("Waiting for you"));
       else if (mode === "waiting") show(voice ? "listening" : "working");
       break;
+    case "say":
+      if (voice && typeof data === "string") speakReply(data);
+      break;
     case "status":
       clearTimeout(startErrorTimer);
       if (mode === "waiting" || mode === "recording") break;

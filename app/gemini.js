@@ -5,7 +5,7 @@ const { validate, local, modelTool, modelSteps } = require("./commands");
 const { matchLabel, readWords } = require("./pointing");
 const { isLoud } = require("./speech");
 const { google, router } = require("./gemini-wire");
-const { record, summary } = require("./step-summary");
+const { record, summary, wall } = require("./step-summary");
 const { liveModels } = require("./providers");
 const { googleLocationError } = require("./trouble");
 
@@ -476,10 +476,17 @@ class Gemini {
       turn.controller.abort();
       this.turn = null;
       clearTimeout(this.timer);
+      // The block is the answer when something ran: it comes from the steps,
+      // so it cannot be skipped or dressed up. The model's own closing line
+      // stands down instead of saying the same thing twice, and only survives
+      // when it asks something the block cannot answer.
+      const ran = summary(turn.log);
+      const reply = finalReply(turn).trim();
+      const asking = /[?؟]\s*$/.test(reply);
       this.done(
-        [finalReply(turn).trim(), summary(turn.log)]
-          .filter(Boolean)
-          .join("\n\n") || "Done",
+        (ran
+          ? [ran, asking ? reply : ""].filter(Boolean).join("\n\n")
+          : reply) || "Done",
       );
       this.renewIfIdle();
     }
@@ -587,6 +594,9 @@ class Gemini {
             // A step that failed is information, not the end of the turn.
             // Hand the reason back so the next call can take another route.
             if (!recoverable(error)) throw error;
+            // Already stalled: something ran before this wall, so it is
+            // worth a word. One sentence, once, not on every attempt.
+            if (turn.rounds > 1 && this.say) this.say(wall(input, error));
             record((turn.log ??= []), input, "failed");
             if (++turn.walls > 6)
               throw Error("Paused · Too many failed attempts.");

@@ -120,4 +120,16 @@ function summary(log) {
   return isolate(render(log));
 }
 
-module.exports = { record, render, summary, said, trying };
+// One short sentence for the wall itself, spoken once. Built from the step
+// that failed, so it says what he tried, not a generic apology.
+function wall(steps, error) {
+  const list = (Array.isArray(steps) ? steps : [steps]).filter(Boolean);
+  const line = list.map(trying).find(Boolean);
+  const why = String(error?.message || "").trim();
+  if (line) return isolate(`مش قادر ${line}، بجرب طريق تاني.`);
+  return isolate(
+    why ? `حصلت مشكلة: ${why}، بجرب طريق تاني.` : "بجرب طريق تاني.",
+  );
+}
+
+module.exports = { record, render, summary, wall, said, trying };
