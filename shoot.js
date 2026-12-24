@@ -10,6 +10,27 @@ const out = process.argv[2] || "/workspace/shots";
 const shots = [
   { file: "bar-en.png", lang: "en", dir: "ltr", placeholder: "Ask Opensky…" },
   { file: "bar-ar.png", lang: "ar", dir: "rtl", placeholder: "عايز تعمل إيه؟" },
+  {
+    // A request as long as people actually speak it, in a 240 px bar.
+    file: "bar-ar-long.png",
+    lang: "ar",
+    dir: "rtl",
+    placeholder: "",
+    value:
+      "افتح النوتباد واكتب قائمة المشتريات بتاعة الأسبوع وبعدين احفظها على سطح المكتب",
+  },
+  {
+    // The same request while the bar is wide, which is what it does once there
+    // is something typed in it.
+    file: "bar-ar-long-wide.png",
+    lang: "ar",
+    dir: "rtl",
+    placeholder: "",
+    value:
+      "افتح النوتباد واكتب قائمة المشتريات بتاعة الأسبوع وبعدين احفظها على سطح المكتب",
+    width: 420,
+    windowWidth: 520,
+  },
 ];
 
 app.whenReady().then(async () => {
@@ -23,13 +44,15 @@ app.whenReady().then(async () => {
   });
   await win.loadFile(path.join(__dirname, "app/bar.html"));
   for (const shot of shots) {
+    if (shot.windowWidth) win.setSize(shot.windowWidth, 150);
     await win.webContents.executeJavaScript(`
       document.documentElement.lang = ${JSON.stringify(shot.lang)};
       document.documentElement.dir = ${JSON.stringify(shot.dir)};
       document.body.style.background = "#9aa0a8";
       document.body.style.padding = "24px";
       document.getElementById("prompt").placeholder = ${JSON.stringify(shot.placeholder)};
-      document.getElementById("prompt").value = "";
+      document.getElementById("prompt").value = ${JSON.stringify(shot.value || "")};
+      document.getElementById("bar").style.width = ${JSON.stringify(shot.width ? shot.width + "px" : "")};
       true;
     `);
     await new Promise((resolve) => setTimeout(resolve, 400));
