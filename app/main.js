@@ -157,6 +157,7 @@ const {
   reviewCount,
 } = require("./controls/review");
 const { paste } = require("./paste");
+const blender = require("./blender");
 const { createShare, WorkScreen } = require("./share");
 const { Login, LOGIN_FLAG } = require("./login");
 const { trustSystem } = require("./certificates");
@@ -3237,6 +3238,31 @@ function connect() {
       acted = false;
       if (!isWorkflow(text)) return undefined;
       return inPlace(() => runWorkflow(text, true));
+    },
+    // Blender cannot be aimed at: it publishes nothing to Windows. Its own
+    // Python console is exact, and every answer comes back from bpy.
+    blender: (args) => {
+      const started = epoch;
+      return inPlace(() =>
+        blender.run(args, {
+          frontApp: () => driver.frontApp?.(),
+          focused: () => guard.focused(),
+          screen: () => shared().bounds,
+          pointerTo: (point) => driver.move(point),
+          press: (key) => driver.press(key),
+          paste: (text) =>
+            paste(text, {
+              places: [clipboard],
+              ClipboardItem,
+              send: async () => driver.press("ctrl+v"),
+            }),
+          read: () => fs.readFileSync(blender.resultFile(), "utf8"),
+          wait: (ms) => delay(ms),
+          check: () => {
+            if (started !== epoch) throw Error("Cancelled");
+          },
+        }),
+      );
     },
     controlRefs: config.shareControls !== false,
     observe: (frame, share = true) =>

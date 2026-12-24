@@ -157,6 +157,13 @@ function windows() {
   const attribute = ffi
     .load("dwmapi.dll")
     .func("int DwmGetWindowAttribute(void *, uint32_t, void *, uint32_t)");
+  // Only the name of the program in front, never its title or contents.
+  const kernel = ffi.load("kernel32.dll");
+  const openProcess = kernel.func("void *OpenProcess(uint32_t, int, uint32_t)");
+  const processPath = kernel.func(
+    "int QueryFullProcessImageNameW(void *, uint32_t, void *, _Inout_ uint32_t *)",
+  );
+  const closeHandle = kernel.func("int CloseHandle(void *)");
   // Start and Search never close. Windows only stops drawing them.
   const cloaked = (window) => {
     const value = Buffer.alloc(4);
@@ -366,6 +373,38 @@ function windows() {
     // nothing.
     resize: (handle, width, height) =>
       place(ffi.decode(handle, "void *"), null, 0, 0, width, height, 0x416),
+    // Which program owns the window in front, as an executable name such as
+    // "blender.exe". Used to refuse typing into the wrong app. It stays here.
+    frontApp() {
+      const window = active();
+      if (!window) return null;
+      const pid = Buffer.alloc(4);
+      if (!owner(window, pid)) return null;
+      const handle = ffi.decode(
+        openProcess(
+          0x1000 /* QUERY_LIMITED_INFORMATION */,
+          0,
+          pid.readUInt32LE(),
+        ),
+        "void *",
+      );
+      if (!handle) return null;
+      try {
+        const size = Buffer.alloc(4);
+        size.writeUInt32LE(512);
+        const name = Buffer.alloc(1024);
+        if (!processPath(handle, 0, name, size)) return null;
+        const length = size.readUInt32LE();
+        if (length < 2 || length > 1024) return null;
+        return name
+          .toString("utf16le", 0, length * 2)
+          .split("\\")
+          .pop()
+          .toLowerCase();
+      } finally {
+        closeHandle(handle);
+      }
+    },
     waitForApprovalRelease: (options) => waitForApprovalRelease(held, options),
     waitForEnterRelease: (options) => waitForEnterRelease(held, options),
     move: (p) => {

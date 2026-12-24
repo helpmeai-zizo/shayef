@@ -7,6 +7,42 @@ const { isolate } = require("./i18n");
 const short = (text, limit = 40) =>
   text.length > limit ? text.slice(0, limit - 1).trimEnd() + "…" : text;
 
+const shapes = {
+  cube: "مكعب",
+  circle: "دايرة",
+  cylinder: "أسطوانة",
+  sphere: "كرة",
+  cone: "مخروط",
+  plane: "مستوى",
+  torus: "حلقة",
+};
+const name = (value) =>
+  typeof value === "string" && value.trim() ? value.trim() : "المجسم";
+
+// A Blender operation is not a click: what happened is what bpy said it made.
+function blenderSaid(args, form) {
+  const a = args || {};
+  const did = form === "done";
+  switch (a.op) {
+    case "add_primitive":
+      return did
+        ? `عملت ${shapes[a.kind] || "مجسم"} في بلندر`
+        : `أعمل ${shapes[a.kind] || "مجسم"} في بلندر`;
+    case "transform":
+      return did ? `حرّكت ${name(a.name)}` : `أحرّك ${name(a.name)}`;
+    case "rename":
+      return did
+        ? `غيّرت اسم ${name(a.name)} لـ ${name(a.to)}`
+        : `أغيّر اسم ${name(a.name)}`;
+    case "material_color":
+      return did ? `لوّنت ${name(a.name)}` : `ألوّن ${name(a.name)}`;
+    case "save_copy":
+      return did ? `حفظت نسخة اسمها ${name(a.name)}` : `أحفظ نسخة`;
+    default:
+      return "";
+  }
+}
+
 const app = (step) =>
   short(String(step.app || step.name || step.text || "").trim(), 30) ||
   "التطبيق";
@@ -15,6 +51,7 @@ const app = (step) =>
 // pointer and looking at a region are not things he asked for.
 function said(step) {
   const s = step || {};
+  if (s.blender) return blenderSaid(s.blender, "done");
   const text = typeof s.text === "string" ? s.text.trim() : "";
   switch (s.action) {
     case "open":
@@ -53,6 +90,7 @@ function said(step) {
 // sentence.
 function trying(step) {
   const s = step || {};
+  if (s.blender) return blenderSaid(s.blender, "trying");
   const text = typeof s.text === "string" ? s.text.trim() : "";
   switch (s.action) {
     case "open":

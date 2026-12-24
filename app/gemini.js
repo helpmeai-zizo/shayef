@@ -5,6 +5,7 @@ const { validate, local, modelTool, modelSteps } = require("./commands");
 const { matchLabel, readWords } = require("./pointing");
 const { isLoud } = require("./speech");
 const { google, router } = require("./gemini-wire");
+const { tool: blenderTool } = require("./blender");
 const { record, summary, wall } = require("./step-summary");
 const { liveModels } = require("./providers");
 const { googleLocationError } = require("./trouble");
@@ -143,11 +144,13 @@ class Gemini {
           ? "Add a Google Gemini API key in Settings."
           : "Add an OpenRouter API key in Settings.",
       );
+    // Blender is the one app that cannot be aimed at, so it gets its own tool.
+    // It is only offered when the app can actually drive it.
     this.wire = (this.direct ? google : router)(
       key,
       this.model,
       this.preferences,
-      modelTool(this),
+      this.blender ? [modelTool(this), blenderTool] : modelTool(this),
     );
     this.rate = this.wire.rate;
     this.seen = new Set();
@@ -512,7 +515,6 @@ class Gemini {
     const ids = new Set();
     const batches = calls.map((c) => {
       if (
-        c.name !== "desktop" ||
         typeof c.id !== "string" ||
         !c.id ||
         ids.has(c.id) ||
@@ -520,6 +522,14 @@ class Gemini {
       )
         throw Error("Invalid Gemini Live tool call.");
       ids.add(c.id);
+      // A Blender operation runs on its own: it changes the scene, and its
+      // answer comes from Blender rather than from the next picture.
+      if (c.name === "blender") {
+        if (!this.blender || single || calls.length !== 1)
+          throw Error("Unsupported action");
+        return { blender: c.args };
+      }
+      if (c.name !== "desktop") throw Error("Invalid Gemini Live tool call.");
       return modelSteps(c.args?.steps, this, single ? null : turn.invoke);
     });
     if (this.bind && !single && batches.length > 1)
@@ -594,7 +604,9 @@ class Gemini {
             "This action already ran. The duplicate was skipped. Stop and wait for a new request.";
         else {
           try {
-            output = await (this.bind ? turn.invoke(input) : this.act(input));
+            output = steps?.blender
+              ? JSON.stringify(await this.blender(steps.blender))
+              : await (this.bind ? turn.invoke(input) : this.act(input));
           } catch (error) {
             if (this.turn !== turn) return;
             // A step that failed is information, not the end of the turn.
@@ -618,7 +630,9 @@ class Gemini {
         record((turn.log ??= []), input, "done");
         results.push({
           id: calls[i].id,
-          name: "desktop",
+          // The answer must carry the name it was called by, or the model sees
+          // a desktop result for a Blender call.
+          name: calls[i].name || "desktop",
           response: { output: output || "Executed" },
         });
       }

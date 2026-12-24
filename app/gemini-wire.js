@@ -11,6 +11,10 @@ function prompt(preferences) {
   );
 }
 
+function list(tool) {
+  return Array.isArray(tool) ? tool : [tool];
+}
+
 function google(key, model, preferences, tool = baseTool) {
   return {
     url:
@@ -31,14 +35,12 @@ function google(key, model, preferences, tool = baseTool) {
         sessionResumption: handle ? { handle } : {},
         tools: [
           {
-            functionDeclarations: [
-              {
-                name: tool.name,
-                description: tool.description,
-                parametersJsonSchema: tool.parameters,
-                behavior: "NON_BLOCKING",
-              },
-            ],
+            functionDeclarations: list(tool).map((each) => ({
+              name: each.name,
+              description: each.description,
+              parametersJsonSchema: each.parameters,
+              behavior: "NON_BLOCKING",
+            })),
           },
         ],
       },
@@ -124,7 +126,7 @@ function router(key, model, preferences, tool = baseTool) {
         type: "realtime",
         output_modalities: ["audio"],
         instructions: prompt(preferences),
-        tools: [tool],
+        tools: list(tool),
         audio: {
           input: {
             format: { type: "audio/pcm", rate: 24000 },
