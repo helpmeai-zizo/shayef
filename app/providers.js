@@ -139,6 +139,11 @@ function credentials(config, env = process.env) {
     ]),
   );
   result.custom.envBaseUrl = customEnvRoot(env);
+  // A key baked into this build counts as present, so setup shows the key
+  // screen already answered instead of asking for one that is already there.
+  for (const id of ["google", "gemini"])
+    if (!result[id].saved && !result[id].env && bakedKey(id))
+      result[id].saved = true;
   return result;
 }
 // A key baked into a private build, for the person the build was made for. It

@@ -50,6 +50,20 @@ test("a baked key is used only when nothing else supplies one", () => {
   }
 });
 
+test("a baked key shows as a key already there, so setup does not ask again", () => {
+  fs.writeFileSync(
+    baked,
+    "module.exports = { key: " + JSON.stringify("AIza-baked") + " };\n",
+  );
+  try {
+    const { credentials } = freshProviders();
+    assert.equal(credentials({}, {}).google.saved, true);
+    assert.equal(credentials({}, {}).gemini.saved, true);
+  } finally {
+    fs.rmSync(baked, { force: true });
+  }
+});
+
 test("without a baked key the app asks for one, as before", () => {
   fs.rmSync(baked, { force: true });
   const { readKey } = freshProviders();
