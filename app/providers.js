@@ -204,7 +204,13 @@ function saveConfig(config, prefs, storage, env = process.env) {
     reviewMode: reviewModes.includes(prefs.reviewMode)
       ? prefs.reviewMode
       : reviewLevel(config),
-    shareControls: id !== "minicpm" && prefs.shareControls === true,
+    // The live build names controls out of the box, because guessing at
+    // pixels is what made it miss. Any other destination, and an empty
+    // preference, still needs a choice first.
+    shareControls:
+      id === "gemini"
+        ? prefs.shareControls !== false
+        : id !== "minicpm" && prefs.shareControls === true,
     localVoice:
       id === "chatgpt" && typeof prefs.localVoice === "boolean"
         ? prefs.localVoice

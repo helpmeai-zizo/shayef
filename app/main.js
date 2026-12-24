@@ -896,7 +896,8 @@ function settings() {
     preferences: config.preferences || "",
     slow: !!config.slow,
     reviewMode: reviewMode(),
-    shareControls: config.shareControls === true,
+    // On unless he turned it off, so the switch shows what is happening.
+    shareControls: config.shareControls !== false,
     // Only these desktops can name their buttons.
     controlNames: !driver.hypr && !driver.gnome,
     pointerMode: pointerMode(config.pointerMode),
@@ -3237,7 +3238,7 @@ function connect() {
       if (!isWorkflow(text)) return undefined;
       return inPlace(() => runWorkflow(text, true));
     },
-    controlRefs: config.shareControls === true,
+    controlRefs: config.shareControls !== false,
     observe: (frame, share = true) =>
       // The model aims at named controls instead of guessing from pixels. It
       // is on unless he turned it off; the snapshot is one window, names and

@@ -129,6 +129,20 @@ test("sharing is explicit, and changing a custom destination revokes it", () => 
     false,
   );
 });
+test("the live build names controls without asking, and off stays off", () => {
+  const live = {
+    provider: "gemini",
+    model: "gemini-4-live",
+    key: "",
+    preferences: "",
+  };
+  const env = { GEMINI_API_KEY: "test-key" };
+  assert.equal(saveConfig({}, live, {}, env).shareControls, true);
+  assert.equal(
+    saveConfig({}, { ...live, shareControls: false }, {}, env).shareControls,
+    false,
+  );
+});
 test("local detection starts with no wait for the helper, labels are optional", async () => {
   let release;
   const { guard } = setup({
