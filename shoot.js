@@ -28,8 +28,8 @@ const shots = [
     placeholder: "",
     value:
       "افتح النوتباد واكتب قائمة المشتريات بتاعة الأسبوع وبعدين احفظها على سطح المكتب",
-    width: 420,
-    windowWidth: 520,
+    width: 560,
+    windowWidth: 660,
   },
 ];
 

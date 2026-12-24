@@ -4102,6 +4102,9 @@ else
     startedAtLogin = login.launchedAtLogin();
     if (!waylandOnly) login.repair();
     locale = language(app.getPreferredSystemLanguages()[0] || app.getLocale());
+    // Arabic needs more room for the same sentence. 560 is 480 plus about
+    // a sixth, which is how much longer Arabic runs at the bar's text size.
+    layout.limit = locale === "ar" ? 560 : 480;
     configPath = path.join(app.getPath("userData"), "preferences.json");
     if (driver.gnome) {
       const file = path.join(app.getPath("userData"), "gnome-session");

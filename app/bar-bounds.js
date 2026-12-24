@@ -45,10 +45,15 @@ class BarBounds {
     return this.last && { center: this.center, top: this.last.y };
   }
 
+  // Arabic takes more room than English at the same size, so the bar may grow
+  // further when the interface is in it. `limit` is the widest the bar may
+  // get; 480 stays the default for every other language.
+  limit = 480;
+
   place(area, current, size = compact) {
     const within = (value, low, high) =>
       Math.min(high, Math.max(low, Math.ceil(value)));
-    const width = within(size.width, 180, Math.min(area.width, 480));
+    const width = within(size.width, 180, Math.min(area.width, this.limit));
     const height = within(size.height, compact.height, area.height - 24);
     if (!current) {
       this.center = area.x + area.width / 2;
