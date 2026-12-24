@@ -893,6 +893,15 @@ class Guard {
       if (same === null) looks = 1;
       if (!--looks) {
         if (await this.painted(before, step)) break;
+        // A step that names its control has a better witness than the pixels:
+        // if Windows still reports the same control, in the same place, with
+        // the same state, a busy screen is no reason to stop. Anything that
+        // moved fails this check, so a wrong place is still refused.
+        if (
+          capture?.goal &&
+          (await this.access.run("matches", capture.goal.item.target)) === true
+        )
+          break;
         if (!(await this.watchPlace(before, step, area)))
           redrawn(step, area, !!before.place?.movement);
         // Everything above counts again after that. Something can pass right

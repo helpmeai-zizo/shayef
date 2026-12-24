@@ -272,7 +272,6 @@ test("a missing control, denial, Stop or stale screen cannot dispatch input", as
         return true;
       },
     },
-    { read: () => "changed" },
   ]) {
     const fixture = setup(options);
     guard = fixture.guard;
@@ -441,4 +440,29 @@ test("the chat tool receives opaque refs and can use a fresh ref end to end", as
   assert.match(JSON.stringify(turns[0].tools), /click_control/);
   assert.doesNotMatch(JSON.stringify(turns), /private-control|private-window/);
   assert.equal(events.filter((e) => e.method === "press").length, 1);
+});
+
+test("a named control is not abandoned because the screen behind it is busy", async () => {
+  // The picture never matches what was seen, as on a video or a moving page,
+  // but Windows still reports the same button in the same place.
+  let looks = 0;
+  const { observe, events } = setup({
+    matches: () => true,
+    read: () => (++looks % 2 ? "busy-one" : "busy-two"),
+  });
+  const { step, run } = await observe();
+  await run([step]);
+  assert.deepEqual(events.find((e) => e.method === "dispatch").steps, [
+    { action: "click", effect: "none", text: "Delete", x: 340, y: 70 },
+  ]);
+});
+
+test("a control that moved or changed is still refused, busy screen or not", async () => {
+  let looks = 0;
+  const { observe } = setup({
+    matches: () => false,
+    read: () => (++looks % 2 ? "busy-one" : "busy-two"),
+  });
+  const { step, run } = await observe();
+  await assert.rejects(run([step]), /target changed/);
 });
