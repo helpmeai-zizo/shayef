@@ -208,7 +208,7 @@ button svg {
   gap: 10px;
   padding: 9px 0;
   position: relative;
-  text-align: left;
+  text-align: start;
   width: 100%;
 }
 .ln > div {
@@ -232,7 +232,7 @@ button svg {
   font-size: var(--size-caption);
   font-variant-numeric: tabular-nums;
   gap: 7px;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .ln .r > svg {
   opacity: 0.7;
@@ -248,8 +248,8 @@ button svg {
 button.ln {
   border-radius: var(--radius-control);
   margin: 0 -8px;
-  padding-left: 8px;
-  padding-right: 8px;
+  padding-inline-start: 8px;
+  padding-inline-end: 8px;
   transition: background var(--motion-quick);
   width: calc(100% + 16px);
 }
@@ -330,7 +330,7 @@ button.ln:disabled {
   margin: 0 -8px;
   min-height: 44px;
   padding: 7px 8px;
-  text-align: left;
+  text-align: start;
   width: calc(100% + 16px);
 }
 .md span {
@@ -361,7 +361,7 @@ button.ln:disabled {
   font-size: var(--size-caption);
   font-style: normal;
   font-weight: 600;
-  margin-left: auto;
+  margin-inline-start: auto;
   padding: 3px 10px;
 }
 .md:hover:not(:disabled) {

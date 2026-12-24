@@ -2758,14 +2758,886 @@ const traditionalChinese = {
     "請從已安裝的 Ollama 模型中選擇能看懂螢幕內容的模型。",
 };
 
+const arabic = {
+  "Paused · Open the app in Wayland mode to type.":
+    "متوقف · افتح التطبيق في وضع Wayland علشان تكتب.",
+  "Opensky checks one picture of your screen on this computer, then discards it.":
+    "أوبنسكاي بياخد صورة واحدة لشاشتك على الجهاز ده، وبعدها بيمسحها.",
+  "Check screen": "اتأكد من الشاشة",
+  "Replace text in “{name}”?": "أستبدل النص اللي في «{name}»؟",
+  "Choose an option for “{name}”?": "أختار حاجة من «{name}»؟",
+  "Inside “{scope}”.": "جوه «{scope}».",
+  "Opensky couldn’t confirm the change. Check the page before continuing.":
+    "أوبنسكاي ما اتأكدش من التغيير. بص على الصفحة قبل ما تكمّل.",
+  "Open a site first. Type “open browser” followed by its https:// address.":
+    "افتح موقع الأول. اكتب «open browser» وبعدها عنوان https:// بتاعه.",
+  "Keep one matching control in view and check its name.":
+    "خلّي زرار واحد مطابق في الشاشة واتأكد من اسمه.",
+  "The page changed. Check the control and try again.":
+    "الصفحة اتغيرت. اتأكد من الزرار وجرّب تاني.",
+  "Check the browser command. Use one site and one visible control.":
+    "اتأكد من أمر المتصفح. استخدم موقع واحد وزرار واحد ظاهر.",
+  "Couldn’t open this page. Check the site’s final https:// address.":
+    "ما قدرتش أفتح الصفحة دي. اتأكد من عنوان https:// النهائي بتاع الموقع.",
+  "Learning · {count}/8": "بيتعلم · {count}/8",
+  "Saved {workflow}": "اتحفظت {workflow}",
+  "Edit workflow…": "عدّل الخطوات…",
+  "Draft discarded. Use up to eight supported steps.":
+    "المسودة اتمسحت. استخدم ٨ خطوات مدعومة على الأكثر.",
+  "Type workflow learning commands in the bar.":
+    "اكتب أوامر تعليم الخطوات في الشريط.",
+  "Workflow draft discarded.": "مسودة الخطوات اتمسحت.",
+  "That name is taken. Change it or press Escape to discard the draft.":
+    "الاسم ده محجوز. غيّره أو دوس Escape علشان تمسح المسودة.",
+  "Couldn’t save the workflow. Check that Opensky can write to its data folder.":
+    "ما قدرتش أحفظ الخطوات. اتأكد إن أوبنسكاي يقدر يكتب في فولدر البيانات بتاعه.",
+  "Check the name and steps. Use {{text}} for typing. Escape discards the draft.":
+    "اتأكد من الاسم والخطوات. استخدم {{text}} للنص اللي هيتكتب. Escape بيمسح المسودة.",
+  "Type commands, then “review workflow”. Text and clicks become placeholders. Escape discards the draft.":
+    "اكتب الأوامر، وبعدها «review workflow». النص والدوسات بيبقوا فراغات. Escape بيمسح المسودة.",
+  "Other requests can share your screen with {service}.":
+    "طلبات تانية ممكن تشارك شاشتك مع {service}.",
+  "Try a command like “scroll down” first.": "جرّب أمر زي «scroll down» الأول.",
+  "Edit the command above. Enter saves it. Escape discards it.":
+    "عدّل الأمر اللي فوق. Enter بيحفظه. Escape بيمسحه.",
+  "Type “review workflow” or “cancel workflow” first.":
+    "اكتب «review workflow» أو «cancel workflow» الأول.",
+  "Type “learn workflow” followed by a short name.":
+    "اكتب «learn workflow» وبعدها اسم قصير.",
+  "Type browser commands in the bar.": "اكتب أوامر المتصفح في الشريط.",
+  Cancelled: "اتلغى",
+  "Paused · Waiting for a new screen.": "متوقف · مستني شاشة جديدة.",
+  "Opensky did the first part, but can’t tell if it’s finished. Check the screen, then ask for the next step.":
+    "أوبنسكاي عمل الجزء الأول، بس مش متأكد إنه خلص. بص على الشاشة واطلب الخطوة اللي بعدها.",
+  "Your voice and the screen with the active window go to {service} until you stop.":
+    "صوتك والشاشة اللي عليها النافذة الشغالة بيروحوا لـ{service} لحد ما توقف.",
+  "Your voice and the screen with the active window go to {service} until you stop. This can cost money.":
+    "صوتك والشاشة اللي عليها النافذة الشغالة بيروحوا لـ{service} لحد ما توقف. وده ممكن يكلف فلوس.",
+  "Your voice and screen go to {service} until you stop. This can cost money.":
+    "صوتك وشاشتك بيروحوا لـ{service} لحد ما توقف. وده ممكن يكلف فلوس.",
+  "Encrypted on {computer}. Only ever sent to Google. On its free plan, Google may use what you send to improve its products.":
+    "متشفر على {computer}. بيتبعت لجوجل بس. في خطتها المجانية، جوجل ممكن تستخدم اللي بتبعته علشان تحسّن منتجاتها.",
+  "Checking for updates…": "بيتأكد من التحديثات…",
+  "Opensky is up to date": "أوبنسكاي محدّث",
+  "You’re running {version}. No newer compatible download is available.":
+    "انت شغال على {version}. مفيش نسخة أحدث متوافقة.",
+  "Opensky {version} is available": "فيه أوبنسكاي {version}",
+  "Current version {version}. Download the update now? You’ll choose when to restart.":
+    "النسخة الحالية {version}. أنزّل التحديث دلوقتي؟ انت اللي هتختار امتى تعيد التشغيل.",
+  "Current version {version}. Open the release page to update this installation manually.":
+    "النسخة الحالية {version}. افتح صفحة الإصدارات علشان تحدّث النسخة دي بنفسك.",
+  "Update downloaded": "التحديث اتنزل",
+  "Stop what Opensky is doing, then check for updates again to restart.":
+    "وقّف اللي أوبنسكاي بيعمله، وبعدها اتأكد من التحديثات تاني علشان يعيد التشغيل.",
+  "Opensky {version} is ready": "أوبنسكاي {version} جاهز",
+  "A session is active": "فيه جلسة شغالة",
+  "Stop the session before restarting.": "وقّف الجلسة قبل إعادة التشغيل.",
+  "Couldn’t complete the update": "التحديث ما كملش",
+  "Check your connection or download a release from GitHub.":
+    "اتأكد من اتصالك أو نزّل إصدار من GitHub.",
+  "Download update": "نزّل التحديث",
+  "View release": "شوف الإصدار",
+  "View releases": "شوف الإصدارات",
+  "ChatGPT isn’t connected yet": "ChatGPT لسه مش موصول",
+  "Nothing has changed. You can try again or choose another way.":
+    "مفيش حاجة اتغيرت. تقدر تجرّب تاني أو تختار طريقة تانية.",
+  "Sign in": "ادخل",
+  "Choose another way": "اختار طريقة تانية",
+  "Add the ChatGPT connector": "ضيف موصل ChatGPT",
+  "A small helper from OpenAI": "أداة صغيرة من OpenAI",
+  "Opens in your browser": "بتفتح في المتصفح",
+  "Pick the best model on your plan": "اختار أحسن موديل في خطتك",
+  "Needs to see the screen and answer quickly": "لازم يشوف الشاشة ويرد بسرعة",
+  "Connecting ChatGPT": "بيوصل ChatGPT",
+  "Opensky handles each of these for you.": "أوبنسكاي بيعمل كل ده بدالك.",
+  "{done} of {total} MB": "{done} من {total} ميجا",
+  "{done} of {total} GB": "{done} من {total} جيجا",
+  Added: "اتضاف",
+  "ChatGPT is connected": "ChatGPT اتوصل",
+  "Opensky picked {model}. You can change it in Settings.":
+    "أوبنسكاي اختار {model}. تقدر تغيّره من الإعدادات.",
+  "Enough memory": "الذاكرة كفاية",
+  "Enough storage": "المساحة كفاية",
+  "Good at questions and simple steps. ChatGPT does better at longer tasks.":
+    "كويس في الأسئلة والخطوات البسيطة. ChatGPT أحسن في المهام الطويلة.",
+  Download: "نزّل",
+  "Private on {computer}": "خاص على {computer}",
+  "Your screen and voice stay here. Works offline once downloaded.":
+    "شاشتك وصوتك بيفضلوا هنا. بيشتغل من غير نت بعد التنزيل.",
+  "Needs {size} GB": "محتاج {size} جيجا",
+  "Needs {size} GB free": "محتاج {size} جيجا فاضية",
+  "Free {size} GB, then check again": "فاضي {size} جيجا، وبعدها اتأكد تاني",
+  "{size} GB free": "فاضي {size} جيجا",
+  "Continue while it downloads": "كمّل وهو بينزل",
+  Checking: "بيتأكد",
+  "The download stopped. What’s here is kept. Check your internet connection, then carry on.":
+    "التنزيل وقف. اللي نزل محفوظ. اتأكد من النت وكمّل.",
+  "Check again": "اتأكد تاني",
+  Resume: "كمّل التنزيل",
+  "This needs the Opensky app for macOS or Windows. Connect Ollama or another server instead.":
+    "ده محتاج تطبيق أوبنسكاي على ماك أو ويندوز. وصّل Ollama أو سيرفر تاني بداله.",
+  "This model needs more memory than {computer} has. ChatGPT or an API key works well here.":
+    "الموديل ده محتاج ذاكرة أكتر من اللي في {computer}. ChatGPT أو مفتاح API بيشتغلوا كويس هنا.",
+  "Paste a key": "الصق المفتاح",
+  "Checking…": "بيتأكد…",
+  "Not accepted": "مش مقبول",
+  "Encrypted on {computer}. Only ever sent to {service}, never to Opensky.":
+    "متشفر على {computer}. بيتبعت لـ{service} بس، ومش بيوصل لأوبنسكاي.",
+  "Encrypted on {computer}. Only ever sent to the service it belongs to.":
+    "متشفر على {computer}. بيتبعت للخدمة بتاعته بس.",
+  "A few services use keys like this. Which one is yours from?":
+    "فيه خدمات بتستخدم مفاتيح زي دي. مفتاحك من أنهي واحدة؟",
+  "Opensky doesn’t recognize this key. It works with keys from":
+    "أوبنسكاي مش عارف المفتاح ده. بيشتغل بمفاتيح من",
+  "Works with keys from these. Choose one to get a key.":
+    "بيشتغل بمفاتيح من دول. اختار واحدة تجيب منها مفتاح.",
+  "Paste your API key": "الصق مفتاح API بتاعك",
+  "Opensky works out who it’s from and suggests a model. You’ll find more in Settings.":
+    "أوبنسكاي هيعرف المفتاح منين ويقترح موديل. فيه أكتر في الإعدادات.",
+  "Server address": "عنوان السيرفر",
+  "Key, only if your server needs one": "المفتاح، بس لو سيرفرك محتاجه",
+  Connect: "وصّل",
+  "This address isn’t encrypted. Fine at home, but others on a shared network could see what’s sent.":
+    "العنوان ده مش مشفر. عادي في البيت، بس على شبكة مشتركة ممكن حد تاني يشوف اللي بيتبعت.",
+  "Your screen and requests go only to this address. Voice stays on {computer}.":
+    "شاشتك وطلباتك بيروحوا للعنوان ده بس. الصوت بيفضل على {computer}.",
+  Connecting: "بيوصل",
+  Testing: "بيجرّب",
+  Connected: "اتوصل",
+  "Can see your screen. Passed a quick test.": "بيشوف شاشتك. عدّى اختبار سريع.",
+  "Can’t see pictures, so it can’t help on screen.":
+    "مش بيشوف الصور، فمش هينفع على الشاشة.",
+  "Not tested yet.": "لسه ما اتجربش.",
+  "No answer from this address.": "مفيش رد من العنوان ده.",
+  "No answer": "مفيش رد",
+  "Not connected": "مش موصول",
+  "Nothing answered there. Check that the server is on, allows connections from other computers, and is on the same network.":
+    "محدش رد هناك. اتأكد إن السيرفر شغال، وبيسمح باتصالات من أجهزة تانية، وعلى نفس الشبكة.",
+  "Anything that speaks the OpenAI API works, like Ollama, LM Studio or vLLM.":
+    "أي حاجة بتتكلم OpenAI API بتشتغل، زي Ollama أو LM Studio أو vLLM.",
+  "Off. Opensky can explain and point, but can’t click.":
+    "مقفول. أوبنسكاي يشرح ويشاور، بس مش بيدوس.",
+  "Off. Opensky can’t find things on your screen.":
+    "مقفول. أوبنسكاي مش بيلاقي حاجة على شاشتك.",
+  "Continue for now": "كمّل دلوقتي",
+  "Open System Settings": "افتح إعدادات النظام",
+  "Choose a screen": "اختار شاشة",
+  "Screen to share until you quit": "الشاشة اللي بتتشارك لحد ما تقفل",
+  "Main screen": "الشاشة الرئيسية",
+  "The screen I’m using": "الشاشة اللي بستخدمها",
+  "Follows the window you work in": "بيتبع النافذة اللي بتشتغل عليها",
+  "Screen {number}": "شاشة {number}",
+  "Choose a screen in Settings → More.": "اختار شاشة من الإعدادات ← المزيد.",
+  "Paused · Click the window on the shared screen, then carry on.":
+    "متوقف · دوس على النافذة اللي على الشاشة المشتركة، وبعدها كمّل.",
+  "Click the window you want to use, then choose Carry on.":
+    "دوس على النافذة اللي عايز تستخدمها، وبعدها اختار كمّل.",
+  "Click the window you want to use on {screen}, then choose Carry on.":
+    "دوس على النافذة اللي عايز تستخدمها على {screen}، وبعدها اختار كمّل.",
+  "Open it from the tray": "افتحه من شريط الأدوات",
+  "Open it from the menu bar": "افتحه من شريط القوائم",
+  "Other apps already use the usual shortcuts. You can choose your own keys in Settings.":
+    "فيه برامج تانية بتستخدم الاختصارات المعتادة. تقدر تختار مفاتيحك من الإعدادات.",
+  "Call it from anywhere": "نادي عليه من أي حتة",
+  "Press {keys} together.": "دوس {keys} مع بعض.",
+  "Try it for real": "جرّبه بجد",
+  "Press Shift+Tab for {button}.": "دوس Shift+Tab علشان {button}.",
+  "Follow the panel on your desktop.": "اتبع اللوحة اللي على سطح المكتب.",
+  "Voice through {service}": "الصوت عن طريق {service}",
+  "Voice on {computer}": "الصوت على {computer}",
+  "Voice is off.": "الصوت مقفول.",
+  "No AI yet.": "لسه مفيش ذكاء اصطناعي.",
+  "Screen access": "الوصول للشاشة",
+  "Screen access is off.": "الوصول للشاشة مقفول.",
+  "Opensky is ready": "أوبنسكاي جاهز",
+  "Press {keys} whenever you need it. It’s also in your menu bar and Dock.":
+    "دوس {keys} وقت ما تحتاجه. موجود كمان في شريط القوائم والـ Dock.",
+  "Press {keys} whenever you need it. It’s also in your tray and taskbar.":
+    "دوس {keys} وقت ما تحتاجه. موجود كمان في شريط الأدوات وشريط المهام.",
+  "Open it from the tray whenever you need it.":
+    "افتحه من شريط الأدوات وقت ما تحتاجه.",
+  "Open it from the menu bar whenever you need it.":
+    "افتحه من شريط القوائم وقت ما تحتاجه.",
+  "Start using Opensky": "ابدأ استخدم أوبنسكاي",
+  "Voice couldn’t start. You can skip this and type, then try again later.":
+    "الصوت ما اشتغلش. تقدر تعدّي دي وتكتب، وتجرّب تاني بعدين.",
+  "Heard {words}. Now try {phrase}.": "سمع {words}. جرّب {phrase} دلوقتي.",
+  "It heard you": "سمعك",
+  "That happened on {computer}. The sound was never saved or sent.":
+    "ده حصل على {computer}. الصوت ما اتسجلش ولا اتبعت.",
+  "There it is": "أهو ده",
+  "Same keys to hide it. You can pick a different shortcut in Settings.":
+    "نفس المفاتيح تخفيه. تقدر تختار اختصار تاني من الإعدادات.",
+  "No answer, so Opensky stopped": "مفيش رد، فأوبنسكاي وقف",
+  Stopped: "اتوقف",
+  "Opensky waits 24 seconds, then cancels to be safe.":
+    "أوبنسكاي بيستنى ٢٤ ثانية، وبعدها بيلغي علشان الأمان.",
+  "Everything is still as it was, in case you cancelled by accident.":
+    "كل حاجة زي ما هي، لو كنت لغيت بالغلط.",
+  Discard: "امسح",
+  "Ask me again": "اسألني تاني",
+  "Did that work?": "ده نفع؟",
+  "Opensky couldn’t confirm the result. It stopped to avoid a second click.":
+    "أوبنسكاي ما اتأكدش من النتيجة. وقف علشان ما يدوسش مرتين.",
+  "Look again": "بص تاني",
+  "Getting Opensky {version}": "بيجيب أوبنسكاي {version}",
+  "It restarts in a few seconds and keeps your settings.":
+    "هيعيد التشغيل بعد كام ثانية وإعداداتك هتفضل زي ما هي.",
+  Restart: "إعادة التشغيل",
+  "Setup isn’t finished": "الظبط لسه ما كملش",
+  "Some access is off": "فيه وصول مقفول",
+  "Moving the mouse": "بيحرّك الماوس",
+  Clicking: "بيدوس",
+  Typing: "بيكتب",
+  "Pressing keys": "بيدوس مفاتيح",
+  Scrolling: "بيعمل سكرول",
+  "Taking a screenshot": "بياخد صورة للشاشة",
+  Recording: "بيسجل",
+  Thinking: "بيفكر",
+  "Checking the result": "بيتأكد من النتيجة",
+  "Connecting to ChatGPT": "بيوصل ChatGPT",
+  "There isn’t enough free space for the ChatGPT connector.":
+    "مفيش مساحة فاضية كفاية لموصل ChatGPT.",
+  "The ChatGPT connector didn’t arrive intact, so Opensky threw it away. Try again.":
+    "موصل ChatGPT وصل ناقص، فأوبنسكاي رماه. جرّب تاني.",
+  "The ChatGPT connector couldn’t be downloaded. Check your internet connection.":
+    "موصل ChatGPT ما اتنزّلش. اتأكد من النت.",
+  "Sign-in timed out. Try again.": "الدخول خد وقت زيادة. جرّب تاني.",
+  "Sign-in was cancelled.": "الدخول اتلغى.",
+  "Sign-in cancelled.": "الدخول اتلغى.",
+  "Turn on Voice first.": "شغّل الصوت الأول.",
+  "That setting couldn’t be changed.": "الإعداد ده ما اتغيرش.",
+  "Opensky couldn’t see the screen.": "أوبنسكاي ما قدرش يشوف الشاشة.",
+  "Opensky couldn’t see the screen. Check screen capture in Windows Settings.":
+    "أوبنسكاي ما قدرش يشوف الشاشة. اتأكد من تصوير الشاشة في إعدادات ويندوز.",
+  "Opensky can’t turn this language into text on this computer yet. Type instead, or choose another language.":
+    "أوبنسكاي لسه ما يقدرش يحوّل اللغة دي لنص على الجهاز ده. اكتب بدالها، أو اختار لغة تانية.",
+  "Your plan has no model that can see the screen yet.":
+    "خطتك مفيش فيها موديل بيشوف الشاشة لسه.",
+  "None of its models can see pictures. Load one that can, or type its name.":
+    "مفيش موديل منها بيشوف الصور. حمّل واحد بيشوف، أو اكتب اسمه.",
+  "Couldn’t reach {service}. Check your internet connection, then try again.":
+    "ما قدرتش أوصل لـ{service}. اتأكد من النت وجرّب تاني.",
+  "{service} didn’t accept the request. Check your access or try again.":
+    "{service} ما قبلش الطلب. اتأكد من وصولك أو جرّب تاني.",
+  "This key can’t use that model. Choose another one.":
+    "المفتاح ده ما ينفعش مع الموديل ده. اختار واحد تاني.",
+  "This server needs a key, or didn’t accept the one you entered.":
+    "السيرفر ده محتاج مفتاح، أو ما قبلش اللي دخلته.",
+  "This server didn’t list any models. Load one, or type its name.":
+    "السيرفر ده ما عرضش أي موديل. حمّل واحد، أو اكتب اسمه.",
+  "Model name, if it isn’t listed": "اسم الموديل، لو مش في القايمة",
+  "The server didn’t accept “{name}”. Check the name.":
+    "السيرفر ما قبلش «{name}». اتأكد من الاسم.",
+  "“{name}” didn’t give a usable answer. Check the name, or try another model.":
+    "«{name}» ما ردش رد ينفع. اتأكد من الاسم، أو جرّب موديل تاني.",
+  "That model name can’t be used.": "اسم الموديل ده ما ينفعش.",
+  "It answers, but may not see pictures.": "بيرد، بس ممكن ما يشوفش الصور.",
+  "Sees your screen well, and answers quickly.":
+    "بيشوف شاشتك كويس، وبيرد بسرعة.",
+  "Sees your screen well. Billed separately from ChatGPT.":
+    "بيشوف شاشتك كويس. بيتحسب لوحده غير ChatGPT.",
+  "Better at long tasks. Costs more.": "أحسن في المهام الطويلة. بيكلف أكتر.",
+  "Hears you directly, so your voice goes to OpenAI.":
+    "بيسمعك على طول، فصوتك بيروح لـOpenAI.",
+  "Follows along live. Your voice and screen go to Google.":
+    "بيتابع معاك على الهوا. صوتك وشاشتك بيروحوا لجوجل.",
+  "The earlier version. Also hears you directly.":
+    "النسخة الأقدم. بيسمعك على طول كمان.",
+  "Your voice stays on this computer.": "صوتك بيفضل على الجهاز ده.",
+  "Anthropic’s small, quick model.": "موديل Anthropic الصغير السريع.",
+  "Google’s quick model.": "موديل جوجل السريع.",
+  "Your voice and screen go to OpenRouter and Google.":
+    "صوتك وشاشتك بيروحوا لـOpenRouter وجوجل.",
+  "Quick, and sees your screen well.": "سريع، وبيشوف شاشتك كويس.",
+  "Better at long tasks. Uses more of your plan.":
+    "أحسن في المهام الطويلة. بياخد أكتر من خطتك.",
+  "The most capable. Uses the most of your plan.":
+    "الأقوى. بياخد أكتر حاجة من خطتك.",
+  "Your server": "سيرفرك",
+  "On-device AI": "ذكاء على الجهاز",
+  "Use another AI": "استخدم ذكاء تاني",
+  "Opensky can’t hear you": "أوبنسكاي مش سامعك",
+  "Check that the microphone is on and that Opensky may use it. You can still type.":
+    "اتأكد إن المايك شغال وإن أوبنسكاي مسموح له يستخدمه. تقدر تكتب برضه.",
+  "Opensky isn’t allowed to click": "أوبنسكاي مش مسموح له يدوس",
+  "Turn on “Click and type” and Opensky will finish this for you.":
+    "شغّل «الدوس والكتابة» وأوبنسكاي هيكمّل ده بدالك.",
+  "Windows blocked this step": "ويندوز وقف الخطوة دي",
+  "This can happen in apps running as administrator. Check the result and finish this step before you carry on.":
+    "ده بيحصل في البرامج اللي شغالة كمسؤول. بص على النتيجة وكمّل الخطوة دي قبل ما تروح للي بعدها.",
+  "ChatGPT needs you to sign in": "ChatGPT محتاجك تدخل",
+  "Sign in to carry on. Your settings are still here.":
+    "ادخل علشان تكمّل. إعداداتك لسه هنا.",
+  "You’ve reached your {service} limit": "وصلت لحد {service} بتاعك",
+  "It comes back when your plan resets. Quick commands still work.":
+    "هيرجع لما خطتك تتجدد. الأوامر السريعة لسه شغالة.",
+  "Check your credit with {service}, or try again soon. Quick commands still work.":
+    "اتأكد من رصيدك عند {service}، أو جرّب تاني قريب. الأوامر السريعة لسه شغالة.",
+  "{service} didn’t accept your key": "{service} ما قبلش مفتاحك",
+  "It may have been deleted or replaced. Paste a new one to carry on.":
+    "يمكن اتمسح أو اتغير. الصق مفتاح جديد علشان تكمّل.",
+  "Paste a new key": "الصق مفتاح جديد",
+  "Can’t reach {service}": "مش قادر أوصل لـ{service}",
+  "Check your internet connection. Quick commands like “Scroll down” still work.":
+    "اتأكد من النت. أوامر سريعة زي «Scroll down» لسه شغالة.",
+  "Your server isn’t answering": "سيرفرك مش بيرد",
+  "Check that {service} is open on {computer}.":
+    "اتأكد إن {service} مفتوح على {computer}.",
+  "Check that it’s on and on the same network as {computer}.":
+    "اتأكد إنه شغال وعلى نفس شبكة {computer}.",
+  "The model isn’t here yet": "الموديل لسه ما وصلش",
+  "The download needs to finish first. Quick commands already work.":
+    "التنزيل لازم يخلص الأول. الأوامر السريعة شغالة خلاص.",
+  "Open the download": "افتح التنزيل",
+  "The model on {computer} stopped": "الموديل اللي على {computer} وقف",
+  "Closing other large apps can help. Quick commands still work.":
+    "قفل البرامج الكبيرة التانية ممكن يساعد. الأوامر السريعة لسه شغالة.",
+  "Not sent": "ما اتبعتش",
+  "Not paid": "ما اتدفعش",
+  "Nothing deleted": "ما اتمسحش حاجة",
+  "Nothing moved": "ما اتنقلش حاجة",
+  "Not recorded": "ما اتسجلش",
+  "Not run": "ما اتشغلش",
+  "“Turn on dark mode”": "«شغّل الوضع الليلي»",
+  "Turn on dark mode": "شغّل الوضع الليلي",
+  "Dark mode is on": "الوضع الليلي شغال",
+  "Changes a setting without the hunt.": "بيغيّر إعداد من غير ما تدوّر عليه.",
+  "“Where do I turn on captions?”": "«أشغّل الترجمة منين؟»",
+  "Points to it on your screen.": "بيشاور عليه على شاشتك.",
+  "“Where did I go over budget?”": "«فين عدّيت الميزانية؟»",
+  "Where did I go over budget?": "فين عدّيت الميزانية؟",
+  "Groceries and eating out": "البقالة والأكل برا",
+  "Reads the sheet in front of you and explains it.":
+    "بيقرا الشيت اللي قدامك ويشرحه.",
+  "“Put my screenshots in a folder”": "«حط صور الشاشة في فولدر»",
+  "Put my screenshots in a folder": "حط صور الشاشة في فولدر",
+  "Moved 9 screenshots": "نقلت ٩ صور شاشة",
+  "Tidies up, and checks before it moves anything.":
+    "بيرتّب، وبيتأكد قبل ما ينقل أي حاجة.",
+  "“Fill in this form from the PDF”": "«املا الفورم ده من الـPDF»",
+  "Copies details from one window to another.":
+    "بينقل التفاصيل من نافذة لنافذة.",
+  "“What does this error mean?”": "«الخطأ ده معناه إيه؟»",
+  "Tells you in plain words, and what to do next.":
+    "بيقولهالك بكلام بسيط، وإيه اللي تعمله بعدها.",
+  "You’re in control": "انت اللي ماسك",
+  "Say or press Stop at any time to end what Opensky is doing.":
+    "قول أو دوس وقف في أي وقت علشان توقف اللي أوبنسكاي بيعمله.",
+  "Some access is still off": "فيه وصول لسه مقفول",
+  "You can turn it on now, or carry on and do it later.":
+    "تقدر تشغّله دلوقتي، أو تكمّل وتعمله بعدين.",
+  "Let Opensky help on screen": "خلّي أوبنسكاي يساعد على الشاشة",
+  "macOS asks you to allow two things. Drag Opensky into each list and you’re done.":
+    "ماك بيطلب منك تسمح بحاجتين. اسحب أوبنسكاي في كل قايمة وخلاص.",
+  "Your desktop asks once. Pick a screen, turn on remote interaction, then press Share.":
+    "سطح المكتب بيسأل مرة واحدة. اختار شاشة، شغّل التفاعل عن بعد، وبعدها دوس مشاركة.",
+  "This one happens on your real computer, and it’s easy to undo.":
+    "ده بيحصل على جهازك الحقيقي، وسهل تتراجع عنه.",
+  "Ask to switch it back whenever you like.": "اطلب ترجّعه وقت ما تحب.",
+  "How do I make text bigger?": "أكبّر الخط إزاي؟",
+  "Ask how, and it shows you where to click.":
+    "اسأل إزاي، وهو بيوريك تدوس فين.",
+  "Click it yourself, or ask Opensky to do it.":
+    "دوسها بنفسك، أو خلّي أوبنسكاي يعملها.",
+  "Before it moves, sends or buys anything, it checks with you.":
+    "قبل ما ينقل أو يبعت أو يشتري أي حاجة، بيسألك.",
+  "That’s all it takes": "ده كل اللي محتاجه",
+  "Opensky always asks before a step like that.":
+    "أوبنسكاي بيسأل دايمًا قبل خطوة زي دي.",
+  "Menu bar": "شريط القوائم",
+  Dock: "Dock",
+  Tray: "شريط الأدوات",
+  Taskbar: "شريط المهام",
+  "Any page": "أي صفحة",
+  "Any app": "أي برنامج",
+  "Any keys": "أي مفاتيح",
+  "Where you’re typing": "اللي بتكتب فيه",
+  "Then “Click 6”": "وبعدها «Click 6»",
+  "To the clipboard": "على الحافظة",
+  "Seconds of video": "ثواني فيديو",
+  "The local model isn’t part of this version of Opensky.":
+    "الموديل المحلي مش جزء من النسخة دي من أوبنسكاي.",
+  "I couldn’t locate that control.": "ما قدرتش ألاقي الزرار ده.",
+  "Ask a follow-up…": "اسأل كمان…",
+  Send: "ابعت",
+  "That didn’t work": "ده ما نفعش",
+  OK: "تمام",
+  "Recording, {now} of {total}": "بيسجل، {now} من {total}",
+  Answering: "بيرد",
+  "Press + below the list, then choose Opensky. Finder shows where it is.":
+    "دوس + تحت القايمة، وبعدها اختار أوبنسكاي. الـFinder بيوريك مكانه.",
+  "Drag Opensky into the list": "اسحب أوبنسكاي جوّه القايمة",
+  "This turns on “Click and type”. Your Mac may ask for Touch ID.":
+    "ده بيشغّل «الدوس والكتابة». الماك ممكن يطلب Touch ID.",
+  "This turns on “See your screen”. If your Mac offers “Quit & Reopen”, choose it.":
+    "ده بيشغّل «شوف شاشتك». لو الماك عرض «اقفل وافتح تاني»، اختاره.",
+  "Not now": "مش دلوقتي",
+  "Add Opensky to the list": "ضيف أوبنسكاي للقايمة",
+  "A key is still held down. Press Ctrl, Shift and Alt once, then choose Carry on.":
+    "فيه زرار لسه مضغوط. دوس Ctrl وShift وAlt مرة، وبعدها اختار كمّل.",
+  "Paused. You took over.": "متوقف. انت خدت الشغل.",
+  Paused: "متوقف",
+  "Carry on": "كمّل",
+  Later: "بعدين",
+  "You can keep working.": "تقدر تكمّل شغلك.",
+  "Opensky asks again": "أوبنسكاي بيسأل تاني",
+  "Opensky asks less now": "أوبنسكاي بقى يسأل أقل",
+  "It checks with you only when it matters, like before paying or deleting. You can go back to approving every step.":
+    "بيسألك بس لما يكون مهم، زي قبل الدفع أو المسح. تقدر ترجّع الموافقة على كل خطوة.",
+  "You switched AI, so it checks with you before anything that matters.":
+    "انت غيّرت الذكاء، فهيسألك قبل أي حاجة مهمة.",
+  Change: "غيّر",
+  Ready: "جاهز",
+  "Finish setup": "كمّل الظبط",
+  "Turn on microphone": "شغّل المايك",
+  "Turn on access": "شغّل الوصول",
+  "Stopped. Press Esc again to hide.": "اتوقف. دوس Esc تاني علشان تخفيه.",
+  "Opening {name}": "بيفتح {name}",
+  "Saved to Movies": "اتحفظ في الأفلام",
+  "Saved to Videos": "اتحفظ في الفيديوهات",
+  "Choose a connection in Settings and save before sharing your screen.":
+    "اختار اتصال من الإعدادات واحفظ قبل ما تشارك شاشتك.",
+  "Didn’t catch that. Try again?": "ما سمعتكش. تجرّب تاني؟",
+  "Connecting to {service}": "بيوصل بـ{service}",
+  "Voice couldn’t start": "الصوت ما اشتغلش",
+  "Type instead": "اكتب بداله",
+  "Try again": "جرّب تاني",
+  "Looking at your screen": "بيبص على شاشتك",
+  "Couldn’t find that on your screen.": "ما لقيتهاش على شاشتك.",
+  "Ask Opensky": "اسأل أوبنسكاي",
+  "Stop listening": "بطّل السمع",
+  "Settings…": "الإعدادات…",
+  "Check for updates": "اتأكد من التحديثات",
+  "this Mac": "الماك ده",
+  "this PC": "الجهاز ده",
+  "this computer": "الكمبيوتر ده",
+  Automatic: "تلقائي",
+  "Turned off by whoever manages this computer":
+    "مقفول من اللي بيدير الجهاز ده",
+  Help: "مساعدة",
+  "Turn on": "شغّله",
+  On: "شغال",
+  Off: "مقفول",
+  "To hear you": "علشان يسمعك",
+  "Click and type": "الدوس والكتابة",
+  "Only when you ask for something": "بس لما تطلب حاجة",
+  "See your screen": "يشوف شاشتك",
+  "To find the right button": "علشان يلاقي الزرار الصح",
+  "To find the right button, and to check its work":
+    "علشان يلاقي الزرار الصح، ويتأكد من شغله",
+  "Not set up yet": "لسه ما اتظبطش",
+  "Signed in": "دخلت",
+  "On {computer}": "على {computer}",
+  "Key from {variable}": "المفتاح من {variable}",
+  "Key saved on {computer}": "المفتاح محفوظ على {computer}",
+  "Your AI": "الذكاء بتاعك",
+  Voice: "الصوت",
+  "Heard by {service}": "بيسمعك {service}",
+  "Turned into text on {computer}": "بيتحول لنص على {computer}",
+  "Ask before": "يسأل قبل",
+  Access: "الوصول",
+  "Something is off": "فيه حاجة مقفولة",
+  "Everything is on": "كل حاجة شغالة",
+  Shortcut: "الاختصار",
+  "Not set": "مش متظبط",
+  "Show Opensky in": "أوبنسكاي يظهر في",
+  Both: "الاتنين",
+  "Open at login": "يفتح مع بداية التشغيل",
+  More: "المزيد",
+  "Version {version}": "الإصدار {version}",
+  "The one you chose": "اللي انت اخترته",
+  Switch: "غيّر",
+  "Switch AI": "غيّر الذكاء",
+  Suggested: "مقترح",
+  "More models": "موديلات أكتر",
+  Speed: "السرعة",
+  "Fast uses more of your plan": "السريع بياخد أكتر من خطتك",
+  Normal: "عادي",
+  Fast: "سريع",
+  "Live conversation": "كلام مباشر",
+  "Your voice and screen go to {service} while you talk":
+    "صوتك وشاشتك بيروحوا لـ{service} وانت بتتكلم",
+  "Follows along as you talk. Costs more.":
+    "بيتابع معاك وانت بتتكلم. بيكلف أكتر.",
+  "Looking…": "بيدوّر…",
+  "Search models": "دوّر على موديل",
+  "Nothing found. Try another name.": "ما لقيتش حاجة. جرّب اسم تاني.",
+  "Nothing found. Only models that can see are listed.":
+    "ما لقيتش حاجة. اللي بيتعرض بس الموديلات اللي بتشوف.",
+  "Uses the plan you already have": "بيستخدم الخطة اللي عندك",
+  "Private and free. One 1.9 GB download.":
+    "خاص ومجاني. تنزيل واحد بحجم ١.٩ جيجا.",
+  "API key": "مفتاح API",
+  "OpenAI, Google, OpenRouter, Vercel and more":
+    "OpenAI وGoogle وOpenRouter وVercel وغيرهم",
+  "OpenAI, Google, OpenRouter, Vercel and more.":
+    "OpenAI وGoogle وOpenRouter وVercel وغيرهم.",
+  "Your own server": "سيرفرك انت",
+  "On your network or online": "على شبكتك أو على النت",
+  "Your current AI stays connected until the new one works.":
+    "الذكاء الحالي بيفضل موصول لحد ما الجديد يشتغل.",
+  "Say it instead of typing": "قوله بدل ما تكتب",
+  "You can still type": "تقدر تكتب برضه",
+  "Start listening when Opensky opens": "يبدأ يسمع لما أوبنسكاي يفتح",
+  "{service} hears you directly while you talk.":
+    "{service} بيسمعك على طول وانت بتتكلم.",
+  "Turn speech into text on {computer}": "حوّل الكلام لنص على {computer}",
+  "The sound is never saved or sent": "الصوت ما بيتسجلش ولا بيتبعت",
+  "Off. ChatGPT hears you directly.": "مقفول. ChatGPT بيسمعك على طول.",
+  "This ChatGPT model can’t hear you. Open Settings → Voice and turn speech into text on this computer.":
+    "موديل ChatGPT ده مش بيسمعك. افتح الإعدادات ← الصوت وحوّل الكلام لنص على الجهاز ده.",
+  "Speech is turned into text on {computer}. The sound is never saved or sent.":
+    "الكلام بيتحول لنص على {computer}. الصوت ما بيتسجلش ولا بيتبعت.",
+  "Search {count} languages": "دوّر في {count} لغة",
+  "Search languages": "دوّر على لغة",
+  "Switches as you do": "بيتغير معاك",
+  "Typing only": "كتابة بس",
+  "No language with that name.": "مفيش لغة بالاسم ده.",
+  "Moving, sending, buying, deleting or recording.":
+    "النقل، الإرسال، الشراء، المسح أو التسجيل.",
+  "Moving, sending, buying, deleting": "النقل، الإرسال، الشراء، المسح",
+  "Every click and keystroke": "كل دوسة وكل حرف",
+  "Slower. You approve each step.": "أبطأ. انت بتوافق على كل خطوة.",
+  Never: "أبدًا",
+  "Never asks": "ما بيسألش",
+  "Opensky acts without checking with you.": "أوبنسكاي بيتصرف من غير ما يسألك.",
+  "A wrong click could send, buy or delete something. Stop still works at any time.":
+    "دوسة غلط ممكن تبعت أو تشتري أو تمسح حاجة. زرار وقف لسه شغال في أي وقت.",
+  "You can always say or press Stop.": "تقدر دايمًا تقول أو تدوس وقف.",
+  "The test stays on {computer}.": "الاختبار بيفضل على {computer}.",
+  "Check my computer": "اتأكد من الكمبيوتر",
+  "Computer check": "فحص الكمبيوتر",
+  Check: "اتأكد",
+  Skipped: "اتعدّى",
+  "Screen capture": "تصوير الشاشة",
+  "The test picture was discarded.": "صورة الاختبار اتمسحت.",
+  "One window only is on. Screen test skipped.":
+    "وضع نافذة واحدة شغال. اختبار الشاشة اتعدّى.",
+  "Turn on screen access and reopen Opensky.":
+    "شغّل الوصول للشاشة وافتح أوبنسكاي تاني.",
+  Display: "الشاشة",
+  "Check your display selection in More.": "اتأكد من اختيار الشاشة في المزيد.",
+  "This desktop can’t report keyboard focus.":
+    "سطح المكتب ده ما يقدرش يقول الكيبورد على أنهي نافذة.",
+  "Keyboard focus": "تركيز الكيبورد",
+  "The active window was identified.": "النافذة الشغالة اتحددت.",
+  "Check input access and focus a window.":
+    "اتأكد من وصول الإدخال وركّز على نافذة.",
+  Pointer: "المؤشر",
+  "Position checked without clicking.": "المكان اتأكد من غير دوس.",
+  "Move the pointer onto the selected display.":
+    "حرّك المؤشر على الشاشة المختارة.",
+  "Check microphone access.": "اتأكد من وصول المايك.",
+  "Online voice was not tested.": "الصوت الأونلاين ما اتجربش.",
+  "Local speech is ready.": "الكلام المحلي جاهز.",
+  "Check local speech setup.": "اتأكد من ظبط الكلام المحلي.",
+  "No typing, clicks or recording. Results stay on {computer}.":
+    "مفيش كتابة ولا دوس ولا تسجيل. النتايج بتفضل على {computer}.",
+  "Stop the current task and check again.": "وقّف المهمة الحالية واتأكد تاني.",
+  "One window only": "نافذة واحدة بس",
+  "Focus the window, open the bar with your shortcut and type “use this window”.":
+    "ركّز على النافذة، افتح الشريط بالاختصار بتاعك واكتب «use this window».",
+  "Keep other windows out of view.": "خلّي النوافذ التانية بره الشاشة.",
+  "Using this window only.": "بيستخدم النافذة دي بس.",
+  "Type your request while One window only is on.":
+    "اكتب طلبك ووضع نافذة واحدة شغال.",
+  "Turn on One window only in Settings → More.":
+    "شغّل نافذة واحدة بس من الإعدادات ← المزيد.",
+  "One window only allows typing, navigation keys and verified buttons.":
+    "نافذة واحدة بس بتسمح بالكتابة ومفاتيح التنقل والزرار اللي اتأكد منه.",
+  "Type “use this window” or “check my computer”.":
+    "اكتب «use this window» أو «check my computer».",
+  "Type computer commands in the bar.": "اكتب أوامر الكمبيوتر في الشريط.",
+  "Workflow learning is unavailable in One window only.":
+    "تعليم الخطوات مش متاح في وضع نافذة واحدة.",
+  "I couldn’t confirm the scroll. Check whether you reached the edge or move the pointer over the list.":
+    "ما اتأكدتش من السكرول. اتأكد إنك وصلت لآخر حاجة أو حرّك المؤشر على القايمة.",
+  "Check the text in the field before typing again. I couldn’t confirm it appeared.":
+    "بص على النص في الخانة قبل ما تكتب تاني. ما اتأكدتش إنه ظهر.",
+  "Check which field has the keyboard before pressing the key again.":
+    "اتأكد الكيبورد في أنهي خانة قبل ما تدوس الزرار تاني.",
+  "The control didn’t confirm its new state. Check it before clicking again.":
+    "الزرار ما أكدش حالته الجديدة. اتأكد منه قبل ما تدوس تاني.",
+  "Check whether the app opened behind another window.":
+    "اتأكد إذا البرنامج فتح ورا نافذة تانية.",
+  "Look again only checks the result.": "«بص تاني» بيتأكد من النتيجة بس.",
+  "Scroll sent": "السكرول اتبعت",
+  "Testing…": "بيجرّب…",
+  "Your desktop doesn’t let apps set this. Add a shortcut in its keyboard settings that opens Opensky.":
+    "سطح المكتب بتاعك ما بيسمحش للبرامج تظبط ده. ضيف اختصار في إعدادات الكيبورد بتاعته يفتح أوبنسكاي.",
+  "Opens and hides Opensky from any app.": "بيفتح ويخفي أوبنسكاي من أي برنامج.",
+  "What you can say": "اللي تقدر تقوله",
+  "Quick commands that skip your AI": "أوامر سريعة من غير الذكاء",
+  Instructions: "تعليمات",
+  "How Opensky should work with you": "أوبنسكاي يشتغل معاك إزاي",
+  "Pause when I move the mouse": "يتوقف لما أحرّك الماوس",
+  Easily: "بسهولة",
+  Less: "أقل",
+  "Slower mouse": "ماوس أبطأ",
+  "So you can follow along": "علشان تلحق تتابع",
+  "Share button names": "يشارك أسماء الزراير",
+  "Helps your AI find things. Names can include private text.":
+    "بيساعد الذكاء يلاقي الحاجات. الأسماء ممكن فيها نص خاص.",
+  Updates: "التحديثات",
+  "Set up again": "ظبط تاني",
+  "These happen right away, without your AI.":
+    "دي بتحصل على طول، من غير الذكاء بتاعك.",
+  "For example: use metric units, and keep emails short.":
+    "مثلًا: استخدم وحدات مترية، وخلّي الإيميلات قصيرة.",
+  "Sent to {service} with your requests. Don’t put passwords here.":
+    "بيتبعت لـ{service} مع طلباتك. ما تحطش كلمات سر هنا.",
+  Save: "احفظ",
+  "Check every day": "اتأكد كل يوم",
+  "Opensky keeps itself up to date": "أوبنسكاي بيحدّث نفسه",
+  "Once a day, it gets new versions from GitHub and installs them when you quit. GitHub sees your internet address, but nothing you say or do.":
+    "مرة كل يوم بيجيب النسخ الجديدة من GitHub ويثبتها لما تقفل. GitHub بيشوف عنوان النت بتاعك، بس مفيش حاجة بتقولها أو بتعملها.",
+  "This copy can’t update itself. Download the new one.":
+    "النسخة دي ما تقدرش تحدّث نفسها. نزّل الجديدة.",
+  "Update automatically": "حدّث تلقائي",
+  "Restart to update": "اعمل إعادة تشغيل للتحديث",
+  "Opensky checks for updates": "أوبنسكاي بيتأكد من التحديثات",
+  "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.":
+    "مرة كل يوم بيسأل GitHub إذا فيه نسخة جديدة. GitHub بيشوف عنوان النت بتاعك، بس مفيش حاجة بتقولها أو بتعملها.",
+  "Keep on": "سيبه شغال",
+  "Turn off": "اقفله",
+  "Check now": "اتأكد دلوقتي",
+  "switching keyboards": "بيغيّر الكيبورد",
+  "Hold Control, Option or Command and press another key with it.":
+    "امسك Control أو Option أو Command ودوس معاها زرار تاني.",
+  "{app} already uses this one. Pick another.":
+    "{app} بيستخدم ده خلاص. اختار واحد تاني.",
+  "Another app already uses this one. Pick another.":
+    "فيه برنامج تاني بيستخدم ده. اختار واحد تاني.",
+  "Keep {keys}": "خليك على {keys}",
+  "Press the keys you want": "دوس المفاتيح اللي عايزها",
+  "Use Control, Option or Command with another key.":
+    "استخدم Control أو Option أو Command مع زرار تاني.",
+  "Use Ctrl or Alt with another key.": "استخدم Ctrl أو Alt مع زرار تاني.",
+  Back: "رجوع",
+  "Step {now} of {total}": "خطوة {now} من {total}",
+  "Your computer, by voice": "كمبيوترك، بالكلام",
+  "Say what you want, or type it. Opensky sees your screen and does the clicking.":
+    "قول عايز إيه، أو اكتبه. أوبنسكاي بيشوف شاشتك وهو اللي بيدوس.",
+  "Set up Opensky": "ظبط أوبنسكاي",
+  "Voice needs one more step": "الصوت محتاج خطوة كمان",
+  "The built-in voice isn’t in the Linux app yet. You can add it with a short guide, or type for now.":
+    "الصوت المدمج لسه مش في نسخة لينكس. تقدر تضيفه بدليل قصير، أو تكتب دلوقتي.",
+  "Open the guide": "افتح الدليل",
+  "Type for now": "اكتب دلوقتي",
+  "The microphone is off": "المايك مقفول",
+  "Microphone is off": "المايك مقفول",
+  "Wrong button? Easy to fix. macOS only asks once, so the switch is now in System Settings. Opensky takes you straight to it.":
+    "دوست غلط؟ تتصلح بسهولة. الماك بيسأل مرة واحدة بس، فالمفتاح بقى في إعدادات النظام. أوبنسكاي بيوديك عليه على طول.",
+  "Windows keeps the switch in Settings. Opensky takes you straight to it.":
+    "ويندوز بيحط المفتاح في الإعدادات. أوبنسكاي بيوديك عليه على طول.",
+  "Let Opensky hear you": "خلّي أوبنسكاي يسمعك",
+  "Press the button, then choose Allow when your Mac asks. Your speech turns into text right on this Mac.":
+    "دوس الزرار، وبعدها اختار سماح لما الماك يسأل. كلامك بيتحول لنص على الماك ده نفسه.",
+  "Press the button and start talking. Your speech turns into text right on this computer.":
+    "دوس الزرار وابدأ اتكلم. كلامك بيتحول لنص على الجهاز ده نفسه.",
+  "Continue without voice": "كمّل من غير صوت",
+  "Open Microphone Settings": "افتح إعدادات المايك",
+  "Things you can say": "حاجات تقدر تقولها",
+  "Say {phrase}": "قول {phrase}",
+  "Type {phrase}": "اكتب {phrase}",
+  "Go ahead. It’s listening.": "اتفضل. بيسمعك.",
+  Skip: "عدّي",
+  "Nothing yet. Check that the right microphone is selected, or skip this.":
+    "لسه مفيش حاجة. اتأكد إن المايك الصح متختار، أو عدّي دي.",
+  "Choose your AI": "اختار الذكاء بتاعك",
+  "It reads your screen and works out the steps. You can switch any time.":
+    "بيقرا شاشتك ويطلع الخطوات. تقدر تغيّره في أي وقت.",
+  "Use ChatGPT": "استخدم ChatGPT",
+  "Sign in with the account you have. Requests count toward your plan.":
+    "ادخل بالحساب اللي عندك. الطلبات بتتحسب على خطتك.",
+  "Best for most people": "أحسن اختيار لأغلب الناس",
+  "Keep it on {computer}": "خليه على {computer}",
+  "Use an API key": "استخدم مفتاح API",
+  "Connect your own server": "وصّل سيرفرك",
+  "On your network or online, if it’s OpenAI compatible.":
+    "على شبكتك أو على النت، لو بيفهم OpenAI.",
+  "Keep {service}": "خليك على {service}",
+  "Decide later": "أقرر بعدين",
+  "Only when it matters": "بس لما يكون مهم",
+  "Click “{name}”?": "أدوس على «{name}»؟",
+  "Double-click “{name}”?": "أدوس مرتين على «{name}»؟",
+  "Right-click “{name}”?": "أدوس باليمين على «{name}»؟",
+  "Opensky will press {keys} in {app}.": "أوبنسكاي هيدوس {keys} في {app}.",
+  "Opensky will press {keys}.": "أوبنسكاي هيدوس {keys}.",
+  "Opensky will click “{name}” in {app}.":
+    "أوبنسكاي هيدوس على «{name}» في {app}.",
+  "Opensky will click “{name}”.": "أوبنسكاي هيدوس على «{name}».",
+  "Opensky can’t read what this button does. Check the picture first.":
+    "أوبنسكاي ما يقدرش يقرا الزرار ده بيعمل إيه. بص على الصورة الأول.",
+  "Pay for this?": "أدفع ده؟",
+  "Don’t pay": "ما أدفعش",
+  "Delete this?": "أمسح ده؟",
+  "Keep it": "سيبه",
+  "Send this?": "أبعت ده؟",
+  "Don’t send": "ما أبعتش",
+  "Run this command?": "أشغّل الأمر ده؟",
+  "Don’t run": "ما أشغّلش",
+  "Move or rename this?": "أنقل أو أغيّر اسم ده؟",
+  "Record your screen for {seconds} seconds?":
+    "أسجل شاشتك لمدة {seconds} ثانية؟",
+  "Video only, no sound. It saves to your Movies folder.":
+    "فيديو بس، من غير صوت. بيتحفظ في فولدر الأفلام.",
+  "Video only, no sound. It saves to your Videos folder.":
+    "فيديو بس، من غير صوت. بيتحفظ في فولدر الفيديوهات.",
+  "Copy a picture of your screen?": "أنسخ صورة من شاشتك؟",
+  "It replaces what’s on your clipboard.": "هيبدل اللي على الحافظة.",
+  "Type this?": "أكتب ده؟",
+  "Press {keys}?": "أدوس {keys}؟",
+  "In {app}.": "في {app}.",
+  "This can give access or accept terms.":
+    "ده ممكن يدّي وصول أو يوافق على شروط.",
+  "Click here?": "أدوس هنا؟",
+  Allow: "سماح",
+  "Click Allow or press {keys}. Voice can’t approve this.":
+    "دوس سماح أو دوس {keys}. الصوت ما يقدرش يوافق على ده.",
+  "Click Allow to continue. Voice can’t approve this.":
+    "دوس سماح علشان تكمّل. الصوت ما يقدرش يوافق على ده.",
+  "Say “Allow” or “{no}”": "قول «سماح» أو «{no}»",
+  "{keys} allows. Esc cancels.": "{keys} بيوافق. Esc بيلغي.",
+  "Waiting for you": "مستنيك",
+  "Scroll to the end first": "انزل لآخر حاجة الأول",
+  "Starting voice…": "بيشغّل الصوت…",
+  "Part of Opensky’s voice is missing. Install Opensky again to use it. You can still type.":
+    "جزء من صوت أوبنسكاي ناقص. ثبّت أوبنسكاي تاني علشان تستخدمه. تقدر تكتب برضه.",
+  "Voice couldn’t start. Try again, or reopen Opensky. You can still type.":
+    "الصوت ما اشتغلش. جرّب تاني، أو افتح أوبنسكاي تاني. تقدر تكتب برضه.",
+  "Voice stopped unexpectedly. Try again.":
+    "الصوت وقف من غير ما نتوقع. جرّب تاني.",
+  "Choose TrustedRouter for this key.": "اختار TrustedRouter للمفتاح ده.",
+  "Try scroll, screenshot, open or label.": "جرّب سكرول أو صورة أو افتح أو علّم.",
+  "Paused · The target changed. Ask again.": "متوقف · الهدف اتغير. اطلب تاني.",
+  "Paused · GNOME couldn’t confirm your keyboard layout.":
+    "متوقف · GNOME ما اتأكدش من تخطيط الكيبورد.",
+  "Focus a window before opening Opensky.":
+    "ركّز على نافذة قبل ما تفتح أوبنسكاي.",
+  "Use one active display on niri or Sway.":
+    "استخدم شاشة واحدة شغالة على niri أو Sway.",
+  "Check your niri or Sway session.": "اتأكد من جلسة niri أو Sway.",
+  "Cannot read the Wayland session.": "ما أقدرش أقرا جلسة Wayland.",
+  "Display changed. Ask again.": "الشاشة اتغيرت. اطلب تاني.",
+  Marked: "اتعلّم",
+  "Say or type “click 1” or “hide numbers”.":
+    "قول أو اكتب «click 1» أو «hide numbers».",
+  "Numbers hidden.": "الأرقام اتخفت.",
+  "No matching number. Try “show numbers”.":
+    "مفيش رقم مطابق. جرّب «show numbers».",
+  "No supported controls found in the active window.":
+    "ما لقيتش زراير مدعومة في النافذة الشغالة.",
+  "Stop live sharing before showing numbers.":
+    "وقّف المشاركة المباشرة قبل ما تعرض الأرقام.",
+  Language: "اللغة",
+  "OpenAI-compatible API": "API متوافق مع OpenAI",
+  "These steps came back as text and didn’t run. Choose a model that supports native tool calls.":
+    "الخطوات دي رجعت كنص وما اشتغلتش. اختار موديل بيدعم الأدوات مباشرة.",
+  "Allow Accessibility to click and type.": "اسمح بالوصول علشان يدوس ويكتب.",
+  "Standard apps only. Windows protects elevated windows.":
+    "البرامج العادية بس. ويندوز بيحمي النوافذ اللي شغالة كمسؤول.",
+  "Use GNOME, Hyprland or an X11 session.":
+    "استخدم GNOME أو Hyprland أو جلسة X11.",
+  "Choose a display and turn on “Allow Remote Interaction”.":
+    "اختار شاشة وشغّل «السماح بالتفاعل عن بعد».",
+  "Uses the same GNOME permission as desktop control.":
+    "بيستخدم نفس إذن GNOME بتاع التحكم في سطح المكتب.",
+  "Hyprland tools found. Use one display.":
+    "لقيت أدوات Hyprland. استخدم شاشة واحدة.",
+  "X11 input via xdotool.": "إدخال X11 عن طريق xdotool.",
+  "Install grim to capture your display.": "ثبّت grim علشان تصور شاشتك.",
+  "Drag to move Opensky": "اسحب علشان تحرّك أوبنسكاي",
+  "Ask Opensky…": "اسأل أوبنسكاي…",
+  Command: "الأمر",
+  Settings: "الإعدادات",
+  Close: "اقفل",
+  "Close setup": "اقفل الظبط",
+  Stop: "وقف",
+  Model: "الموديل",
+  Microphone: "المايك",
+  Continue: "كمّل",
+  "Start listening": "ابدأ السمع",
+  Cancel: "إلغاء",
+  "whisper-server at {url} timed out. Wait for the model to load, then refresh.":
+    "whisper-server على {url} خد وقت زيادة. استنى الموديل يحمّل وبعدها اعمل تحديث.",
+  "Cannot reach whisper-server at {url}. Start it on this computer. You can still type.":
+    "مش قادر أوصل لـwhisper-server على {url}. شغّله على الجهاز ده. تقدر تكتب برضه.",
+  "The service at {url} did not report ready. Check the whisper-server port and model.":
+    "الخدمة على {url} ما قالتش إنها جاهزة. اتأكد من بورت whisper-server والموديل.",
+  "Choose a model first.": "اختار موديل الأول.",
+  Listening: "بيسمع",
+  Working: "بيشتغل",
+  "Quit Opensky": "اقفل أوبنسكاي",
+  "Opensky · Sharing screen and microphone": "أوبنسكاي · بيشارك الشاشة والمايك",
+  "Opensky · Listening": "أوبنسكاي · بيسمع",
+  "Opensky · Working": "أوبنسكاي · بيشتغل",
+  "Listening…": "بيسمع…",
+  "Whisper didn’t recognize a command. Try again or type it.":
+    "Whisper ما عرفش الأمر. جرّب تاني أو اكتبه.",
+  Done: "خلصت",
+  "Screenshot copied": "صورة الشاشة اتنسخت",
+  "Connecting to ChatGPT…": "بيوصل ChatGPT…",
+  "Gemini isn’t available in your location. Choose another AI.":
+    "Gemini مش متاح في مكانك. اختار ذكاء تاني.",
+  "The Gemini Live connection was refused. Check your network or proxy settings.":
+    "اتصال Gemini Live اترفض. اتأكد من الشبكة أو إعدادات البروكسي.",
+  "Could not reach Gemini Live. Check your network or proxy settings.":
+    "ما قدرتش أوصل لـGemini Live. اتأكد من الشبكة أو إعدادات البروكسي.",
+  "Could not verify the Gemini Live server certificate. Check your device clock or contact your network administrator.":
+    "ما قدرتش أتأكد من شهادة سيرفر Gemini Live. اتأكد من ساعة الجهاز أو كلّم مسؤول الشبكة.",
+  "Gemini Live connection failed. Try again.":
+    "اتصال Gemini Live فشل. جرّب تاني.",
+  "{provider} timed out. Try again.": "{provider} خد وقت زيادة. جرّب تاني.",
+  "The response from {provider} ended early. Check your connection.":
+    "رد {provider} وقف في النص. اتأكد من اتصالك.",
+  "Could not resolve {provider}. Check your network and DNS.":
+    "ما قدرتش ألاقي {provider}. اتأكد من الشبكة والـDNS.",
+  "The {provider} connection was refused. Check your network or proxy settings.":
+    "اتصال {provider} اترفض. اتأكد من الشبكة أو إعدادات البروكسي.",
+  "Could not reach {provider}. Check your network or proxy settings.":
+    "ما قدرتش أوصل لـ{provider}. اتأكد من الشبكة أو إعدادات البروكسي.",
+  "Could not verify the {provider} server certificate. Check your device clock or contact your network administrator.":
+    "ما قدرتش أتأكد من شهادة سيرفر {provider}. اتأكد من ساعة الجهاز أو كلّم مسؤول الشبكة.",
+  "{provider} request failed. Check your network and API key.":
+    "طلب {provider} فشل. اتأكد من الشبكة ومفتاح API.",
+  "OpenAI Realtime connection timed out. Try again.":
+    "اتصال OpenAI Realtime خد وقت زيادة. جرّب تاني.",
+  "Could not resolve OpenAI Realtime. Check your network and DNS.":
+    "ما قدرتش ألاقي OpenAI Realtime. اتأكد من الشبكة والـDNS.",
+  "Could not reach OpenAI Realtime. Check your network or proxy settings.":
+    "ما قدرتش أوصل لـOpenAI Realtime. اتأكد من الشبكة أو إعدادات البروكسي.",
+  "Could not verify the OpenAI Realtime server certificate. Check your device clock or contact your network administrator.":
+    "ما قدرتش أتأكد من شهادة سيرفر OpenAI Realtime. اتأكد من ساعة الجهاز أو كلّم مسؤول الشبكة.",
+  "OpenAI Realtime connection failed. Try again.":
+    "اتصال OpenAI Realtime فشل. جرّب تاني.",
+  "OpenAI Realtime is temporarily unavailable. Try again shortly.":
+    "OpenAI Realtime مش متاح دلوقتي. جرّب بعد شوية.",
+  "Check your OpenAI API key.": "اتأكد من مفتاح OpenAI API.",
+  "Check your OpenAI API key and access to this Realtime model.":
+    "اتأكد من مفتاح OpenAI API ومن وصولك لموديل Realtime ده.",
+  "OpenAI rate limit or quota reached. Check your usage and try again.":
+    "وصلت لحد OpenAI أو خلصت حصتك. اتأكد من استهلاكك وجرّب تاني.",
+  "OpenAI Realtime refused the connection.": "OpenAI Realtime رفض الاتصال.",
+  "Local Whisper took more than {seconds} seconds. Try a shorter command or a smaller Whisper model.":
+    "Whisper المحلي خد أكتر من {seconds} ثانية. جرّب أمر أقصر أو موديل Whisper أصغر.",
+  "The local model took more than {seconds} seconds to reply. Try a smaller model or a shorter request.":
+    "الموديل المحلي خد أكتر من {seconds} ثانية يرد. جرّب موديل أصغر أو طلب أقصر.",
+  "Choose an installed Ollama model with vision support.":
+    "اختار موديل Ollama مثبت بيشوف الصور.",
+};
+
 const translations = {
   __proto__: null,
+  ar: arabic,
   ko: korean,
   "zh-Hans": simplifiedChinese,
   "zh-Hant": traditionalChinese,
 };
 
 function language(locale) {
+  if (/^ar(?:[-_]|$)/i.test(locale)) return "ar";
   if (/^ko(?:[-_]|$)/i.test(locale)) return "ko";
   if (!/^zh(?:[-_]|$)/i.test(locale)) return "en";
   // A script subtag takes precedence over the region (e.g. zh-Hans-HK).
@@ -2788,6 +3660,9 @@ function translate(locale, text, values = {}) {
 // Text nodes are replaced without touching HTML, controls, or command values.
 function translateDocument(doc, locale) {
   doc.documentElement.lang = locale;
+  // Arabic reads right to left. Everything else here is laid out left to
+  // right, so say so rather than leaving it to the previous language.
+  doc.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
   if (!Object.hasOwn(translations, locale)) return;
   const nodes = doc.createTreeWalker(doc.body, 4);
   for (let node = nodes.nextNode(); node; node = nodes.nextNode()) {
@@ -2826,6 +3701,7 @@ if (typeof module !== "undefined")
     translate,
     translateDocument,
     tables: {
+      ar: arabic,
       ko: korean,
       "zh-Hans": simplifiedChinese,
       "zh-Hant": traditionalChinese,

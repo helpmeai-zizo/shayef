@@ -46,7 +46,7 @@
   display: flex;
   min-height: 32px;
   padding: 0 10px;
-  text-align: left;
+  text-align: start;
   width: 100%;
 }
 #menu button:hover,
@@ -57,7 +57,7 @@
 #menu button span {
   color: var(--color-text-3);
   font-size: var(--size-caption);
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 #menu button:hover span,
 #menu button:focus-visible span {

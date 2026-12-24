@@ -12,7 +12,8 @@
   display: flex;
   gap: 9px;
   height: var(--command-height);
-  padding: 0 6px 0 7px;
+  padding-block: 0;
+  padding-inline: 7px 6px;
 }
 #command img {
   -webkit-app-region: drag;
@@ -64,7 +65,7 @@
 /* Always in the Tab order, but it takes no room until it’s needed. Then it
    takes room from the field, so the bar and the microphone stay put. */
 #gear {
-  margin-left: -9px;
+  margin-inline-start: -9px;
   opacity: 0;
   overflow: hidden;
   transition:
@@ -75,7 +76,7 @@
 }
 .wide #gear,
 #gear:focus-visible {
-  margin-left: 0;
+  margin-inline-start: 0;
   opacity: 1;
   width: 30px;
 }
@@ -111,7 +112,7 @@
   gap: 8px;
   height: 46px;
   letter-spacing: -0.012em;
-  margin-left: -8px;
+  margin-inline-start: -8px;
 }
 .head .rnd {
   background: none;
@@ -131,7 +132,7 @@
 }
 .reply ol,
 .reply ul {
-  padding-left: 22px;
+  padding-inline-start: 22px;
 }
 .reply li + li {
   margin-top: 4px;
@@ -154,8 +155,8 @@
   color: var(--color-text-2);
   font-size: var(--size-caption);
   font-weight: 400;
-  margin-left: auto;
-  text-align: right;
+  margin-inline-start: auto;
+  text-align: end;
 }
 .problem {
   color: var(--color-warn);
