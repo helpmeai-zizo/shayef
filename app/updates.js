@@ -162,8 +162,11 @@ class Updates {
     clearTimeout(this.launchTimer);
     clearInterval(this.timer);
   }
-  shouldTell(choice) {
-    return typeof choice !== "boolean" && this.app.isPackaged;
+  shouldTell() {
+    // This build never offers to keep itself up to date: the feed is
+    // upstream's, and accepting it would install the English upstream app
+    // over this one. Updates stay off unless they are turned on in Settings.
+    return false;
   }
   // What the bar can mention when it has nothing else to say.
   propose(update) {

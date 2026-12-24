@@ -417,7 +417,9 @@ test("GitHub hears nothing until Opensky has said it checks", async (t) => {
     t.mock.timers.tick(24 * 60 * 60 * 1000);
     await new Promise(setImmediate);
     assert.equal(count(), first * 2, String(choice));
-    assert.equal(client.shouldTell(choice), tell, String(choice));
+    // This build never offers an update: the feed is upstream's, so accepting
+    // one would install the English upstream app over this one.
+    assert.equal(client.shouldTell(choice), false, String(choice));
     client.schedule(false);
   }
   const { client, start, count } = asked(true, false);
