@@ -53,6 +53,14 @@ jobs:
           OPENSKY_GEMINI_KEY: ${{ secrets.OPENSKY_GEMINI_KEY }}
         run: node scripts/baked-key.js
 
+      # electron-builder 26 launches NSIS through the makensis.cmd batch
+      # wrapper, and cross-spawn 7.1.x doubles the quotes inside the -X
+      # directives it passes, so makensis stops with "unterminated string
+      # parsing line". Use the pre-7.1 escaping on the build machine only;
+      # package.json and the lockfile stay exactly as they are.
+      - name: Use cross-spawn 7.0.6 so makensis reads its directives
+        run: npm install --no-save --no-audit --no-fund cross-spawn@7.0.6
+
       # Builds the speech servers and the controls helper, then packages the
       # installer and the zip. Nothing is published.
       - run: npm run dist -- --win --publish never
