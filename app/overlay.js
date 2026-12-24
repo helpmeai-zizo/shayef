@@ -57,15 +57,28 @@ function movePointer(step, pixel) {
     void peak.offsetWidth;
   }
   peak.className = step.slow ? "pointer slow" : "pointer";
+  // A long way across the screen takes longer than a nudge, so the arrow
+  // travels instead of jumping. main.js waits the same time before acting.
+  if (typeof step.travel === "number")
+    peak.style.transitionDuration = step.travel + "ms";
   peak.style.transform = at;
 }
+// The model is thinking: a ring breathes on the arrow so the screen is never
+// empty between steps.
+sky.on("thinking", (on) => {
+  if (peak?.isConnected) peak.classList.toggle("thinking", !!on);
+});
 function tapPointer() {
   if (!peak) return;
   peak.classList.remove("tap");
   void peak.offsetWidth;
   peak.classList.add("tap");
 }
-sky.on("clear", () => document.body.replaceChildren());
+// A screen change or the end of a step clears the boxes, not the arrow: the
+// arrow is one element for the whole task so it never blinks out and back.
+sky.on("clear", () => {
+  for (const el of [...document.body.children]) if (el !== peak) el.remove();
+});
 sky.on("mark", (s, pixel) => {
   if (s.action === "pointer") return movePointer(s, pixel);
   if (s.action === "tap") return tapPointer();

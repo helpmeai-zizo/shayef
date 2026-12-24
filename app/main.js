@@ -2220,6 +2220,8 @@ function mark(s, center) {
 let pointing = false,
   pointerTimer,
   unseen;
+// Where the arrow was, so the next step can travel rather than jump.
+let pointerAt;
 async function showPointer({ x, y }, point, bounds) {
   if (!overlay || overlay.isDestroyed()) return;
   clearTimeout(pointerTimer);
@@ -2229,8 +2231,19 @@ async function showPointer({ x, y }, point, bounds) {
   overlay.setContentProtection(true);
   marks.show();
   const slow = !!config.slow;
-  sendMark({ action: "pointer", x, y, slow }, windows && point, bounds);
-  await delay(slow ? 720 : 220);
+  // A hop across the screen takes longer than a nudge, so the arrow is seen
+  // travelling. The same time is spent settling on the target before acting.
+  // Distance in the 0-1000 grid the model uses: the screen diagonal is about
+  // 1414, so a hop across it gets the longest travel.
+  const from = pointerAt || { x, y };
+  const away = Math.hypot(x - from.x, y - from.y);
+  const travel = slow
+    ? 720
+    : Math.round(Math.min(650, Math.max(200, 160 + away * 0.55)));
+  pointerAt = { x, y };
+  overlay.webContents.send("thinking", false);
+  sendMark({ action: "pointer", x, y, slow, travel }, windows && point, bounds);
+  await delay(travel + 30);
 }
 function tapPointer() {
   if (pointing) overlay.webContents.send("mark", { action: "tap" });
@@ -2239,6 +2252,12 @@ function tapPointer() {
 function restPointer() {
   if (!pointing) return;
   clearTimeout(pointerTimer);
+  // Between steps the model is thinking, not done: the arrow stays and its
+  // ring breathes. Only the end of the task takes the overlay away.
+  if (busy) {
+    overlay?.webContents.send("thinking", true);
+    return;
+  }
   pointerTimer = setTimeout(clearOverlay, 900);
 }
 async function openProgram(name) {
