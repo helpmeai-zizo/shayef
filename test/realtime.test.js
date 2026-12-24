@@ -463,3 +463,38 @@ test("Realtime restricts a control click to the opted-in screen binding", async 
     client.close();
   }
 });
+
+test("a failed step goes back to the model instead of closing the session", async () => {
+  let attempts = 0;
+  const { client, ws, errors } = setup({
+    act: async () => {
+      attempts++;
+      if (attempts === 1) throw Error("Canva is not open.");
+      return "Executed";
+    },
+  });
+  ws.open();
+  client.seen = new Set();
+  await client.perform(
+    {
+      name: "desktop",
+      call_id: "call-1",
+      arguments: JSON.stringify({
+        steps: [
+          { action: "label", effect: "none", x: 500, y: 500, text: "Red" },
+        ],
+      }),
+    },
+    client.generation,
+  );
+  assert.deepEqual(errors, []);
+  const output = ws.sent.find(
+    (m) =>
+      m.type === "conversation.item.create" &&
+      m.item.type === "function_call_output",
+  );
+  assert.match(
+    output.item.output,
+    /Failed and nothing was done: Canva is not open\./,
+  );
+});

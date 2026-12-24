@@ -10,6 +10,12 @@ const { googleLocationError } = require("./trouble");
 
 const jpeg = "data:image/jpeg;base64,";
 const frameInterval = 1000;
+// Errors that mean the user or the session is done, not that this route
+// failed. Everything else is a wall the model can try to get round.
+function recoverable(error) {
+  const message = String(error?.message || "");
+  return !/^(Paused ·|Cancelled|Turn on Voice first\.)/.test(message);
+}
 // Google can split a word as easily as it splits two words. Only restore
 // a space at a transcript boundary if the visible text for this same turn
 // agrees character for character. Never use it to interpret a command.
@@ -538,6 +544,7 @@ class Gemini {
     turn.previous = comparison;
     turn.skipped = repeat;
     turn.pending = ids;
+    turn.walls ??= 0;
     turn.toolTurn = this.direct;
     turn.rounds += calls.length;
     for (const id of ids) this.seen.add(id);
@@ -563,10 +570,24 @@ class Gemini {
               { action: "label", text: turn.target, ...point },
             ]);
         }
-        const output = skip
-          ? "This action already ran. The duplicate was skipped. Stop and wait for a new request."
-          : await (this.bind ? turn.invoke(input) : this.act(input));
-        if (this.turn !== turn) return;
+        let output;
+        if (skip)
+          output =
+            "This action already ran. The duplicate was skipped. Stop and wait for a new request.";
+        else {
+          try {
+            output = await (this.bind ? turn.invoke(input) : this.act(input));
+          } catch (error) {
+            if (this.turn !== turn) return;
+            // A step that failed is information, not the end of the turn.
+            // Hand the reason back so the next call can take another route.
+            if (!recoverable(error)) throw error;
+            if (++turn.walls > 6)
+              throw Error("Paused · Too many failed attempts.");
+            output = `Failed and nothing was done: ${error?.message || "unknown error"}. Do not repeat it. Say in one short sentence, in the user's language, what failed and what you will try instead, then make the next call by another route.`;
+          }
+          if (this.turn !== turn) return;
+        }
         if (turn.invoke?.unsent?.()) {
           // Nothing ran, so it isn't done, and the same call isn't a repeat.
           if (single) throw Error("Paused · The target changed. Ask again.");

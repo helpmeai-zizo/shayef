@@ -1391,3 +1391,39 @@ test("Gemini can restore missing spaces only where matching visible text confirm
   assert(!status.some((s) => s.includes("private thought")));
   assert.deepEqual(actions, []);
 });
+
+test("a failed step is handed back as a reason instead of ending the turn", async (t) => {
+  let attempts = 0;
+  const { bot, errors } = setup(t, "gemini", {
+    act: async () => {
+      attempts++;
+      if (attempts === 1) throw Error("Canva is not open.");
+      return "Executed";
+    },
+  });
+  const ws = await start(bot);
+  await bot.ask("make a design in Canva");
+  ws.message({ toolCall: { functionCalls: [call] } });
+  await flush();
+  // The session stays open, and the model is told why nothing happened.
+  assert.deepEqual(errors, []);
+  const output =
+    ws.sent.at(-1).toolResponse.functionResponses[0].response.output;
+  assert.match(output, /Failed and nothing was done: Canva is not open\./);
+  assert.match(output, /another route/);
+  assert.equal(attempts, 1);
+});
+
+test("a stop the user caused still ends the turn", async (t) => {
+  const { bot, errors } = setup(t, "gemini", {
+    act: async () => {
+      throw Error("Paused · You took control");
+    },
+  });
+  const ws = await start(bot);
+  await bot.ask("make a design in Canva");
+  ws.message({ toolCall: { functionCalls: [call] } });
+  await flush();
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /You took control/);
+});
