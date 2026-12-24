@@ -104,6 +104,7 @@ const { trouble, unanswered, unsure } = require("./trouble");
 const { serviceName, isLive } = require("./ai");
 const { Hotkey, labels } = require("./hotkey");
 const { useConnectorFolder, installConnector } = require("./connector");
+const { speech } = require("./tts");
 const codex = require("./codex");
 const { OnDevice } = require("./on-device");
 const { Setup } = require("./setup-window");
@@ -3367,6 +3368,21 @@ const links = {
   voiceGuide:
     "https://github.com/saadkamal/opensky/blob/main/docs/local.md#add-voice-with-whisper",
 };
+// A spoken answer that is not part of a live session. Google's voice, with the
+// same key the app already holds. Anything wrong here returns null, and the bar
+// falls back to the computer's own voice rather than going quiet.
+handle("speak", async (text) => {
+  if (typeof text !== "string" || !text.trim() || text.length > 1200)
+    return null;
+  const key = readKey("google", config, safeStorage, providerEnv);
+  if (!key) return null;
+  try {
+    const audio = await speech(text, { key });
+    return { mime: audio.mime, data: audio.data };
+  } catch {
+    return null;
+  }
+});
 handle("getKey", (id) => {
   if (Object.hasOwn(links, id)) return shell.openExternal(links[id]);
 });

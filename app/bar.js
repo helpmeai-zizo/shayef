@@ -191,6 +191,21 @@ function inline(text) {
           : part,
     );
 }
+let currentSpeech = null;
+// Google's voice first, because it sounds like a person; the computer's own
+// voice when the key or the network is not there; silence only when neither.
+async function speakReply(text) {
+  try {
+    const audio = await sky.invoke("speak", text);
+    if (audio?.data) {
+      if (currentSpeech) currentSpeech.pause();
+      currentSpeech = new Audio(`data:${audio.mime};base64,${audio.data}`);
+      await currentSpeech.play();
+      return;
+    }
+  } catch {}
+  if (typeof speakArabic === "function") speakArabic(text);
+}
 function reply(text) {
   const node = h(".reply", { tabindex: "0", dir: "auto", lang: input.lang });
   let list;
@@ -309,7 +324,7 @@ function finish({ kind, text, notice: problem }) {
     showReply(text);
     // He asked by voice, so the answer comes back as speech. Typed requests
     // stay quiet: nobody wants the bar talking while they type.
-    if (voice && typeof speakArabic === "function") speakArabic(text);
+    if (voice) speakReply(text);
     return announce(text);
   }
   show("done", text);
