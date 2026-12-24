@@ -117,7 +117,9 @@ function verifyResources(root, electronPlatformName, cpu, projectDir) {
     );
   if (electronPlatformName === "win32") {
     for (const file of [
-      join(root, "..", "Opensky.exe"),
+      // The packaged executable is named after productName, which this
+      // build changes; read it instead of assuming the upstream name.
+      join(root, "..", require("../package.json").productName + ".exe"),
       binding,
       join(root, "llama", "llama-server.exe"),
       ...require("../app/whisper")
