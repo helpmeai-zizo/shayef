@@ -5,6 +5,7 @@ const { validate, local, modelTool, modelSteps } = require("./commands");
 const { matchLabel, readWords } = require("./pointing");
 const { isLoud } = require("./speech");
 const { google, router } = require("./gemini-wire");
+const { record, summary } = require("./step-summary");
 const { liveModels } = require("./providers");
 const { googleLocationError } = require("./trouble");
 
@@ -475,7 +476,11 @@ class Gemini {
       turn.controller.abort();
       this.turn = null;
       clearTimeout(this.timer);
-      this.done(finalReply(turn).trim() || "Done");
+      this.done(
+        [finalReply(turn).trim(), summary(turn.log)]
+          .filter(Boolean)
+          .join("\n\n") || "Done",
+      );
       this.renewIfIdle();
     }
   }
@@ -582,6 +587,7 @@ class Gemini {
             // A step that failed is information, not the end of the turn.
             // Hand the reason back so the next call can take another route.
             if (!recoverable(error)) throw error;
+            record((turn.log ??= []), input, "failed");
             if (++turn.walls > 6)
               throw Error("Paused · Too many failed attempts.");
             output = `Failed and nothing was done: ${error?.message || "unknown error"}. Do not repeat it. Say in one short sentence, in the user's language, what failed and what you will try instead, then make the next call by another route.`;
@@ -593,6 +599,7 @@ class Gemini {
           if (single) throw Error("Paused · The target changed. Ask again.");
           turn.previous = null;
         }
+        record((turn.log ??= []), input, "done");
         results.push({
           id: calls[i].id,
           name: "desktop",

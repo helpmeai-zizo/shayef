@@ -3708,6 +3708,7 @@ function setUiLanguage(locale) {
 
 if (typeof module !== "undefined")
   module.exports = {
+    isolate,
     language,
     translate,
     translateDocument,
