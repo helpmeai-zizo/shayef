@@ -43,6 +43,16 @@ jobs:
       # upstream runs before a release.
       - run: npm run check
 
+      # If the repository has OPENSKY_GEMINI_KEY set as a secret, this writes
+      # the gitignored app/baked-key.js so the build arrives with the key
+      # already in it. Without the secret it writes nothing and the app asks
+      # for a key, exactly as before. The secret never reaches the repository,
+      # the log or the artefact.
+      - name: Bake the key for this build, if one was set
+        env:
+          OPENSKY_GEMINI_KEY: ${{ secrets.OPENSKY_GEMINI_KEY }}
+        run: node scripts/baked-key.js
+
       # Builds the speech servers and the controls helper, then packages the
       # installer and the zip. Nothing is published.
       - run: npm run dist -- --win --publish never

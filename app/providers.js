@@ -141,12 +141,25 @@ function credentials(config, env = process.env) {
   result.custom.envBaseUrl = customEnvRoot(env);
   return result;
 }
+// A key baked into a private build, for the person the build was made for. It
+// is a fallback only: a key someone saves themselves, or one in the
+// environment, always wins. The generated file is gitignored, and absent in
+// every build that was not made with a key.
+function bakedKey(id) {
+  if (id !== "google" && id !== "gemini") return "";
+  try {
+    return require("./baked-key").key || "";
+  } catch {
+    return "";
+  }
+}
+
 function readKey(id, config, storage, env = process.env) {
   if (!Object.hasOwn(slots, id)) return null;
   const variable = activeVariable(id, config, env);
   if (variable) return env[variable];
   const value = config[slots[id]];
-  if (!value) return "";
+  if (!value) return bakedKey(id);
   const secret = storage.decryptString(Buffer.from(value, "base64"));
   if (id !== "custom") return secret;
   // Also check at use time in case the preferences file was edited directly.
