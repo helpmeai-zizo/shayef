@@ -158,6 +158,7 @@ const {
 } = require("./controls/review");
 const { paste } = require("./paste");
 const blender = require("./blender");
+const { verdict } = require("./controls/expectation");
 const { createShare, WorkScreen } = require("./share");
 const { Login, LOGIN_FLAG } = require("./login");
 const { trustSystem } = require("./certificates");
@@ -3265,11 +3266,26 @@ function connect() {
       );
     },
     controlRefs: config.shareControls !== false,
-    observe: (frame, share = true) =>
+    observe: async (frame, share = true, expect) => {
       // The model aims at named controls instead of guessing from pixels. It
       // is on unless he turned it off; the snapshot is one window, names and
       // bounds only.
-      guard.observe(frame, share && config.shareControls !== false),
+      const hint = await guard.observe(
+        frame,
+        share && config.shareControls !== false,
+      );
+      // What the model said should be true, checked against the control list
+      // the app just read. No second model call and no picture.
+      let checked = "";
+      if (Array.isArray(expect) && expect.length) {
+        const items = await (guard.observation?.map ?? null);
+        checked = verdict(
+          items ? items.map((item) => item.name) : null,
+          expect,
+        );
+      }
+      return [hint, checked].filter(Boolean).join("\n");
+    },
     bind: (frame) =>
       bindScreen(frame, {
         display: left.pictures.includes(frame) ? left.display : shared(),

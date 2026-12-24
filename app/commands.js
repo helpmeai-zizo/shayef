@@ -335,6 +335,16 @@ const tool = {
               type: "number",
               description: "Recording length, 1–15 seconds",
             },
+            expect: {
+              type: "object",
+              description:
+                "Optional. A named control that should appear or be gone after this step, so the app can check it without asking you to look. Use the exact name from the control list.",
+              required: ["control", "appears"],
+              properties: {
+                control: { type: "string" },
+                appears: { type: "boolean" },
+              },
+            },
             effect: {
               type: "string",
               enum: effects,
@@ -379,7 +389,9 @@ function referenceStep(steps) {
     typeof step.ref !== "string" ||
     !/^c[0-9a-f]{12}-[1-9][0-9]?$/.test(step.ref) ||
     !effects.includes(step.effect) ||
-    Object.keys(step).some((k) => !["action", "ref", "effect"].includes(k))
+    Object.keys(step).some(
+      (k) => !["action", "ref", "effect", "expect"].includes(k),
+    )
   )
     throw Error("Unsupported action");
   return step;
@@ -419,12 +431,28 @@ function modelTool(client, zoomInstructions = "") {
     },
   };
 }
+// An expectation is checkable without a model: the app reads the same control
+// list it already reads after every step and says whether the named control
+// appeared or went away.
+function validExpect(expect) {
+  if (expect == null) return;
+  const { control, appears } = expect;
+  if (
+    typeof control !== "string" ||
+    !control.trim() ||
+    control.length > 64 ||
+    typeof appears !== "boolean" ||
+    Object.keys(expect).some((k) => !["control", "appears"].includes(k))
+  )
+    throw Error("Invalid expectation");
+}
 function validate(steps) {
   if (!Array.isArray(steps) || !steps.length || steps.length > maxSteps)
     throw new InvalidStepCount(`Expected 1–${maxSteps} actions`);
   for (const s of steps) {
     if (!s || usesReference(s) || !actions.includes(s.action))
       throw Error("Unsupported action");
+    validExpect(s.expect);
     const { action: a, x, y, w, h } = s;
     if (
       ["open", "type", "press", "label"].includes(a) &&

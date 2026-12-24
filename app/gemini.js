@@ -671,7 +671,10 @@ class Gemini {
         record((turn.log ??= []), input, "done");
         // The run of failures breaks as soon as something works.
         turn.walls = 0;
-        (turn.done ??= []).push(...(Array.isArray(input) ? input : [input]));
+        for (const step of Array.isArray(input) ? input : [input]) {
+          (turn.done ??= []).push(step);
+          if (step?.expect) (turn.expects ??= []).push(step.expect);
+        }
         results.push({
           id: calls[i].id,
           // The answer must carry the name it was called by, or the model sees
@@ -696,7 +699,9 @@ class Gemini {
       const data = await this.screen.update(this.direct);
       if (this.turn !== turn) return;
       const frame = this.screen.previous;
-      const hint = this.observe && (await this.observe(frame));
+      const hint =
+        this.observe && (await this.observe(frame, true, turn.expects));
+      turn.expects = null;
       if (this.turn !== turn) return;
       turn.invoke = this.bind?.(frame);
       if (hint) results.at(-1).response.output += "\n" + hint;
