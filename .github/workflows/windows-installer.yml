@@ -65,7 +65,7 @@ jobs:
       # installer and the zip. Nothing is published.
       - run: npm run dist -- --win --publish never
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: shayef-windows
           if-no-files-found: error
