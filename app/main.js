@@ -3239,7 +3239,10 @@ function connect() {
     },
     controlRefs: config.shareControls === true,
     observe: (frame, share = true) =>
-      guard.observe(frame, share && config.shareControls === true),
+      // The model aims at named controls instead of guessing from pixels. It
+      // is on unless he turned it off; the snapshot is one window, names and
+      // bounds only.
+      guard.observe(frame, share && config.shareControls !== false),
     bind: (frame) =>
       bindScreen(frame, {
         display: left.pictures.includes(frame) ? left.display : shared(),

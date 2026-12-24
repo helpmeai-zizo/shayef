@@ -2759,6 +2759,14 @@ const traditionalChinese = {
 };
 
 const arabic = {
+  "Gemini Live disconnected. Start again to reconnect.":
+    "الاتصال بـ Gemini Live اتقطع. ابدأ تاني علشان يتوصل من جديد.",
+  "Gemini Live is temporarily unavailable. Try again shortly.":
+    "Gemini Live مش متاح دلوقتي. جرّب تاني بعد شوية.",
+  "Gemini Live request failed. Check model access and quota.":
+    "طلب Gemini Live فشل. اتأكد إن الموديل متاح والاستخدام لسه فيه مساحة.",
+  "Gemini Live rate limit reached. Try again shortly.":
+    "وصلنا لحد الاستخدام المسموح في Gemini Live. جرّب تاني بعد شوية.",
   "Paused · Open the app in Wayland mode to type.":
     "متوقف · افتح التطبيق في وضع Wayland علشان تكتب.",
   "Opensky checks one picture of your screen on this computer, then discards it.":

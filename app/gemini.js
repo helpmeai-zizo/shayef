@@ -234,6 +234,12 @@ class Gemini {
         res.resume();
         if (!current()) return;
         if (retry && res.statusCode === 503) return retryHandshake();
+        // A free key hits its per-minute limit mid-task. One pause and one
+        // retry keeps a long task alive instead of ending it on the wall.
+        if (retry && res.statusCode === 429 && !this.waited) {
+          this.waited = true;
+          return delay(2500).then(() => current() && retryHandshake());
+        }
         fail(
           {
             401: "Check your Gemini Live provider key.",
