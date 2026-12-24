@@ -307,6 +307,9 @@ function finish({ kind, text, notice: problem }) {
   if (kind === "reply") {
     show(voice ? "listening" : "idle");
     showReply(text);
+    // He asked by voice, so the answer comes back as speech. Typed requests
+    // stay quiet: nobody wants the bar talking while they type.
+    if (voice && typeof speakArabic === "function") speakArabic(text);
     return announce(text);
   }
   show("done", text);
