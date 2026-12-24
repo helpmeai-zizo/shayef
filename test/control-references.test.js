@@ -91,7 +91,7 @@ test("a reference resolves to the exact button, keeps local cost review and expi
     "delete",
   );
   assert.deepEqual(events.find((e) => e.method === "dispatch").steps, [
-    { action: "click", effect: "none", x: 340, y: 70 },
+    { action: "click", effect: "none", text: "Delete", x: 340, y: 70 },
   ]);
   await assert.rejects(run([step]), /target changed/);
   assert.deepEqual(

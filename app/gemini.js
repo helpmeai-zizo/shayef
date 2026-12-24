@@ -11,6 +11,41 @@ const { liveModels } = require("./providers");
 const { googleLocationError } = require("./trouble");
 
 const jpeg = "data:image/jpeg;base64,";
+
+// What this request has already done, in the model's own language, built from
+// the steps the app actually ran. A model that cannot see its own last steps
+// loops; this is one short line, not a summary of itself.
+const briefly = (step) => {
+  const text = typeof step.text === "string" ? step.text.trim() : "";
+  switch (step.action) {
+    case "open":
+      return `opened ${text || "an app"}`;
+    case "click":
+    case "click_control":
+      return text ? `clicked "${text.slice(0, 40)}"` : "clicked";
+    case "double_click":
+      return text ? `double-clicked "${text.slice(0, 40)}"` : "double-clicked";
+    case "right_click":
+      return text ? `right-clicked "${text.slice(0, 40)}"` : "right-clicked";
+    case "type":
+      return `typed "${text.slice(0, 40)}"`;
+    case "press":
+      return `pressed ${text || "a key"}`;
+    case "scroll":
+      return step.dy > 0 ? "scrolled down" : "scrolled up";
+    default:
+      return "";
+  }
+};
+function history(done) {
+  if (!done?.length) return "";
+  const lines = done.slice(-10).map(briefly).filter(Boolean);
+  if (!lines.length) return "";
+  return (
+    `Already done in this request, oldest first: ${lines.join("; ")}. ` +
+    "Do not repeat a step that already ran."
+  );
+}
 const frameInterval = 1000;
 // Errors that mean the user or the session is done, not that this route
 // failed. Everything else is a wall the model can try to get round.
@@ -510,7 +545,10 @@ class Gemini {
     if (calls.every((c) => this.seen.has(c.id))) return;
     const single = !!(turn.builtin || turn.target);
     if (single && turn.pending) return;
-    if (turn.pending || turn.rounds + calls.length > 20)
+    // Counting steps is not a safety measure. Twenty rounds ended jobs that
+    // were going fine; the repeated action and the run of failures below are
+    // what actually stops a loop.
+    if (turn.pending || turn.rounds + calls.length > 40)
       throw Error("Paused. Ask to continue.");
     const ids = new Set();
     const batches = calls.map((c) => {
@@ -616,8 +654,11 @@ class Gemini {
             // worth a word. One sentence, once, not on every attempt.
             if (turn.rounds > 1 && this.say) this.say(wall(input, error));
             record((turn.log ??= []), input, "failed");
-            if (++turn.walls > 6)
-              throw Error("Paused · Too many failed attempts.");
+            // Twice in a row is a wall. A single miss is information.
+            if (++turn.walls >= 2)
+              throw Error(
+                "Paused · Two steps in a row did not work. Ask again.",
+              );
             output = `Failed and nothing was done: ${error?.message || "unknown error"}. Do not repeat it. Say in one short sentence, in the user's language, what failed and what you will try instead, then make the next call by another route.`;
           }
           if (this.turn !== turn) return;
@@ -628,6 +669,9 @@ class Gemini {
           turn.previous = null;
         }
         record((turn.log ??= []), input, "done");
+        // The run of failures breaks as soon as something works.
+        turn.walls = 0;
+        (turn.done ??= []).push(...(Array.isArray(input) ? input : [input]));
         results.push({
           id: calls[i].id,
           // The answer must carry the name it was called by, or the model sees
@@ -656,6 +700,8 @@ class Gemini {
       if (this.turn !== turn) return;
       turn.invoke = this.bind?.(frame);
       if (hint) results.at(-1).response.output += "\n" + hint;
+      const done = history(turn.done);
+      if (done) results.at(-1).response.output += "\n" + done;
       turn.pending = null;
       this.deadline(turn);
       for (const message of this.wire.results(results, data))

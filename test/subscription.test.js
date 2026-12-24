@@ -747,7 +747,7 @@ test("a later oversized call preserves the first successful shortcut", async () 
   await bot.ask("Go down and mark the icon");
   await bot.receive(desktopCall(1, down));
   await bot.receive(
-    desktopCall(2, ...Array(8).fill(down), {
+    desktopCall(2, ...Array(12).fill(down), {
       action: "press",
       effect: "none",
       text: "win",
@@ -960,7 +960,7 @@ test("ChatGPT can add a missing effect once, and nothing runs before that", asyn
 test("ChatGPT can correct an oversized batch once before any actions run", async () => {
   const { bot, events } = client();
   await bot.ask("play");
-  const moves = Array.from({ length: 8 }, () => ({
+  const moves = Array.from({ length: 12 }, () => ({
     action: "press",
     text: "down",
     effect: "none",
@@ -981,7 +981,7 @@ test("ChatGPT can correct an oversized batch once before any actions run", async
   assert.equal(result.success, false);
   assert.match(
     result.contentItems[0].text,
-    /at most 8 actions including waits/,
+    /at most 12 actions including waits/,
   );
   await bot.receive({
     ...tool,
@@ -989,7 +989,7 @@ test("ChatGPT can correct an oversized batch once before any actions run", async
     params: { ...tool.params, arguments: { steps: moves } },
   });
   assert.deepEqual(events, ["frame", moves, "frame"]);
-  await assert.rejects(bot.receive({ ...oversized, id: 3 }), /Expected 1–8/);
+  await assert.rejects(bot.receive({ ...oversized, id: 3 }), /Expected 1–12/);
   assert.deepEqual(events, ["frame", moves, "frame"]);
 });
 test("local speech segmentation rejects short noises and sends a WAV after pause", () => {

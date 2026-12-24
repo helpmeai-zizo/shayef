@@ -586,7 +586,14 @@ class Guard {
     const target = (request, refs) => {
       const item = refs?.get(request.ref);
       if (!item) stale();
-      const step = { action: "click", effect: request.effect, ...center(item) };
+      // The name travels with the click so the app's own record can say what
+      // was pressed. It is the same name the model already chose from.
+      const step = {
+        action: "click",
+        effect: request.effect,
+        text: item.name,
+        ...center(item),
+      };
       return { item, step };
     };
     // Whether the call ended before anything in it was sent.

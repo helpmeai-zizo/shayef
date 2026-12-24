@@ -217,7 +217,8 @@ function desktop(id, steps) {
 
 test("DeepSeek can correct the batch size once on the original screen", async () => {
   const step = { action: "scroll", dy: 90, effect: "none" };
-  for (const invalid of [[], Array(9).fill(step)]) {
+  // Twelve steps are allowed now, so an oversized batch is thirteen.
+  for (const invalid of [[], Array(13).fill(step)]) {
     const requests = [],
       actions = [],
       answers = [];
@@ -242,7 +243,7 @@ test("DeepSeek can correct the batch size once on the original screen", async ()
     assert.equal(frames, 2);
     assert.equal(arms, 2);
     assert.deepEqual(requests[1].slice(0, -1), requests[0]);
-    assert.match(requests[1].at(-1).text, /1 to 8/);
+    assert.match(requests[1].at(-1).text, /1 to 12/);
     assert.equal(requests[2].at(-1).image_url.url, "frame-2");
   }
 });
@@ -270,7 +271,7 @@ test("DeepSeek must submit a fresh list when steps are missing or text", async (
 
 test("DeepSeek never corrects an invalid action or repeats a rejected call", async () => {
   for (const [steps, id, expected, count] of [
-    [[], "new", /Expected 1–8 actions/, 2],
+    [[], "new", /Expected 1–12 actions/, 2],
     [[], "first", /Duplicate tool request/, 2],
     [
       [{ action: "scroll", effect: "none", dy: 4000 }],
@@ -278,7 +279,7 @@ test("DeepSeek never corrects an invalid action or repeats a rejected call", asy
       /Invalid scroll amount/,
       1,
     ],
-    ["[]", "new", /Expected 1–8 actions/, 2],
+    ["[]", "new", /Expected 1–12 actions/, 2],
     [
       [{ action: "press", effect: "none", text: "f5" }],
       "new",

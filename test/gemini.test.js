@@ -1427,3 +1427,41 @@ test("a stop the user caused still ends the turn", async (t) => {
   assert.equal(errors.length, 1);
   assert.match(errors[0], /You took control/);
 });
+
+test("every tool result carries what the request has already done", async (t) => {
+  const sent = [];
+  const { bot } = setup(t, "gemini", {
+    observe: async () => "",
+    bind: () => async (steps) => {
+      sent.push(steps);
+      return "Executed";
+    },
+  });
+  const ws = await start(bot);
+  await bot.ask("tidy the folder");
+  ws.message({
+    toolCall: {
+      functionCalls: [
+        {
+          id: "h1",
+          name: "desktop",
+          args: {
+            steps: [
+              { action: "type", effect: "none", text: "notes.txt" },
+              { action: "press", effect: "none", text: "enter" },
+            ],
+          },
+        },
+      ],
+    },
+  });
+  await flush();
+  const reply = ws.sent.find((message) => message.toolResponse);
+  const output = reply.toolResponse.functionResponses[0].response.output;
+  // The app's own record, in the model's language, so it cannot loop on a step
+  // that already ran.
+  assert.match(output, /Already done in this request, oldest first:/);
+  assert.match(output, /typed "notes\.txt"/);
+  assert.match(output, /pressed enter/);
+  assert.match(output, /Do not repeat a step that already ran/);
+});
