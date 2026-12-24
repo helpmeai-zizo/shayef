@@ -69,3 +69,20 @@ test("without a baked key the app asks for one, as before", () => {
   const { readKey } = freshProviders();
   assert.equal(readKey("google", {}, storage, {}), "");
 });
+
+test("a baked key is the connection the build starts with", () => {
+  fs.writeFileSync(
+    baked,
+    "module.exports = { key: 'AQ.test-key-from-the-build' };\n",
+  );
+  const { availableKey, credentials, readKey } = freshProviders();
+  // Without this the app falls back to ChatGPT and asks for a key in setup.
+  assert.equal(availableKey({}), "gemini");
+  assert.equal(credentials({}).gemini.saved, true);
+  assert.equal(
+    readKey("gemini", {}, { decryptString: () => "" }),
+    "AQ.test-key-from-the-build",
+  );
+  fs.rmSync(baked, { force: true });
+  assert.equal(freshProviders().availableKey({}), undefined);
+});

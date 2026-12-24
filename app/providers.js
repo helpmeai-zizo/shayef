@@ -101,7 +101,7 @@ function availableKey(config, env = process.env) {
     "vercel",
     "deepseek",
     "trustedrouter",
-  ].find((id) => env[variables[id]] || config[slots[id]]);
+  ].find((id) => env[variables[id]] || config[slots[id]] || bakedKey(id));
 }
 function modelSettings(config, env = process.env) {
   return {
