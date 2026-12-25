@@ -273,7 +273,7 @@ test("Windows suppresses malformed, oversized and duplicate snapshots", async ()
     "no JSON",
     "x".repeat(98_305),
     JSON.stringify({ window, controls: [control, control] }),
-    JSON.stringify({ window, controls: Array(97).fill(null) }),
+    JSON.stringify({ window, controls: Array(161).fill(null) }),
   ]) {
     const child = bridge();
     const result = child.adapter.snapshot();
@@ -959,4 +959,36 @@ test("the fields and lists people work with are named, and never carry what was 
   );
   // No value field survives, whatever the app sends.
   assert.ok(!JSON.stringify(snapshot).includes("private"));
+});
+
+test("a dense window is still accepted now that fields and lists are shared", async () => {
+  const child = bridge();
+  const result = child.adapter.snapshot();
+  child.send({
+    window,
+    title: "Window title",
+    controls: Array.from({ length: 150 }, (_, i) => ({
+      ...control,
+      id: String(i).padStart(64, "0"),
+      name: "Item " + i,
+      role: "listitem",
+    })),
+  });
+  child.close();
+  const snapshot = await result;
+  assert.equal(snapshot.controls.length, 150);
+  // Far past any real window, it is refused rather than half-read.
+  const other = bridge();
+  const refused = other.adapter.snapshot();
+  other.send({
+    window,
+    title: "Window title",
+    controls: Array.from({ length: 200 }, (_, i) => ({
+      ...control,
+      id: String(i).padStart(64, "0"),
+      name: "Item " + i,
+    })),
+  });
+  other.close();
+  assert.equal(await refused, null);
 });

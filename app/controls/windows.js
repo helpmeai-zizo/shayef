@@ -53,7 +53,9 @@ function snapshotData(value, named) {
   if (
     !token(value?.window) ||
     !Array.isArray(value.controls) ||
-    value.controls.length > (named ? 512 : 96) ||
+    // More kinds of control are shared now, so a dense window legitimately
+    // sends more of them. The list the model reads is still cut at 128.
+    value.controls.length > (named ? 512 : 160) ||
     (value.truncated !== undefined && typeof value.truncated !== "boolean")
   )
     return null;
