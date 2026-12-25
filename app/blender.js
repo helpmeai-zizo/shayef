@@ -303,7 +303,7 @@ const tool = {
   type: "function",
   name: "blender",
   description:
-    "Act in Blender through its Python console. Use it when Blender is the window in front. One operation per call, never two. Do not send Python: choose op and its fields. The answer comes back from Blender itself, so use it as the result and do not repeat the same call. If you do not know an object's name, call list_scene first. Refused outright: rendering, deleting, saving over his file, and anything touching other files or the network.",
+    "Act in Blender through its Python console. Use it when Blender is the window in front, and never click or aim at Blender's own buttons: it publishes nothing to the system, so a click there is a guess. One operation per call, never two. Do not send Python: choose op and its fields. The answer comes back from Blender itself, so use it as the result and do not repeat the same call. If you do not know an object's name, call list_scene first. Refused outright: rendering, deleting, saving over his file, and anything touching other files or the network.",
   parameters: {
     type: "object",
     required: ["op"],
@@ -409,6 +409,14 @@ async function run(args, deps) {
   await deps.press("shift+f4");
   await deps.wait(300);
   deps.check?.();
+  // Switching the area is not a click. If the window did not have the keyboard,
+  // the paste below goes nowhere and the console never answers. One click in
+  // the console only places a cursor in an empty line.
+  if (deps.click) {
+    await deps.click(centre);
+    await deps.wait(120);
+    deps.check?.();
+  }
   const { token, line } = snippet(request);
   await deps.paste(line);
   await deps.wait(250);

@@ -3273,6 +3273,7 @@ function connect() {
           focused: () => guard.focused(),
           screen: () => shared().bounds,
           pointerTo: (point) => driver.move(point),
+          click: (point) => driver.click(point, "left", 1),
           press: (key) => driver.press(key),
           paste: (text) =>
             paste(text, {

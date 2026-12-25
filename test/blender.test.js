@@ -148,7 +148,7 @@ test("the answer is only this call's answer", () => {
 });
 
 function desk(overrides = {}) {
-  const seen = { moved: [], pressed: [], pasted: [] };
+  const seen = { moved: [], pressed: [], pasted: [], clicked: [] };
   const deps = {
     frontApp: () => "blender.exe",
     focused: () => ({
@@ -157,6 +157,7 @@ function desk(overrides = {}) {
     }),
     screen: () => ({ x: 0, y: 0, width: 1920, height: 1080 }),
     pointerTo: (point) => seen.moved.push(point),
+    click: async (point) => seen.clicked.push(point),
     press: (key) => seen.pressed.push(key),
     paste: async (text) => seen.pasted.push(text),
     read: () => null,
@@ -197,6 +198,9 @@ test("a Blender call is aimed, typed into the console, and proved by the answer 
   assert.deepEqual(seen.pressed, ["shift+f4", "enter"]);
   assert.equal(seen.pasted.length, 1);
   assert.match(seen.pasted[0], /^exec\("/);
+  // The console is clicked before the line is pasted, so a window without the
+  // keyboard cannot swallow it.
+  assert.deepEqual(seen.clicked, [{ x: 672, y: 378 }]);
 });
 
 test("nothing is typed into the wrong window", async () => {
