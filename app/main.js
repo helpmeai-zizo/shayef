@@ -41,6 +41,35 @@ function noteStartup(stage) {
     );
   } catch {}
 }
+
+// One line per action, so "faster" is a number from his machine. The picture
+// size is recorded with it: that is what the resolution comparison needs.
+let turnPath;
+function noteTurn(entry, width) {
+  if (!turnPath) return;
+  try {
+    const before = fs.existsSync(turnPath)
+      ? JSON.parse(fs.readFileSync(turnPath, "utf8"))
+      : [];
+    const record = startup.entry({
+      version: app.getVersion(),
+      stage: "turn",
+      ms: entry.ms,
+      at: new Date().toISOString(),
+    });
+    fs.writeFileSync(
+      turnPath,
+      JSON.stringify(
+        startup.remember(before, {
+          ...record,
+          width,
+          bytes: entry.bytes,
+          actions: entry.actions,
+        }),
+      ),
+    );
+  } catch {}
+}
 const driver = linux ? require("./linux").linux() : require("./native");
 const { wayland } = driver;
 if (waylandOnly && !wayland) {
@@ -3214,6 +3243,10 @@ function connect() {
   }
   return (live = new Client(key, {
     prepare,
+    // One line per action: how long he waited, and the picture it was read
+    // from. Nothing is shown; it is written beside the startup lines.
+    timed: (entry) => noteTurn(entry, config.frameWidth || 1920),
+    frameWidth: config.frameWidth || 1920,
     tr: trace,
     provider: mode,
     model: modelSettings(config, providerEnv)[mode],
@@ -4220,6 +4253,7 @@ else
     layout.limit = locale === "ar" ? 560 : 480;
     configPath = path.join(app.getPath("userData"), "preferences.json");
     startupPath = path.join(app.getPath("userData"), "startup.json");
+    turnPath = path.join(app.getPath("userData"), "turns.json");
     if (driver.gnome) {
       const file = path.join(app.getPath("userData"), "gnome-session");
       driver.portal.token = {

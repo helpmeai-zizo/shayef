@@ -176,6 +176,8 @@ class ScreenStream {
     const started = performance.now();
     this.send(frame.slice(jpeg.length));
     this.lastSent = performance.now();
+    // What went out, so a round trip can be read against the picture it used.
+    this.sentBytes = frame.length - jpeg.length;
     // Something changed, so the next look comes sooner; a still screen is
     // checked less often. Then the capture itself has the last word: if one
     // frame took longer than the interval, ask for the next one later.
@@ -395,6 +397,7 @@ class Gemini {
       rounds: 0,
       reply: "",
       controller: new AbortController(),
+      startedAt: performance.now(),
     });
     this.loud = 0;
     this.arm();
@@ -535,7 +538,18 @@ class Gemini {
       }
       this.deadline(turn);
     }
-    if (e.calls?.length) return this.execute(turn, e.calls);
+    if (e.calls?.length) {
+      // How long he waited for this action, measured on his machine, with the
+      // picture the model was looking at. This is the only honest way to know
+      // whether a smaller frame is faster for him.
+      this.timed?.({
+        ms: Math.round(performance.now() - turn.startedAt),
+        bytes: this.screen?.sentBytes ?? 0,
+        width: this.frameWidth ?? 0,
+        actions: e.calls.length,
+      });
+      return this.execute(turn, e.calls);
+    }
     if (e.done) {
       // Native NON_BLOCKING tools close the originating model turn before
       // generating a follow-up. The router folds the calls into response.done.

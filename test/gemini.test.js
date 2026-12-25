@@ -1500,3 +1500,22 @@ test("the live view streams faster while the screen moves and slower while it do
     "never slower than one frame a second",
   );
 });
+
+test("an action reports how long he waited and the picture it was read from", async (t) => {
+  const seen = [];
+  const { bot } = setup(t, "gemini", {
+    timed: (entry) => seen.push(entry),
+    frameWidth: 1920,
+  });
+  const ws = await start(bot);
+  // He speaks, then the model answers with one action.
+  bot.audio(Buffer.alloc(640));
+  ws.message({ voiceActivity: { type: "ACTIVITY_END" } });
+  ws.message({ toolCall: { functionCalls: [call] } });
+  await flush();
+  assert.equal(seen.length, 1);
+  assert.ok(seen[0].ms >= 0, "the wait is measured, not invented");
+  assert.equal(seen[0].width, 1920);
+  assert.equal(seen[0].actions, 1);
+  assert.equal(typeof seen[0].bytes, "number");
+});
