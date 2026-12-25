@@ -18,6 +18,29 @@ const {
 // provider handlers or loading saved auto-listen preferences on any fallback.
 const waylandOnly = process.env.OPENSKY_WAYLAND_LOCAL === "1";
 const linux = process.platform === "linux";
+
+// One line per launch, so a slow start is a number from his machine and not a
+// guess from mine. Nothing is shown and nothing leaves the computer.
+let startupPath;
+function noteStartup(stage) {
+  if (!startupPath) return;
+  try {
+    // Loaded here so a relaunch does not pay for it before it decides.
+    const startup = require("./startup");
+    const before = fs.existsSync(startupPath)
+      ? JSON.parse(fs.readFileSync(startupPath, "utf8"))
+      : [];
+    const record = startup.entry({
+      version: app.getVersion(),
+      stage,
+      ms: startup.sinceBoot(process.uptime()),
+    });
+    fs.writeFileSync(
+      startupPath,
+      JSON.stringify(startup.remember(before, record)),
+    );
+  } catch {}
+}
 const driver = linux ? require("./linux").linux() : require("./native");
 const { wayland } = driver;
 if (waylandOnly && !wayland) {
@@ -4195,6 +4218,7 @@ else
     // a sixth, which is how much longer Arabic runs at the bar's text size.
     layout.limit = locale === "ar" ? 560 : 480;
     configPath = path.join(app.getPath("userData"), "preferences.json");
+    startupPath = path.join(app.getPath("userData"), "startup.json");
     if (driver.gnome) {
       const file = path.join(app.getPath("userData"), "gnome-session");
       driver.portal.token = {
@@ -4375,6 +4399,7 @@ else
     // A login launch waits in the tray; the shortcut and tray menu still work.
     bar.once("ready-to-show", () => {
       barReady = true;
+      noteStartup("bar");
       if (startedAtLogin) return;
       if (!waylandOnly && !config.onboarded)
         return setup.open(config.setupStep || "welcome");
