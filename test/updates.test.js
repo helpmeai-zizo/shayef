@@ -10,7 +10,7 @@ const { translate } = require("../app/i18n");
 const release = (version, ...names) => ({
   tag_name: "v" + version,
   assets: names.map((name) => ({
-    name: name.startsWith("latest") ? name : "Opensky-" + version + "-" + name,
+    name: name.startsWith("latest") ? name : "Shayef-" + version + "-" + name,
     state: "uploaded",
   })),
 });
@@ -19,7 +19,7 @@ const manifest = {
   version: "0.10.1",
   files: [
     {
-      url: "Opensky-0.10.1-mac-arm64.zip",
+      url: "Shayef-0.10.1-mac-arm64.zip",
       sha512: Buffer.alloc(64).toString("base64"),
     },
   ],
@@ -94,7 +94,7 @@ function fixture(answers, overrides = {}) {
     request: async (url) => {
       assert.match(
         url,
-        /^https:\/\/api.github.com\/repos\/saadkamal\/opensky\/releases\?/,
+        /^https:\/\/api.github.com\/repos\/helpmeai-zizo\/opensky\/releases\?/,
       );
       return Response.json([mac]);
     },
@@ -119,7 +119,7 @@ test("download and restart are separate user choices", async () => {
   assert.equal(engine.autoDownload, false);
   assert.ok(
     events.includes(
-      "https://github.com/saadkamal/opensky/releases/download/v0.10.1/",
+      "https://github.com/helpmeai-zizo/opensky/releases/download/v0.10.1/",
     ),
   );
   assert.ok(!events.includes("install"));
@@ -168,7 +168,7 @@ test("a source build only opens the official release page", async () => {
   await client.check();
   assert.equal(
     target,
-    "https://github.com/saadkamal/opensky/releases/tag/v0.10.1",
+    "https://github.com/helpmeai-zizo/opensky/releases/tag/v0.10.1",
   );
   assert.deepEqual(events, ["View release"]);
 });
@@ -184,7 +184,7 @@ async function daily(answers = [], overrides = {}) {
   return { ...all, offers };
 }
 const address =
-  "https://github.com/saadkamal/opensky/releases/download/v0.10.1/";
+  "https://github.com/helpmeai-zizo/opensky/releases/download/v0.10.1/";
 test("a daily check downloads quietly and then offers a restart", async () => {
   const shown = [];
   const { client, events, engine, offers } = await daily([], {
@@ -238,7 +238,7 @@ test("a copy that can’t replace itself gets a link and no download", async () 
   await client.page();
   assert.equal(
     opened,
-    "https://github.com/saadkamal/opensky/releases/tag/v0.10.1",
+    "https://github.com/helpmeai-zizo/opensky/releases/tag/v0.10.1",
   );
 });
 test("Check now on a packaged copy that can’t install offers only the release page", async () => {
@@ -253,7 +253,7 @@ test("Check now on a packaged copy that can’t install offers only the release 
   await client.check();
   assert.deepEqual(events, ["View release", "View release"]);
   assert.deepEqual(opened, [
-    "https://github.com/saadkamal/opensky/releases/tag/v0.10.1",
+    "https://github.com/helpmeai-zizo/opensky/releases/tag/v0.10.1",
   ]);
   assert.equal(client.ready, undefined);
 });
@@ -343,8 +343,8 @@ test("an update that gets a new file name on Linux says so", async () => {
     if (event === "appimage-filename-updated") renamed = listener;
   };
   await client.check(false);
-  renamed("/apps/Opensky-0.10.1-linux-x64.AppImage");
-  assert.deepEqual(names, ["/apps/Opensky-0.10.1-linux-x64.AppImage"]);
+  renamed("/apps/Shayef-0.10.1-linux-x64.AppImage");
+  assert.deepEqual(names, ["/apps/Shayef-0.10.1-linux-x64.AppImage"]);
 });
 test("turning it off during the check stops before the download", async () => {
   const { client, events, offers } = await daily([], {
@@ -368,6 +368,10 @@ test("only an installed copy replaces itself", () => {
       execPath,
       env,
       exists: (file) => files.has(file.replaceAll("\\", "/")),
+      readdir: (folder) =>
+        [...files]
+          .filter((file) => file.startsWith(folder.replaceAll("\\", "/") + "/"))
+          .map((file) => file.split("/").pop()),
       writable: (folder) => files.has(folder),
     });
   const app = "Opensky.app/Contents/MacOS/Opensky";
@@ -519,4 +523,22 @@ test("an updater error while the restart prompt is open invalidates its confirma
   assert.ok(events.includes("View releases"));
   assert.ok(!events.includes("stop"));
   assert.ok(!events.includes("install"));
+});
+
+test("a copy installed under an Arabic name can still replace itself", () => {
+  // electron-builder names the uninstaller after the product, and this
+  // product is called شايف, so the check must not spell it in Latin.
+  const folder = "C:\\Users\\mazen\\AppData\\Local\\Programs\\Shayef";
+  const withArabic = installsItself({
+    platform: "win32",
+    execPath: folder + "\\شايف.exe",
+    readdir: () => ["شايف.exe", "Uninstall شايف.exe", "resources"],
+  });
+  assert.equal(withArabic, true);
+  const portable = installsItself({
+    platform: "win32",
+    execPath: "C:\\Users\\mazen\\Downloads\\Shayef\\شايف.exe",
+    readdir: () => ["شايف.exe", "resources"],
+  });
+  assert.equal(portable, false);
 });

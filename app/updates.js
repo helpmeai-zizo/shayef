@@ -1,7 +1,9 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { translate } = require("./i18n");
-const repository = "saadkamal/opensky";
+// His build updates from its own releases, not upstream's: upstream publishes
+// the English app and an update from there would replace this one.
+const repository = "helpmeai-zizo/opensky";
 const github = "https://github.com/" + repository + "/releases";
 const catalog =
   "https://api.github.com/repos/" + repository + "/releases?per_page=30";
@@ -52,7 +54,8 @@ function findUpdate(releases, current, platform, arch) {
       ],
     }[platform];
     if (!target) continue;
-    const prefix = "Opensky-" + version + "-";
+    // This build's installers are named for the app he sees, not upstream's.
+    const prefix = "Shayef-" + version + "-";
     const file = prefix + target[0];
     const manual =
       platform === "linux"
@@ -93,6 +96,7 @@ function installsItself({
   execPath = process.execPath,
   env = process.env,
   exists = fs.existsSync,
+  readdir = fs.readdirSync,
   writable = (folder) => {
     try {
       fs.accessSync(folder, fs.constants.W_OK);
@@ -104,8 +108,18 @@ function installsItself({
 } = {}) {
   if (platform === "darwin")
     return !/^\/Volumes\/|\/AppTranslocation\//.test(execPath);
-  if (platform === "win32")
-    return exists(path.join(path.dirname(execPath), "Uninstall Opensky.exe"));
+  if (platform === "win32") {
+    // The uninstaller is named after the product, and this product's name is
+    // Arabic, so find it instead of spelling it. Without this the app would
+    // only ever offer a download link and never install an update itself.
+    try {
+      return readdir(path.dirname(execPath)).some((name) =>
+        /^Uninstall .+\.exe$/i.test(name),
+      );
+    } catch {
+      return false;
+    }
+  }
   return !!env.APPIMAGE && writable(path.dirname(env.APPIMAGE));
 }
 
@@ -185,7 +199,7 @@ class Updates {
     const response = await this.request(catalog, {
       headers: {
         Accept: "application/vnd.github+json",
-        "User-Agent": "Opensky-update-check",
+        "User-Agent": "Shayef-update-check",
       },
       redirect: "error",
       signal: AbortSignal.timeout(12000),
