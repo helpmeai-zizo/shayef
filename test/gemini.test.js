@@ -331,10 +331,13 @@ test("live video suppresses duplicate frames and keeps streaming while a tool ru
   );
   assert.deepEqual(answers, []);
   view = red;
-  // Force a sample while the tool is pending, respecting the one-second limit.
+  // Force a sample while the tool is pending, respecting the current cadence.
+  // The stream is no longer a fixed one second: it speeds up while the screen
+  // changes, so the wait is whatever the stream has settled on.
   const before = bot.screen.lastSent;
+  const gap = bot.screen.interval;
   await bot.screen.update();
-  assert(performance.now() - before >= 900);
+  assert(performance.now() - before >= Math.min(gap, 250) - 100);
   assert.equal(videos().length, 2);
   assert.equal(videos()[1].realtimeInput.video.data, "cmVk");
   release("Applied");
@@ -1464,4 +1467,36 @@ test("every tool result carries what the request has already done", async (t) =>
   assert.match(output, /typed "notes\.txt"/);
   assert.match(output, /pressed enter/);
   assert.match(output, /Do not repeat a step that already ran/);
+});
+
+test("the live view streams faster while the screen moves and slower while it does not", async (t) => {
+  const frames = [];
+  let at = 0;
+  const { bot } = setup(t, "gemini", {
+    frame: async () => frames[Math.min(at++, frames.length - 1)],
+    observe: async () => "",
+    bind: () => async () => "Executed",
+  });
+  await start(bot);
+  // A menu opening, a page loading: the next look comes sooner.
+  frames.push(blue, blue + "A", blue + "AB", blue + "ABC", blue + "ABCD");
+  at = 0;
+  for (let i = 0; i < 4; i++) await bot.screen.update();
+  const moving = bot.screen.interval;
+  assert.ok(moving < 500, `moving interval ${moving}`);
+  assert.ok(moving >= 250, "never faster than five frames a second");
+  // Then nothing changes: it backs off instead of asking at the same rate.
+  const still = frames.at(-1);
+  frames.length = 0;
+  frames.push(still, still, still, still);
+  at = 0;
+  for (let i = 0; i < 3; i++) await bot.screen.update();
+  assert.ok(
+    bot.screen.interval > moving,
+    `still interval ${bot.screen.interval}`,
+  );
+  assert.ok(
+    bot.screen.interval <= 1000,
+    "never slower than one frame a second",
+  );
 });

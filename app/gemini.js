@@ -46,7 +46,11 @@ function history(done) {
     "Do not repeat a step that already ran."
   );
 }
-const frameInterval = 1000;
+// The live view is a stream, not a still: fast while something moves, slow
+// when nothing does, and never faster than the machine can capture.
+const streamSlowest = 1000;
+const streamFastest = 250;
+const streamStart = 500;
 // Errors that mean the user or the session is done, not that this route
 // failed. Everything else is a wall the model can try to get round.
 function recoverable(error) {
@@ -105,6 +109,11 @@ class ScreenStream {
     this.send = send;
     this.error = error;
     this.lastSent = -Infinity;
+    // How long to wait before the next frame. It follows the screen: a menu
+    // opening or a page loading speeds it up, a still screen slows it down,
+    // and a slow capture slows it down further so the machine is never
+    // asked for more than it can give.
+    this.interval = streamStart;
     this.controller = new AbortController();
   }
   close() {
@@ -125,7 +134,7 @@ class ScreenStream {
       if (!signal.aborted && this.continuous)
         this.timer = setTimeout(
           () => this.update().catch(this.error),
-          frameInterval,
+          this.interval,
         );
     }
   }
@@ -143,8 +152,13 @@ class ScreenStream {
       this.version = this.displayVersion();
       return frame.slice(jpeg.length);
     }
-    if (signal.aborted || !frame || unchanged()) return;
-    const wait = this.lastSent + frameInterval - performance.now();
+    if (signal.aborted || !frame) return;
+    if (unchanged()) {
+      // Nothing moved: look again later, not at the same rate.
+      this.interval = Math.min(streamSlowest, this.interval * 1.5);
+      return;
+    }
+    const wait = this.lastSent + this.interval - performance.now();
     if (wait > 0) {
       // A just-completed action may still have the same view. In that case
       // we already returned above, without holding up the tool response.
@@ -152,11 +166,24 @@ class ScreenStream {
       if (signal.aborted) return;
       frame = await this.frame(this.continuous);
     }
-    if (signal.aborted || !frame || unchanged()) return;
+    if (signal.aborted || !frame) return;
+    if (unchanged()) {
+      this.interval = Math.min(streamSlowest, this.interval * 1.5);
+      return;
+    }
     if (!frame.startsWith(jpeg))
       throw Error("Gemini Live needs a JPEG screen frame.");
+    const started = performance.now();
     this.send(frame.slice(jpeg.length));
     this.lastSent = performance.now();
+    // Something changed, so the next look comes sooner; a still screen is
+    // checked less often. Then the capture itself has the last word: if one
+    // frame took longer than the interval, ask for the next one later.
+    this.interval = Math.max(
+      streamFastest,
+      Math.min(streamSlowest, this.interval * 0.6),
+    );
+    this.interval = Math.max(this.interval, (this.lastSent - started) * 2);
     this.previous = frame;
     this.version = this.displayVersion();
   }
