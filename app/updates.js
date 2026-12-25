@@ -3,7 +3,7 @@ const path = require("node:path");
 const { translate } = require("./i18n");
 // His build updates from its own releases, not upstream's: upstream publishes
 // the English app and an update from there would replace this one.
-const repository = "helpmeai-zizo/opensky";
+const repository = "helpmeai-zizo/shayef";
 const github = "https://github.com/" + repository + "/releases";
 const catalog =
   "https://api.github.com/repos/" + repository + "/releases?per_page=30";
