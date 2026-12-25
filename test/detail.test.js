@@ -229,3 +229,24 @@ test("the gateway and the guard agree on the pixel selected on a scaled secondar
   );
   bot.close();
 });
+
+test("a narrower cap sends fewer pixels, and the default still sends 1920", () => {
+  // The resolution experiment: the same screen at a smaller cap is a smaller
+  // picture, which is the only thing that changes when we compare round trips.
+  const { jpeg } = require("../app/controls/detail");
+  const wide = [];
+  jpeg(picture(wide), 82, 1280);
+  assert.deepEqual(wide, [
+    { resize: { width: 1280 } },
+    { width: 1280, height: 720, quality: 82 },
+  ]);
+  const normal = [];
+  jpeg(picture(normal));
+  assert.deepEqual(normal, [
+    { resize: { width: 1920 } },
+    { width: 1920, height: 1080, quality: 82 },
+  ]);
+  const small = [];
+  jpeg(picture(small, 1024, 768), 82, 1920);
+  assert.deepEqual(small, [{ width: 1024, height: 768, quality: 82 }]);
+});

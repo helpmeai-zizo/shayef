@@ -5,10 +5,11 @@ const changed = "Paused · The target changed. Ask again.";
 // What the model reads must be sharp enough for small text: a 1920-wide screen
 // is sent at its own size, and only a larger one is scaled. Quality 82 rather
 // than 78 because 12-point text is the first thing JPEG artefacts eat.
-function jpeg(img, quality = 82) {
+function jpeg(img, quality = 82, widest = 1920) {
   const { width, height } = img.getSize();
-  if (Math.max(width, height) > 1920)
-    img = img.resize(width >= height ? { width: 1920 } : { height: 1920 });
+  const cap = widest > 0 ? widest : 1920;
+  if (Math.max(width, height) > cap)
+    img = img.resize(width >= height ? { width: cap } : { height: cap });
   return "data:image/jpeg;base64," + img.toJPEG(quality).toString("base64");
 }
 
