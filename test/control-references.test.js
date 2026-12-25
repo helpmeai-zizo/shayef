@@ -357,8 +357,8 @@ test("tiny controls use the exact center and indistinguishable labels receive no
   assert.equal(events.find((e) => e.method === "press").target.control, second);
 });
 
-test("the 48-control sharing limit and overlap checks include controls outside the visible list", async () => {
-  const controls = Array.from({ length: 55 }, (_, i) => ({
+test("the 64-control sharing limit and overlap checks include controls outside the visible list", async () => {
+  const controls = Array.from({ length: 70 }, (_, i) => ({
     ...button,
     id: "native-" + i,
     name: "Control " + i,
@@ -368,10 +368,10 @@ test("the 48-control sharing limit and overlap checks include controls outside t
   controls.push({ ...controls[0], id: "other" });
   const { hint } = await setup({ controls }).observe();
   const list = rows(hint);
-  assert.equal(list.length, 48);
+  assert.equal(list.length, 64);
   assert.equal(list[0][1], "Control 1");
-  assert.equal(new Set(list.map((row) => row[4])).size, 48);
-  assert.doesNotMatch(hint, /native-|private-window|Control 49/);
+  assert.equal(new Set(list.map((row) => row[4])).size, 64);
+  assert.doesNotMatch(hint, /native-|private-window|Control 65/);
 });
 
 test("an uncertain result blocks a retry even with a new ref for the same control", async () => {

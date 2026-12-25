@@ -71,7 +71,7 @@ test("Windows returns only visible control metadata and filters sensitive labels
     title: "Window title",
     controls: [
       { ...control, value: "private", help: "unneeded" },
-      { ...control, role: "edit" },
+      { ...control, role: "text" },
       { ...control, name: "Password" },
       { ...control, name: "token: 123456" },
       { ...control, name: "person@example.com" },
@@ -918,4 +918,45 @@ test("Windows cancels a named walk without replaying it or accepting a late resu
   assert.deepEqual(await next, { window, controls: [] });
   assert.equal(child.lines.length, 0);
   child.adapter.close();
+});
+
+test("the fields and lists people work with are named, and never carry what was typed", async () => {
+  const child = bridge();
+  const result = child.adapter.snapshot();
+  child.send({
+    window,
+    title: "Window title",
+    controls: [
+      { ...control, id: "1".repeat(64), role: "edit", name: "Name" },
+      { ...control, id: "2".repeat(64), role: "combobox", name: "Country" },
+      { ...control, id: "3".repeat(64), role: "listitem", name: "Report.docx" },
+      { ...control, id: "4".repeat(64), role: "treeitem", name: "Pictures" },
+      { ...control, id: "5".repeat(64), role: "slider", name: "Volume" },
+      { ...control, id: "6".repeat(64), role: "splitbutton", name: "Paste" },
+      // A value that a field reports as its own name is still refused by the
+      // name filters, and an unknown kind is still dropped.
+      {
+        ...control,
+        id: "7".repeat(64),
+        role: "edit",
+        name: "person@example.com",
+      },
+      { ...control, id: "8".repeat(64), role: "text" },
+    ],
+  });
+  child.close();
+  const snapshot = await result;
+  assert.deepEqual(
+    snapshot.controls.map(({ name, role }) => ({ name, role })),
+    [
+      { name: "Name", role: "edit" },
+      { name: "Country", role: "combobox" },
+      { name: "Report.docx", role: "listitem" },
+      { name: "Pictures", role: "treeitem" },
+      { name: "Volume", role: "slider" },
+      { name: "Paste", role: "splitbutton" },
+    ],
+  );
+  // No value field survives, whatever the app sends.
+  assert.ok(!JSON.stringify(snapshot).includes("private"));
 });

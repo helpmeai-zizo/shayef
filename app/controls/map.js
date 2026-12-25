@@ -13,6 +13,12 @@ const roles = new Set([
   "checkbox",
   "menuitem",
   "switch",
+  "edit",
+  "combobox",
+  "listitem",
+  "treeitem",
+  "slider",
+  "splitbutton",
 ]);
 const cleanName = (name) =>
   typeof name === "string" &&
@@ -131,7 +137,7 @@ function hints(items, refs = new Map(), { buttonsOnly = false } = {}) {
     const ref = prefix + (rows.length + 1);
     refs.set(ref, item);
     rows.push([role, name, x, y, ref]);
-    if (rows.length === 48) break;
+    if (rows.length === 64) break;
   }
   if (!rows.length) return "";
   return (

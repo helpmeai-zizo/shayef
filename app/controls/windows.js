@@ -2,6 +2,8 @@ const { spawn } = require("node:child_process");
 const { win32: path } = require("node:path");
 const { cleanName, focusData } = require("./map");
 
+// Everything a person can point at and act on. The names and bounds travel;
+// what is typed inside a field never does.
 const roles = new Set([
   "button",
   "link",
@@ -10,6 +12,12 @@ const roles = new Set([
   "radio",
   "menuitem",
   "switch",
+  "edit",
+  "combobox",
+  "listitem",
+  "treeitem",
+  "slider",
+  "splitbutton",
 ]);
 const token = (value) =>
   typeof value === "string" && /^[a-f0-9]{64}$/.test(value);

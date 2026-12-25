@@ -164,9 +164,10 @@ public sealed class ActiveWindow {
   bool Allowed(AutomationElement element) {
     var info = element.Cached;
     var type = info.ControlType;
+    // Everything a person can point at, including the fields and lists that
+    // used to be skipped. Never a password, never a window of its own.
     return info.ProcessId > 0 && info.ProcessId != self && info.IsEnabled && !info.IsPassword && !info.IsOffscreen &&
-      type != ControlType.Edit && type != ControlType.ComboBox && type != ControlType.Spinner &&
-      type != ControlType.Window;
+      type != ControlType.Spinner && type != ControlType.Window;
   }
 
   static string Role(ControlType type) {
@@ -176,6 +177,13 @@ public sealed class ActiveWindow {
     if (type == ControlType.TabItem) return "tab";
     if (type == ControlType.RadioButton) return "radio";
     if (type == ControlType.MenuItem) return "menuitem";
+    if (type == ControlType.Edit) return "edit";
+    if (type == ControlType.ComboBox) return "combobox";
+    if (type == ControlType.ListItem) return "listitem";
+    if (type == ControlType.TreeItem) return "treeitem";
+    if (type == ControlType.Slider) return "slider";
+    if (type == ControlType.SplitButton) return "splitbutton";
+    if (type == ControlType.DataItem) return "listitem";
     return null;
   }
 
@@ -226,6 +234,17 @@ public sealed class ActiveWindow {
       role = "switch";
     // Never cache Name across the tree or inspect text/value patterns.
     string name = element.Current.Name;
+    // What is typed in a field can be its own name. Ask the label instead, so
+    // a text box travels as "Name" and not as what he typed in it.
+    if (role == "edit" || role == "combobox") {
+      try {
+        var label = element.Current.LabeledBy;
+        var caption = label == null ? null : label.Current.Name;
+        if (!String.IsNullOrWhiteSpace(caption)) name = caption;
+      } catch (Exception) {
+        // An app that cannot answer leaves the name as it was.
+      }
+    }
     if (String.IsNullOrWhiteSpace(name) || name.Length > 96) return null;
     return new ControlInfo {
       id = Identity(element, info.ProcessId.ToString()), role = role, name = name,
