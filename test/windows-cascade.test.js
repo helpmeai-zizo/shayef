@@ -274,6 +274,12 @@ test(
           }
           const after = await readWindow();
           landed = after.signature !== before.signature;
+          try {
+            const at = driver.cursorPixels();
+            error =
+              (error ? error + " " : "") +
+              `control ${control.x},${control.y} ${control.width}x${control.height} -> pointer ${at.x},${at.y}`;
+          } catch {}
         } else {
           error = "not decided";
           // What the window actually offers, so the next request names
