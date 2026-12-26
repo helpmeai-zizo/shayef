@@ -235,8 +235,39 @@ module.exports = {
   quoted,
   segments,
   shared,
+  split,
   stem,
   stripFiller,
   tokens,
   withoutRoleWords,
 };
+
+// A request is often several requests. Splitting is conservative on purpose:
+// a wrong split types half a sentence into the wrong place, so only a
+// connector that clearly separates two orders counts, never inside quotes, and
+// "and" only when what follows starts with something to do.
+const strongConnector =
+  /\s+(?:then|and then|after that)\s+|\s*(?:،|,)?\s*(?:ثم|وبعدين|بعد كده)\s+/iu;
+const weakConnector = /\s+and\s+/giu;
+const beginsAction =
+  /^(?:open|launch|start|click|tap|press|type|write|enter|scroll|go|close|switch|turn|select|choose|search|find|افتح|اضغط|دوس|اكتب|انزل|اقفل|شغل|روح|اختار|ابحث)/iu;
+
+function split(task) {
+  const text = String(task ?? "").trim();
+  if (!text || quoted(text)) return null;
+  const strong = strongConnector.exec(text);
+  if (strong) {
+    const first = text.slice(0, strong.index).trim();
+    const rest = text.slice(strong.index + strong[0].length).trim();
+    if (first && rest) return [first, rest];
+  }
+  weakConnector.lastIndex = 0;
+  let match;
+  while ((match = weakConnector.exec(text))) {
+    const first = text.slice(0, match.index).trim();
+    const rest = text.slice(match.index + match[0].length).trim();
+    if (first.split(/\s+/).length > 1 && rest && beginsAction.test(rest))
+      return [first, rest];
+  }
+  return null;
+}

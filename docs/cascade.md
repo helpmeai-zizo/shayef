@@ -108,11 +108,17 @@ existing store, sent as a bearer token, and never written to a log.
   short call with no image; if it answers nothing, the request falls through to
   the old path.
 
+## Several requests in one
+
+"Open Settings then turn on Bluetooth" is cut at its connector. The first part
+is answered by rule and the rest becomes a new request once the screen has
+changed, so nothing after the first part is chosen from a screen that has not
+changed yet. The cut is conservative on purpose: never inside quotes, and "and"
+only when what follows starts with something to do, so "cut and paste" and
+"Save as" stay whole.
+
 ## Next
 
-- Split a compound request ("open Settings and turn on Bluetooth") into
-  segments and answer each one by rule. Today the whole request goes to the
-  model when its first segment does not resolve.
 - A "load more" or up-to-six-scroll search for a control that is out of view,
   as skyfall does.
 - Cache the tree per app behind a UIA observer, so a repeated request in the

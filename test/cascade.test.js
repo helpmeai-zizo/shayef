@@ -8,6 +8,7 @@ const { plan, fieldName } = require("../app/cascade/rules");
 const {
   quoted,
   segments,
+  split,
   stripFiller,
   tokens,
 } = require("../app/cascade/text");
@@ -413,4 +414,44 @@ test("a refusal, a timeout and a broken body all fall through", async () => {
     await model.pick(options, question, { fetchImpl: failed }),
     null,
   );
+});
+
+test("a request with two parts answers the first and hands on the rest", async () => {
+  const parts = split("open Settings then turn on Bluetooth");
+  assert.deepEqual(parts, ["open Settings", "turn on Bluetooth"]);
+  const planned = plan("open Settings then turn on Bluetooth", settings.items, {
+    platform: "win32",
+  });
+  assert.equal(planned.steps[0].action, "open");
+  assert.equal(planned.rest, "turn on Bluetooth");
+});
+
+test("a split never cuts inside quotes or between two words of one name", () => {
+  assert.equal(split('type "open and close" in the search box'), null);
+  assert.equal(split("cut and paste"), null);
+  assert.equal(split("Save as"), null);
+  assert.deepEqual(split("click Save and then click Close"), [
+    "click Save",
+    "click Close",
+  ]);
+});
+
+test("the rest of a compound request is run as a new request", async () => {
+  const calls = { act: [], again: [] };
+  const handled = await request("open Settings then turn on Bluetooth", {
+    act: async (steps) => {
+      calls.act.push(steps);
+      return "Done";
+    },
+    again: (text) => calls.again.push(text),
+    epoch: () => 1,
+    finish: () => {},
+    map: async () => settings.items,
+    platform: "win32",
+    token: 1,
+    tr: (text) => text,
+  });
+  assert.equal(handled, true);
+  assert.equal(calls.act[0][0].action, "open");
+  assert.deepEqual(calls.again, ["turn on Bluetooth"]);
 });

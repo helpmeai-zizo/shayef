@@ -9,7 +9,7 @@ const { local } = require("../commands");
 const { shortcut } = require("../shortcuts");
 const { pick } = require("./ground");
 const { route } = require("./routes");
-const { plain, quoted, stripFiller } = require("./text");
+const { plain, quoted, split, stripFiller } = require("./text");
 
 const stepFor = (item, action = "click") => ({
   action,
@@ -116,15 +116,26 @@ function offScreen(
 }
 
 function plan(task, items, options = {}) {
-  return (
+  const whole =
     typeRequest(task, items) ||
     offScreen(task, options) ||
-    pressRequest(task, items)
-  );
+    pressRequest(task, items);
+  if (whole) return whole;
+  // "Open Settings then turn on Bluetooth": the first part is answered here,
+  // and the rest is a new request once the screen has changed. Nothing after
+  // the first part is guessed at from a screen that has not changed yet.
+  const parts = split(task);
+  if (!parts) return null;
+  const first =
+    typeRequest(parts[0], items) ||
+    offScreen(parts[0], options) ||
+    pressRequest(parts[0], items);
+  return first ? { ...first, rest: parts[1] } : null;
 }
 
 module.exports = {
   fieldName,
+  plan,
   offScreen,
   plan,
   pressRequest,

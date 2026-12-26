@@ -4102,6 +4102,7 @@ ipcMain.on("next", (event, act, updateRequest) => {
 function cascadeRun(input, token) {
   const mode = provider();
   return cascade.run.request(input, {
+    again: (text) => setImmediate(() => run(text)),
     app: screenName(),
     // One question about the element, through the connection the person
     // already chose. Undefined when this connection cannot be asked that way,

@@ -8,6 +8,7 @@ const { offScreen } = require("./rules");
 async function request(input, options) {
   const {
     act,
+    again,
     app = "",
     epoch = () => 0,
     finish,
@@ -27,7 +28,7 @@ async function request(input, options) {
   const quick = offScreen(input, { language, platform });
   if (quick) {
     note({ ...quick, roundTrips: 0, ms: performance.now() - started });
-    return dispatch(quick, { act, epoch, finish, token, tr });
+    return dispatch(quick, { act, again, epoch, finish, token, tr });
   }
 
   // Only a request that names something on screen reads it, and it is read
@@ -40,19 +41,23 @@ async function request(input, options) {
   if (token !== epoch()) return true;
   note(decided);
   if (decided.handoff) return false;
-  return dispatch(decided, { act, epoch, finish, token, tr });
+  return dispatch(decided, { act, again, epoch, finish, token, tr });
 }
 
-async function dispatch(decided, { act, epoch, finish, token, tr }) {
+async function dispatch(decided, { act, again, epoch, finish, token, tr }) {
   if (!decided?.steps?.length) {
     // The switch was already the way the person wanted it. Nothing is sent.
     if (!decided?.already) return false;
     if (token === epoch()) finish(tr("Done"));
+    if (decided.rest) again?.(decided.rest);
     return true;
   }
   const result = await act(decided.steps, false);
   if (token !== epoch()) return true;
   finish(result || tr("Done"));
+  // The rest of a compound request is a new request: the screen has changed,
+  // so it is read again rather than guessed at from the old one.
+  if (decided.rest) again?.(decided.rest);
   return true;
 }
 
