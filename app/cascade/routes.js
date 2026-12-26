@@ -1,4 +1,4 @@
-// What kind of step is this? Skyfall asks a model. Here the answer costs
+// What kind of step is this? Asking a model costs a round trip. Here the answer costs
 // nothing: the words in the request already say whether a thing is pressed,
 // typed into, switched, opened or asked about. Only a request that says none
 // of those goes to the model, and it goes with the screen as it is.
@@ -8,7 +8,7 @@ const keyWords =
   /^(?:enter|return|escape|esc|tab|space|backspace|delete|home|end|page ?up|page ?down|up|down|left|right|f1[0-2]?|ctrl|alt|shift|win|windows)(?:\s*\+\s*\w+)?$/i;
 
 // Anything that cannot be undone asks first, whatever the confidence. The list
-// follows skyfall's, plus the words people use in Arabic for the same things.
+// covers the words people use in Arabic for the same things.
 // Arabic has no word boundary in a JavaScript regular expression, so the two
 // scripts are matched separately rather than with one \b.
 const latinIrreversible = new RegExp(

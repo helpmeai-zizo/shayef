@@ -381,11 +381,11 @@ test("reading Windows buttons starts one ready-made program", () => {
   const at = (root) => helperPath("x64", root + "\\app\\controls");
   assert.equal(
     at("C:\\Programs\\Opensky\\resources\\app.asar"),
-    "C:\\Programs\\Opensky\\resources\\controls\\opensky-controls.exe",
+    "C:\\Programs\\Opensky\\resources\\controls\\shayef-controls.exe",
   );
   assert.equal(
     at("C:\\code\\opensky"),
-    "C:\\code\\opensky\\vendor\\controls\\win-x64\\opensky-controls.exe",
+    "C:\\code\\opensky\\vendor\\controls\\win-x64\\shayef-controls.exe",
   );
   const code = fs.readFileSync(require.resolve("../app/controls/windows"));
   assert.doesNotMatch(String(code), /powershell|Add-Type|csc\.exe/i);

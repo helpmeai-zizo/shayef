@@ -103,7 +103,7 @@ For a checkbox, switch, radio button, tab or expandable menu item, Opensky can k
 
 With each picture for a request, and again before it types, Opensky also asks the system which control has the keyboard. It keeps only a random or hashed identifier and a position, for any kind of control including a password field. This check never asks for the control’s name or text. The answer stays in memory on your computer and isn’t logged or sent.
 
-On Windows, Opensky reads and presses controls through a small program that comes with it, `opensky-controls.exe`. It’s built from [this source file](app/controls/windows-helper.cs) before each release and signed like the rest of the app. It starts without arguments, gets no settings or keys, and exchanges only short messages with Opensky. It opens no network connection and writes no files.
+On Windows, Opensky reads and presses controls through a small program that comes with it, `shayef-controls.exe`. It’s built from [this source file](app/controls/windows-helper.cs) before each release and signed like the rest of the app. It starts without arguments, gets no settings or keys, and exchanges only short messages with Opensky. It opens no network connection and writes no files.
 
 A read-only copy of it starts when the bar opens. It answers keyboard focus questions and can separately recheck a supported control at a given point in the foreground window. Each recheck reads the current window and control again. The helper can’t press a button. It looks only when asked and can stay ready between requests. Pending focus checks are cancelled when their request ends. The helper exits on **Stop**, when Opensky quits or after 10 minutes without work.
 

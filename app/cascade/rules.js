@@ -2,7 +2,7 @@
 // or a scroll is answered here, with no model call and no picture. This is the
 // tier that turns the common case into a step in a few milliseconds.
 //
-// Order matters. Skyfall's instant layer answers keys, apps and scrolling
+// Order matters. The instant layer answers keys, apps and scrolling
 // before it looks at the tree, and so does this one, except for typing: "type
 // hello in the search box" must not become "type hello in the search box".
 const { local } = require("../commands");

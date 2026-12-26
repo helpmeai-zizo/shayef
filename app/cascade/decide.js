@@ -1,4 +1,4 @@
-// The cascade, in the order skyfall uses: rules answer what they can with no
+// The cascade, in order: rules answer what they can with no
 // model call, then the request is classified, then one control is chosen from
 // the element tree, and only a request the tree cannot settle is looked at as
 // a picture. What comes back is either steps to run or the reason the caller

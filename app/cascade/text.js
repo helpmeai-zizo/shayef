@@ -42,7 +42,7 @@ const filler = new RegExp(
 );
 
 // A quoted string is what the person wants typed or searched for. It wins over
-// every other reading of the sentence, as it does in skyfall.
+// every other reading of the sentence.
 const quotes = [
   /"([^"]{1,500})"/,
   /“([^”]{1,500})”/,

@@ -1,6 +1,6 @@
 // Small stand-ins for the apps people ask Opensky to use. Every page keeps its
 // own record of what happened, and each task says which record is right. The
-// tasks follow published examples of what people do with Skydive.
+// tasks follow published examples of what people do with desktop agents.
 const style = `*{box-sizing:border-box}body{margin:0;font:15px system-ui;color:#1d1d1f;background:#f5f5f7}
 header{height:52px;display:flex;align-items:center;gap:10px;padding:0 16px;background:#fff;border-bottom:1px solid #ddd}
 header b{font-size:17px;margin-right:16px}button{font:inherit;padding:6px 12px;border:1px solid #bbb;border-radius:7px;background:#fff}

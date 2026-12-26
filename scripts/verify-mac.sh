@@ -6,7 +6,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 ditto -x -k "$archive" "$work"
 app="$work/Opensky.app"
-test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")" = app.opensky.desktop
+test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")" = app.shayef.desktop
 test -n "$(/usr/libexec/PlistBuddy -c 'Print :NSMicrophoneUsageDescription' "$app/Contents/Info.plist")"
 for target in "$app" "$app/Contents/Frameworks/Opensky Helper.app" "$app/Contents/Frameworks/Opensky Helper (Renderer).app"; do
   codesign --display --entitlements - --xml "$target" > "$work/entitlements.plist"
