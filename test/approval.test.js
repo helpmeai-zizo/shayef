@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { cost, named, needsHand } = require("../app/controls/cost");
+const { asks, cost, named, needsHand } = require("../app/controls/cost");
 const { question, visible } = require("../app/controls/question");
 const { Answer, spokenAnswer } = require("../app/controls/answer");
 const { loudness } = require("../app/wave");
@@ -25,8 +25,8 @@ test("buttons that pay, send or delete ask, whatever the model says", () => {
     ["Don’t Save", "delete"],
     ["Send", "send"],
     ["Post", "send"],
-    ["Rename", "move"],
-    ["Allow", "agree"],
+    ["Install now", "install"],
+    ["Uninstall", "install"],
     ["付款", "pay"],
     ["삭제", "delete"],
     ["Löschen", "delete"],
@@ -71,8 +71,12 @@ test("a model can add a question but never remove one", () => {
   assert.equal(cost(click("made up"), { item: item("Continue") }), null);
 });
 
-test("anything Opensky can’t place asks first", () => {
+test("anything Opensky can’t place is still named, and still runs", () => {
   assert.equal(cost(click(), {}), "unknown");
+  // Named for the log, but not worth a question: a click nobody can read is
+  // undone by pressing again, and asking about it is what made the app feel
+  // like it asked all the time.
+  assert.equal(asks("unknown"), false);
   assert.equal(cost(press("enter"), { app: browser }), "unknown");
   assert.equal(cost(press("enter", "none"), { app: null }), "unknown");
   assert.equal(cost(press("primary+alt+shift+enter"), {}), "send");
@@ -119,12 +123,59 @@ test("keys that delete files ask on each system", () => {
 });
 
 test("paying, deleting, commands and unreadable buttons need a hand", () => {
-  for (const kind of ["pay", "delete", "run", "unknown"])
+  for (const kind of ["pay", "delete", "run", "install"])
     assert(needsHand(click(), kind, item("Continue")));
   assert(needsHand(click("none"), null, null));
-  for (const kind of ["send", "move", "agree", null])
+  for (const kind of ["send", "move", "record", "unknown", null])
     assert(!needsHand(click(), kind, item("Continue")));
   assert(!needsHand({ action: "record" }, "record"));
+});
+
+test("only what cannot be taken back is worth a question", () => {
+  for (const kind of ["pay", "delete", "send", "install", "run", "record"])
+    assert.equal(asks(kind), true, kind);
+  for (const kind of ["move", "agree", "unknown", null, ""])
+    assert.equal(asks(kind), false, String(kind));
+  // A click on a control named "Rename" is a move, and a move runs.
+  assert.equal(asks(cost(click("none"), { item: item("Rename") })), false);
+  // An ordinary Allow or Authorize button is not an install.
+  assert.equal(cost(click("none"), { item: item("Allow") }), null);
+  assert.equal(cost(click("none"), { item: item("Authorize") }), null);
+  assert.equal(cost(click("none"), { item: item("Sign in") }), null);
+});
+
+test("a running plan asks nothing between its own steps", () => {
+  // The gate is asked once per step with whatever the step costs. Nothing that
+  // is not one of the six kinds reaches a question, so a plan of clicks runs.
+  const guard = new Guard({
+    access: { close() {} },
+    reviewMode: () => "matters",
+  });
+  for (const name of ["File", "Edit", "Documents", "Next", "Close"])
+    assert.equal(guard.asks(click("none"), item(name), null), false, name);
+});
+
+test("Always stops that kind of question, and money is never remembered", () => {
+  const guard = new Guard({
+    access: { close() {} },
+    reviewMode: () => "matters",
+    alwaysKind: (kind) => kind === "delete",
+  });
+  assert.equal(guard.asks(click(), item("Delete"), "delete"), false);
+  assert.equal(guard.asks(click(), item("Send"), "send"), true);
+  // Money asks every time, whatever was answered before.
+  assert.equal(
+    guard.asks(click(), item("Pay"), "pay"),
+    true,
+    "money must keep asking",
+  );
+  const { setOption } = require("../app/options");
+  assert.throws(() => setOption({}, "alwaysAsk", ["pay"]));
+  assert.throws(() => setOption({}, "alwaysAsk", ["nonsense"]));
+  assert.deepEqual(setOption({}, "alwaysAsk", ["delete", "send"]).alwaysAsk, [
+    "delete",
+    "send",
+  ]);
 });
 
 test("the question names the action and shows the exact words", () => {
@@ -335,13 +386,11 @@ test("modifier order and repetition cannot skip review or change the key shown",
   const mail = { id: "com.apple.mail", name: "Mail" };
   for (const [app, text, kind] of [
     [mail, "shift+command+d", "send"],
-    [browser, "alt+primary+v", "move"],
     [terminal, "shift+primary+v", "run"],
     [terminal, "shift+ctrl+v", "run"],
     [terminal, "ctrl+ctrl+v", "run"],
     [terminal, "primary+primary+v", "run"],
     [terminal, "primary+ctrl+v", "run"],
-    [null, "ctrl+primary+v", "unknown"],
   ]) {
     const [step] = validate([press(text, "none")]);
     const chord = step.text;
@@ -355,7 +404,20 @@ test("modifier order and repetition cannot skip review or change the key shown",
     assert.equal(asked.length, 1, text);
     assert.equal(asked[0].kind, kind, text);
     assert.equal(asked[0].step.text, chord);
-    assert.equal(asked[0].hand, kind === "run" || kind === "unknown");
+    assert.equal(asked[0].hand, kind === "run");
+  }
+  // A paste-move and an unknown chord are still named for the log, and they
+  // run: neither can cost anything that cannot be undone.
+  for (const [app, text, kind] of [
+    [browser, "alt+primary+v", "move"],
+    [null, "ctrl+primary+v", "unknown"],
+  ]) {
+    const [step] = validate([press(text, "none")]);
+    const { guard, asked } = setup({ front: () => app });
+    await guard.observe("frame");
+    await guard.before(step, async () => {});
+    assert.equal(asked.length, 0, text);
+    assert.equal(cost(step, { app }), kind, text);
   }
   for (const platform of ["win32", "linux"]) {
     assert.equal(
@@ -468,14 +530,16 @@ test("old words never appear in a question about something else", async () => {
     await change?.(guard, (next) => (window = next));
     await guard.observe("frame");
     await guard.before({ ...middle }, async () => {});
-    return asked.at(-1).words;
+    return asked.at(-1)?.words;
   };
   assert.equal(await send(), "See you at 6");
   // A new request in the same app and window.
   assert.equal(await send((guard) => guard.reset()), "");
   // Another window of the same app, or one that can't be identified.
   assert.equal(await send((_, open) => open("two")), "");
-  assert.equal(await send((_, open) => open("")), "");
+  // A window the app cannot identify has no named control to click, so the
+  // click is one nobody can name, and that runs without a question.
+  assert.equal(await send((_, open) => open("")), undefined);
   // Another conversation in the same window.
   assert.equal(
     await send((guard) => guard.after({ action: "click", x: 9, y: 9 })),

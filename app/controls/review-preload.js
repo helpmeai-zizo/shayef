@@ -26,6 +26,8 @@ ipcRenderer.once("proposal", async (_, data) => {
   get("details").hidden = !data.details;
   get("cancel").textContent = data.no;
   get("allow").textContent = data.yes;
+  get("always").textContent = data.always || "";
+  get("always").hidden = !data.always;
   get("stop").setAttribute("aria-label", data.stop);
   get("wave").hidden = !data.spoken;
   if (data.picture) {
@@ -53,6 +55,7 @@ ipcRenderer.once("proposal", async (_, data) => {
   };
   for (const [id, answer] of [
     ["allow", true],
+    ["always", "always"],
     ["cancel", false],
     ["stop", "stop"],
   ])

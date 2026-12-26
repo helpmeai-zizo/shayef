@@ -1,4 +1,9 @@
 const korean = {
+  "Always for this": "이런 단계는 항상",
+  "Not asked again": "다시 묻지 않음",
+  "Ask again about {what}": "{what}에 대해 다시 묻기",
+  "You answered Always.": "항상 허용이라고 답했습니다.",
+  "Ask again": "다시 묻기",
   "Paused · Open the app in Wayland mode to type.":
     "일시 정지 · 입력하려면 앱을 Wayland 모드로 여세요.",
   "Opensky checks one picture of your screen on this computer, then discards it.":
@@ -551,9 +556,9 @@ const korean = {
   "Switches as you do": "말하는 언어에 맞춰 바뀝니다",
   "Typing only": "입력만 가능",
   "No language with that name.": "해당 이름의 언어가 없습니다.",
-  "Moving, sending, buying, deleting or recording.":
-    "이동, 전송, 구매, 삭제 또는 녹화할 때.",
-  "Moving, sending, buying, deleting": "이동, 전송, 구매, 삭제",
+  "Sending, buying, deleting, installing or recording.":
+    "전송, 구매, 삭제, 설치, 녹화할 때.",
+  "Sending, buying, deleting": "전송, 구매, 삭제",
   "Every click and keystroke": "모든 클릭과 키 입력",
   "Slower. You approve each step.": "더 느립니다. 단계마다 승인합니다.",
   Never: "안 함",
@@ -920,6 +925,11 @@ const korean = {
 };
 
 const simplifiedChinese = {
+  "Always for this": "这类操作总是允许",
+  "Not asked again": "不再询问",
+  "Ask again about {what}": "重新询问{what}",
+  "You answered Always.": "你选择了“总是允许”。",
+  "Ask again": "重新询问",
   "Paused · Open the app in Wayland mode to type.":
     "已暂停 · 请以 Wayland 模式打开应用以便输入。",
   "Opensky checks one picture of your screen on this computer, then discards it.":
@@ -1422,9 +1432,9 @@ const simplifiedChinese = {
   "Switches as you do": "随你使用的语言切换",
   "Typing only": "仅支持打字",
   "No language with that name.": "没有这个名称的语言。",
-  "Moving, sending, buying, deleting or recording.":
-    "移动、发送、购买、删除或录制时。",
-  "Moving, sending, buying, deleting": "移动、发送、购买、删除",
+  "Sending, buying, deleting, installing or recording.":
+    "发送、购买、删除、安装或录屏时。",
+  "Sending, buying, deleting": "发送、购买、删除",
   "Every click and keystroke": "每次点按和按键",
   "Slower. You approve each step.": "较慢。每一步都由你批准。",
   Never: "从不",
@@ -1839,6 +1849,11 @@ const simplifiedChinese = {
 };
 
 const traditionalChinese = {
+  "Always for this": "這類操作總是允許",
+  "Not asked again": "不再詢問",
+  "Ask again about {what}": "重新詢問{what}",
+  "You answered Always.": "你選擇了「總是允許」。",
+  "Ask again": "重新詢問",
   "Paused · Open the app in Wayland mode to type.":
     "已暫停 · 請以 Wayland 模式開啟應用程式以便輸入。",
   "Opensky checks one picture of your screen on this computer, then discards it.":
@@ -2341,9 +2356,9 @@ const traditionalChinese = {
   "Switches as you do": "隨你使用的語言切換",
   "Typing only": "僅支援打字",
   "No language with that name.": "沒有這個名稱的語言。",
-  "Moving, sending, buying, deleting or recording.":
-    "移動、傳送、購買、刪除或錄製時。",
-  "Moving, sending, buying, deleting": "移動、傳送、購買、刪除",
+  "Sending, buying, deleting, installing or recording.":
+    "傳送、購買、刪除、安裝或錄影時。",
+  "Sending, buying, deleting": "傳送、購買、刪除",
   "Every click and keystroke": "每次點按和按鍵",
   "Slower. You approve each step.": "較慢，每一步都由你核准。",
   Never: "從不",
@@ -2759,6 +2774,11 @@ const traditionalChinese = {
 };
 
 const arabic = {
+  "Always for this": "دايمًا للنوع ده",
+  "Not asked again": "مش هيسأل تاني",
+  "Ask again about {what}": "اسألني تاني عن {what}",
+  "You answered Always.": "انت اخترت دايمًا.",
+  "Ask again": "اسألني تاني",
   "Gemini Live disconnected. Start again to reconnect.":
     "الاتصال بـ Gemini Live اتقطع. ابدأ تاني علشان يتوصل من جديد.",
   "Gemini Live is temporarily unavailable. Try again shortly.":
@@ -3302,9 +3322,9 @@ const arabic = {
   "Switches as you do": "بيتغير معاك",
   "Typing only": "كتابة بس",
   "No language with that name.": "مفيش لغة بالاسم ده.",
-  "Moving, sending, buying, deleting or recording.":
-    "النقل، الإرسال، الشراء، المسح أو التسجيل.",
-  "Moving, sending, buying, deleting": "النقل، الإرسال، الشراء، المسح",
+  "Sending, buying, deleting, installing or recording.":
+    "الإرسال، الشراء، المسح، التثبيت أو التسجيل.",
+  "Sending, buying, deleting": "إرسال، شراء، حذف",
   "Every click and keystroke": "كل دوسة وكل حرف",
   "Slower. You approve each step.": "أبطأ. انت بتوافق على كل خطوة.",
   Never: "أبدًا",

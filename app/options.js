@@ -1,5 +1,8 @@
 const { languageCode } = require("./languages");
 const { pointerMode } = require("./input-guard");
+const { asked } = require("./controls/cost");
+
+const askedKinds = [...asked];
 
 // Settings apply one at a time, as soon as someone changes them. Each has its
 // own check, so a window can't store anything else.
@@ -13,6 +16,12 @@ const options = {
   oneWindow: flag,
   automaticUpdates: flag,
   reviewMode: (value) => ["matters", "all", "never"].includes(value),
+  // The kinds of step the person answered "Always" to. Only the ones that ask
+  // can be remembered, and money is never one of them.
+  alwaysAsk: (value) =>
+    Array.isArray(value) &&
+    value.length <= 8 &&
+    value.every((kind) => askedKinds.includes(kind) && kind !== "pay"),
   speed: (value) => ["", "priority", "ultrafast"].includes(value),
   pointerMode: (value) => value === pointerMode(value),
   language: (value) =>

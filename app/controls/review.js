@@ -279,6 +279,7 @@ function approve(
     globalKeys = true,
     listen,
     onClick,
+    onAlways,
     onShortcut,
     onVisible,
     onEnd,
@@ -332,7 +333,8 @@ function approve(
       event.senderFrame === panel.webContents.mainFrame;
     const respond = (event, answer) => {
       if (!trusted(event)) return;
-      onClick?.(answer === true);
+      onClick?.(answer === true || answer === "always");
+      if (answer === "always") onAlways?.();
       if (answer === "stop") {
         finish(false, "stop");
         onStop?.();
@@ -422,6 +424,7 @@ function approve(
           marker,
           platform: process.platform,
           waiting: tr("Waiting for you"),
+          always: words.always,
           stop: tr("Stop"),
           scroll: tr("Scroll to the end first"),
         });

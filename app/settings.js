@@ -30,10 +30,43 @@ const languageName = (id) => {
   return entry?.native || entry?.label || tr("Automatic");
 };
 const askNames = {
-  matters: "Moving, sending, buying, deleting",
+  matters: "Sending, buying, deleting",
   all: "Every click and keystroke",
   never: "Never asks",
 };
+// What "Always" was answered for, in the words of the question.
+const askKinds = {
+  pay: "Paying",
+  delete: "Deleting",
+  send: "Sending or publishing",
+  install: "Installing",
+  run: "Terminal commands",
+  record: "Recording the screen",
+};
+// One row per remembered kind. Pressing it puts the question back, so an
+// "Always" given by mistake is undone here rather than in a file.
+function alwaysRows() {
+  const remembered = prefs.alwaysAsk || [];
+  if (!remembered.length) return [];
+  return [
+    section("always", tr("Not asked again"), ""),
+    ...remembered.map((kind) =>
+      opens(
+        tr("Ask again about {what}", {
+          what: tr(askKinds[kind] || kind).toLowerCase(),
+        }),
+        tr("You answered Always."),
+        quietly(() =>
+          set(
+            "alwaysAsk",
+            remembered.filter((one) => one !== kind),
+          ),
+        ),
+        { value: tr("Ask again") },
+      ),
+    ),
+  ];
+}
 function accessRows() {
   const { input, screen, mic } = prefs.permissions;
   const fix = (action) => () =>
@@ -486,7 +519,7 @@ const pages = {
           {
             value: "matters",
             title: tr("Only when it matters"),
-            detail: tr("Moving, sending, buying, deleting or recording."),
+            detail: tr("Sending, buying, deleting, installing or recording."),
             badge: tr("Suggested"),
           },
           {
@@ -511,6 +544,7 @@ const pages = {
         ),
         never && "warn",
       ),
+      ...alwaysRows(),
     ];
   },
   access() {

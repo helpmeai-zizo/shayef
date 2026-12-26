@@ -9,7 +9,7 @@ const {
 } = require("./map");
 const { referenceStep, usesReference } = require("../commands");
 const { unsupported } = require("../window-only");
-const { cost, needsHand } = require("./cost");
+const { asks: asksFor, cost, needsHand } = require("./cost");
 
 const uncertain =
   "No visible change. Inspect the next image. Do not repeat this input or assume it worked.";
@@ -178,6 +178,9 @@ class Guard {
     showLabel,
     delay = wait,
     reviewMode = () => "all",
+    // What the person answered "Always" to, per kind, and how to remember it.
+    alwaysKind = () => false,
+    rememberKind = () => {},
     front = () => null,
     clicks = () => null,
     strokes = () => null,
@@ -203,6 +206,8 @@ class Guard {
       showLabel,
       delay,
       reviewMode,
+      alwaysKind,
+      rememberKind,
       front,
       clicks,
       strokes,
@@ -223,8 +228,15 @@ class Guard {
     if (item?.number != null) return true;
     const mode = this.reviewMode();
     if (mode === "never") return false;
-    // Ask when a mistake would pay, send, delete, move or record something.
-    if (mode === "matters") return !!kind;
+    // "Every click and keystroke" is the person's own choice in Settings, and
+    // it still means every step. A value this does not recognise asks too.
+    if (mode !== "matters") return true;
+    // Otherwise asking is the exception. Only what cannot be taken back is
+    // worth it: a move, a rename or a click nobody can name runs.
+    if (!asksFor(kind)) return false;
+    // Answered "Always" before, for this kind, so never again. Money is never
+    // remembered, whatever was answered before.
+    if (this.alwaysKind(kind)) return false;
     return true;
   }
   reset(keepAccess = false, options) {
@@ -811,7 +823,12 @@ class Guard {
       };
       const answer = await this.approve(proposal);
       if (!answer) throw Error("Action cancelled");
-      allowed = answer;
+      // "Always" is an answer to this kind of step from now on, not only this
+      // one. The step still runs, and the answer is remembered.
+      if (answer === "always") {
+        this.rememberKind(kind);
+        allowed = true;
+      } else allowed = answer;
       this.answered = true;
       signal.throwIfAborted();
       await this.delay(85);

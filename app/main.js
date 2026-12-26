@@ -662,7 +662,8 @@ const guard = new Guard({
   approve: async (proposal) => {
     let keyboard = false,
       clicked = false,
-      touched = false;
+      touched = false,
+      always = false;
     const spoken = await canHearAnswer(proposal.signal);
     const globalKeys = driver.approvalKeys
       ? await driver.approvalKeys(proposal.signal).catch(() => false)
@@ -697,6 +698,9 @@ const guard = new Guard({
         onShortcut: () => {
           keyboard = true;
         },
+        onAlways: () => {
+          always = true;
+        },
       });
       // Only a click in the question moves the keyboard. After a timeout the
       // person may be typing in the bar.
@@ -718,12 +722,23 @@ const guard = new Guard({
     // The click on Allow belongs to the review. Subsequent input still pauses.
     if (allowed && driver.gnome && !proposal.signal.aborted)
       await driver.reviewed();
+    if (allowed && always) return "always";
     return allowed && (clicked ? "click" : keyboard ? "keys" : true);
   },
   clicks: () => driver.clicks?.(),
   strokes: () => driver.strokes?.(),
   inFront: frontNow,
   reviewMode,
+  // What the person answered "Always" to, per kind. Money is never remembered:
+  // every payment asks, whatever was answered before.
+  alwaysKind: (kind) => kind !== "pay" && remembered(kind),
+  rememberKind: (kind) => {
+    if (kind === "pay") return;
+    const list = (config.alwaysAsk || []).filter((one) => one !== kind);
+    try {
+      change("alwaysAsk", [...list, kind]);
+    } catch {}
+  },
   patchMatches,
   leftText,
   movement,
@@ -731,6 +746,10 @@ const guard = new Guard({
 function reviewMode() {
   return reviewLevel(config);
 }
+// Whether "Always" was answered for this kind of step before. Money is never
+// remembered: a payment asks every time.
+const remembered = (kind) =>
+  kind !== "pay" && (config.alwaysAsk || []).includes(kind);
 // The answer to a question is always recognized on this computer. Without a
 // speech server here, people click or use the keys. It never goes to an AI.
 let answer, answered;
@@ -981,6 +1000,7 @@ function settings() {
     preferences: config.preferences || "",
     slow: !!config.slow,
     reviewMode: reviewMode(),
+    alwaysAsk: config.alwaysAsk || [],
     // On unless he turned it off, so the switch shows what is happening.
     shareControls: config.shareControls !== false,
     // Only these desktops can name their buttons.
@@ -1169,6 +1189,7 @@ handle("connect", async (choice) => {
         baseUrl: address ?? config.customBaseUrl,
         preferences: config.preferences || "",
         reviewMode: reviewMode(),
+        alwaysAsk: config.alwaysAsk || [],
         shareControls: same ? config.shareControls : false,
       },
       safeStorage,

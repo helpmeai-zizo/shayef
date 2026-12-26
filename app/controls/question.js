@@ -1,3 +1,5 @@
+const { asks } = require("./cost");
+
 // Words for an approval. They come from what this computer can see: the action,
 // the control's own name, the app in front and the exact text. The AI's own
 // account of its plan never appears here.
@@ -163,6 +165,10 @@ function question(
     : spoken
       ? tr("Say “Allow” or “{no}”", { no })
       : keys && tr("{keys} allows. Esc cancels.", { keys });
-  return { title, details, no, yes: tr("Allow"), how, spoken, click };
+  // "Always" is offered for a kind that can be remembered. Money is not one of
+  // them: every payment is asked about, however the last one was answered.
+  const always =
+    kind && kind !== "pay" && asks(kind) ? tr("Always for this") : "";
+  return { title, details, no, yes: tr("Allow"), always, how, spoken, click };
 }
 module.exports = { question, visible, keyNames };

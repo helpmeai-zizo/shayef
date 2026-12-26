@@ -3,7 +3,12 @@
 // pays, sends or deletes, and that only ever adds a question. It can't remove one.
 const declared = ["pay", "delete", "run", "send", "move", "agree"];
 // The first match wins, so the most expensive reading is the one we ask about.
-const order = ["pay", "delete", "run", "send", "record", "move", "agree"];
+const order = ["pay", "delete", "run", "send", "record", "install", "move"];
+// What is worth stopping for: only what cannot be taken back. Moving or
+// renaming a file can be undone, and so can a click nobody can name, so those
+// run. A recording of the screen cannot be taken back, so that one asks.
+const asked = new Set(["pay", "delete", "run", "send", "install", "record"]);
+const asks = (kind) => asked.has(kind);
 const effects = ["none", ...declared];
 
 // Words on buttons. Latin words need a boundary, so “Bookmarks” isn’t “Book”.
@@ -46,7 +51,6 @@ const latin = {
     "erase",
     "trash",
     "discard",
-    "uninstall",
     "wipe",
     "destroy",
     "don[’']?t save",
@@ -96,17 +100,10 @@ const latin = {
     "wyślij",
   ],
   move: ["move", "rename", "new folder with selection", "replace"],
-  agree: [
-    "allow",
-    "authori[sz]e",
-    "approve",
-    "grant",
-    "install",
-    "sign(?: (?:now|here|document))?$",
-    "deploy",
-    "merge",
-    "i agree",
-  ],
+  // Only installing changes this computer in a way the person cannot undo from
+  // the screen in front of them. "Allow", "Authorize", "Approve", "Sign" and
+  // "Merge" are ordinary buttons that show a dialog or write one record.
+  install: ["install", "uninstall", "reinstall"],
 };
 const unspaced = {
   pay: /支付|付款|购买|購買|下单|下單|订购|訂購|結帳|结账|結賬|購入|注文|支払|予約する|결제|구매|주문|지불|ادفع|شراء|دفع|भुगतान|खरीद/u,
@@ -114,8 +111,7 @@ const unspaced = {
     /删除|刪除|移除|清空|卸载|解除安裝|削除|消去|ゴミ箱|삭제|제거|비우기|حذف|हटाएं|मिटाएं/u,
   send: /发送|發送|傳送|发布|發佈|發布|分享|提交|送信|投稿|共有|公開|보내기|전송|게시|공유|제출|إرسال|نشر|مشاركة|भेजें|साझा/u,
   move: /移动|移動|重命名|重新命名|名前を変更|이동|이름 변경/u,
-  agree:
-    /授权|授權|允许|允許|批准|安装|安裝|許可|承認|インストール|허용|승인|설치/u,
+  install: /安装|安裝|インストール|설치|تثبيت|स्थापित/u,
 };
 const patterns = Object.entries(latin).map(([kind, words]) => [
   kind,
@@ -220,8 +216,8 @@ function cost(step, { item, app, platform = process.platform } = {}) {
 // terminal commands need a hand, and so does a click nobody can name.
 function needsHand(step, kind, item) {
   return (
-    ["pay", "delete", "run", "unknown"].includes(kind) ||
+    ["pay", "delete", "run", "install"].includes(kind) ||
     (step.action.includes("click") && !item)
   );
 }
-module.exports = { cost, effects, named, needsHand };
+module.exports = { asks, asked, cost, effects, named, needsHand };
