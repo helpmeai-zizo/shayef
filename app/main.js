@@ -4315,7 +4315,10 @@ function planRun(input, token) {
   };
   return plan.request(input, {
     act,
-    app: screenName(),
+    // The app that is in front, not the screen: a plan learned in Notepad must
+    // not be reused in Explorer, and the planner is told what it is planning
+    // for. The screen's name is only the fallback when nothing is in front.
+    app: frontApp()?.name || screenName(),
     // One completion through the connection the person already chose, or none
     // at all when this connection cannot be asked that way.
     complete: cascade.model.address(connection)
