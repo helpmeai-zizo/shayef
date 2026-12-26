@@ -27,21 +27,29 @@ function create({ kept = limits.kept, load, save } = {}) {
       save([...plans]);
     } catch {}
   };
-  if (typeof load === "function") {
+  // The file is read on first use, not at creation: the app knows where its
+  // own files live a moment after this is made.
+  let loaded = false;
+  const ready = () => {
+    if (loaded) return;
+    loaded = true;
+    if (typeof load !== "function") return;
     try {
       for (const [one, plan] of load() || [])
         if (typeof one === "string" && plan?.steps?.length)
           plans.set(one, plan);
     } catch {}
-  }
+  };
   return {
     get(task, screen) {
+      ready();
       const found = plans.get(key(task, screen));
       if (!found) return null;
       // A replay is only worth it if it still has steps to run.
       return found.steps?.length ? found : null;
     },
     set(task, screen, plan) {
+      ready();
       if (!plan?.steps?.length) return;
       plans.delete(key(task, screen));
       plans.set(key(task, screen), {
@@ -52,15 +60,23 @@ function create({ kept = limits.kept, load, save } = {}) {
       keep();
     },
     drop(task, screen) {
+      ready();
       plans.delete(key(task, screen));
       keep();
     },
     // Forgetting by the key itself, which is what the list he reads holds.
     forgetKey(one) {
+      ready();
       if (plans.delete(one)) keep();
     },
-    entries: () => [...plans],
-    size: () => plans.size,
+    entries: () => {
+      ready();
+      return [...plans];
+    },
+    size: () => {
+      ready();
+      return plans.size;
+    },
   };
 }
 

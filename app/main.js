@@ -4114,7 +4114,12 @@ ipcMain.on("command", (event, input, editor) => {
         tr("There is no {n} to forget.", { n: kept.which }),
       );
     for (const [one] of chosen) plans.forgetKey(one);
-    return void end("note", tr("Forgotten."));
+    // The list on screen is what he just changed, so it is shown again rather
+    // than left showing a plan that is already gone.
+    return void end(
+      "reply",
+      tr("Forgotten.") + "\n" + learned.reply(plans.entries(), tr),
+    );
   }
   if (/^(?:try it|test it|جربه|جرب)$/i.test(input.trim()))
     return void selfTest();

@@ -90,3 +90,26 @@ test("a broken or empty file is nothing learned, not a crash", (t) => {
   );
   assert.equal(open().size(), 0);
 });
+
+test("the file is read on first use, not when the cache is made", (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shayef-late-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, "learned.json");
+  let where = "";
+  // Where the file lives is only known after the cache exists, which is how the
+  // app itself sets it up.
+  const made = cache.create({
+    load: () => (where ? JSON.parse(fs.readFileSync(where, "utf8")) : []),
+    save: () => {},
+  });
+  fs.writeFileSync(
+    file,
+    JSON.stringify([
+      ["Explorer\u0000Daily\u0000جهز فيديو النهاردة", plan("Daily")],
+    ]),
+  );
+  where = file;
+  assert.ok(
+    made.get("جهز فيديو النهاردة", { app: "Explorer", title: "Daily" }),
+  );
+});
