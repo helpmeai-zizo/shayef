@@ -12,6 +12,7 @@ const {
   ClipboardItem,
   nativeImage,
   powerMonitor,
+  powerSaveBlocker,
   shell,
   dialog,
 } = require("electron");
@@ -49,6 +50,63 @@ let turnPath;
 // The planner's raw answer, whether it passed the checks and why it did not.
 // One file, on this computer, so a wrong plan can be told from a wrong prompt.
 let planPath;
+// Where a report of a task that ran while he was away is kept.
+let reportsPath;
+// The task that is running now, and what the last plan did, for its report.
+let awayTask = null;
+let lastRun = null;
+// A task can take a while, and a machine that sleeps in the middle of one stops
+// it. The screen is held awake for exactly as long as a task runs.
+let awake = null;
+const keepAwake = () =>
+  (awake ??= require("./awake").create({
+    start: () => powerSaveBlocker.start("prevent-display-sleep"),
+    stop: (id) => {
+      try {
+        if (id !== undefined && powerSaveBlocker.isStarted(id))
+          powerSaveBlocker.stop(id);
+      } catch {}
+    },
+    held: () => {
+      try {
+        return powerSaveBlocker.isStarted("prevent-display-sleep");
+      } catch {
+        return false;
+      }
+    },
+  }));
+// What ran while he was not looking, written where he can read it afterwards.
+function writeAwayReport({ request, done, stopped, tried, at = new Date() }) {
+  if (!reportsPath) return "";
+  try {
+    fs.mkdirSync(reportsPath, { recursive: true, mode: 0o700 });
+    const away = require("./away");
+    const file = path.join(reportsPath, away.name(at));
+    const text = away.report({
+      request,
+      done,
+      stopped,
+      tried,
+      at: at.toISOString(),
+    });
+    const staged = file + "." + randomUUID();
+    const fd = fs.openSync(staged, "wx", 0o600);
+    try {
+      fs.writeFileSync(fd, text);
+    } finally {
+      fs.closeSync(fd);
+    }
+    fs.renameSync(staged, file);
+    // Keep the newest few, so the folder cannot grow without end.
+    const kept = away.keep(fs.readdirSync(reportsPath));
+    for (const name of fs.readdirSync(reportsPath))
+      if (!kept.includes(name))
+        fs.rmSync(path.join(reportsPath, name), { force: true });
+    return file;
+  } catch {
+    return "";
+  }
+}
 function notePlan(entry) {
   if (!planPath) return;
   try {
@@ -2050,6 +2108,8 @@ function stop(message = "") {
   visibility?.restore(false);
   presence?.setToolTip("شايف");
   globalShortcut.unregister("Escape");
+  // Stop, an error and the end all pass here, so the machine is let go once.
+  keepAwake().release();
   ui("reset");
   if (blocked) {
     request = null;
@@ -2116,6 +2176,34 @@ function finish(message, kind = "done") {
       live = null;
     }, 90000);
   }
+  // A task that ran while he was not at the machine leaves a report he can
+  // read afterwards, and says on screen where it is.
+  if (awayTask) {
+    let idle = 0;
+    try {
+      idle = powerMonitor.getSystemIdleTime();
+    } catch {}
+    if (idle >= 60) {
+      const file = writeAwayReport({
+        request: awayTask.request,
+        done: lastRun?.list || [],
+        stopped: lastRun?.why || "",
+        tried: lastRun?.tried || "",
+        at: new Date(),
+      });
+      if (file)
+        end(
+          "reply",
+          tr("Finished while you were away. The report is saved.") +
+            "\n" +
+            tr(
+              "Keep it open and awake: Shayef has to stay running, the machine has to stay awake, and the screen has to stay unlocked.",
+            ),
+        );
+    }
+    awayTask = null;
+  }
+  keepAwake().release();
 }
 // Only monitor physical input while a model is deciding what to do.
 const cursor = () =>
@@ -3826,6 +3914,10 @@ async function waylandCommand(event, input) {
   const token = epoch;
   busy = true;
   ui("busy", true);
+  // A long task must not be stopped by the machine going to sleep.
+  keepAwake().hold();
+  awayTask = { request: input, at: new Date() };
+  lastRun = null;
   try {
     validate([step]);
     if (step.action === "open" || step.action === "label") {
@@ -4331,6 +4423,7 @@ function planRun(input, token) {
     finish,
     map: (options) => guard.map(options),
     note: (entry) => {
+      if (entry?.stage === "plan") lastRun = entry;
       noteCascade(entry);
       notePlan(entry);
     },
@@ -4568,6 +4661,7 @@ else
     turnPath = path.join(app.getPath("userData"), "turns.json");
     planPath = path.join(app.getPath("userData"), "plans.json");
     learnedPath = path.join(app.getPath("userData"), "learned.json");
+    reportsPath = path.join(app.getPath("userData"), "reports");
     if (driver.gnome) {
       const file = path.join(app.getPath("userData"), "gnome-session");
       driver.portal.token = {

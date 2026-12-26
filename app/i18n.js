@@ -1,4 +1,9 @@
 const korean = {
+  "Finished while you were away. The report is saved.":
+    "자리에 없을 때 끝났습니다. 보고서를 저장했습니다.",
+  "Keep it open and awake: Shayef has to stay running, the machine has to stay awake, and the screen has to stay unlocked.":
+    "열어 두고 깨어 있게 하세요. Shayef가 실행 중이어야 하고, 컴퓨터가 잠들지 않아야 하며, 화면 잠금이 풀려 있어야 합니다.",
+
   "“{target}” is not on the screen, even after {routes}.":
     "“{target}”이(가) 화면에 없습니다. {routes}도 해 봤습니다.",
   "reading it again": "화면을 다시 읽기",
@@ -963,6 +968,11 @@ const korean = {
 };
 
 const simplifiedChinese = {
+  "Finished while you were away. The report is saved.":
+    "你不在时已完成，报告已保存。",
+  "Keep it open and awake: Shayef has to stay running, the machine has to stay awake, and the screen has to stay unlocked.":
+    "让它开着并保持唤醒：Shayef 必须运行，电脑不能睡眠，屏幕不能锁定。",
+
   "“{target}” is not on the screen, even after {routes}.":
     "「{target}」不在屏幕上，试过{routes}也没有。",
   "reading it again": "重新读屏",
@@ -1923,6 +1933,11 @@ const simplifiedChinese = {
 };
 
 const traditionalChinese = {
+  "Finished while you were away. The report is saved.":
+    "你不在時已完成，報告已儲存。",
+  "Keep it open and awake: Shayef has to stay running, the machine has to stay awake, and the screen has to stay unlocked.":
+    "讓它開著並保持喚醒：Shayef 必須執行，電腦不能睡眠，螢幕不能鎖定。",
+
   "“{target}” is not on the screen, even after {routes}.":
     "「{target}」不在螢幕上，試過{routes}也沒有。",
   "reading it again": "重新讀螢幕",
@@ -2884,6 +2899,11 @@ const traditionalChinese = {
 };
 
 const arabic = {
+  "Finished while you were away. The report is saved.":
+    "خلصت وانت مش قاعد. التقرير محفوظ.",
+  "Keep it open and awake: Shayef has to stay running, the machine has to stay awake, and the screen has to stay unlocked.":
+    "سيبه مفتوح وصاحي: شايف لازم يفضل شغال، والجهاز لازم يفضل صاحي، والشاشة لازم تفضل مفتوحة.",
+
   "“{target}” is not on the screen, even after {routes}.":
     "«{target}» مش على الشاشة، حتى بعد {routes}.",
   "reading it again": "إني أقرا الشاشة تاني",

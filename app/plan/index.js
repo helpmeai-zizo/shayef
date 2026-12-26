@@ -175,9 +175,14 @@ async function request(input, options = {}) {
     source: planned.steps.length > 1 ? "plan-once" : "plan-one-step",
     roundTrips: calls + result.replans,
     steps: result.done.length,
+    // The steps themselves, for the report he reads if he was away.
+    list: result.done.map((step) =>
+      [step.action, step.target || step.text || ""].filter(Boolean).join(" "),
+    ),
     ms: performance.now() - started,
     request: String(input).slice(0, 200),
     why: result.stopped || "",
+    tried: (result.routes || []).join("; "),
     ok: !result.stopped,
   });
 
