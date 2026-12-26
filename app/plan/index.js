@@ -2,8 +2,10 @@
 // before this is reached), then one model call makes the whole plan, then the
 // app runs that plan and checks each step itself. A request the planner cannot
 // make falls through to the old path with the picture, so nothing that worked
-// before stops working.
-const { plan: makePlan } = require("./plan");
+// before stops working. When that happens the person is told in one line, and
+// the planner's own answer is kept, so a wrong plan can be told from a prompt
+// that asked for the wrong thing.
+const { attempt } = require("./plan");
 const { run } = require("./run");
 const cache = require("./cache");
 
@@ -24,6 +26,7 @@ async function request(input, options = {}) {
     app = "",
     complete,
     epoch = () => 0,
+    fallback = () => {},
     finish,
     map,
     note = () => {},
@@ -31,7 +34,20 @@ async function request(input, options = {}) {
     store = cache.create(),
     token = epoch(),
     tr = (text) => text,
+    // The sentences the person reads. The app passes them already translated,
+    // because that is where every other word it says lives.
+    words = {},
   } = options;
+  const sentences = {
+    noPlan: "Couldn’t plan that; doing it the old way.",
+    noStep: "Couldn’t carry that out; doing it the old way.",
+    stopped: (done, why) => `Did ${done} steps, then stopped: ${why}`,
+    missing: (target) => `“${target}” is not on the screen.`,
+    changed: "that step changed nothing.",
+    unsupported: "this build cannot do that step.",
+    stoppedShort: "the plan stopped.",
+    ...words,
+  };
   if (review) return false;
   if (typeof complete !== "function" || typeof map !== "function") return false;
   const started = performance.now();
@@ -44,24 +60,45 @@ async function request(input, options = {}) {
   if (token !== epoch()) return true;
   if (!items.length) return false;
 
+  // Why a plan stopped, in the words the person reads.
+  const because = (stopped) => {
+    const at = String(stopped).indexOf(":");
+    const kind = at < 0 ? stopped : stopped.slice(0, at);
+    const rest = at < 0 ? "" : stopped.slice(at + 1);
+    if (kind === "missing") return sentences.missing(rest);
+    if (kind === "not-done") return sentences.changed;
+    if (kind === "unsupported") return sentences.unsupported;
+    return sentences.stoppedShort;
+  };
+
   // The same request in the same window, the second time, costs nothing.
   let planned = store.get(input, where);
   let calls = 0;
   if (!planned) {
-    planned = await makePlan(
+    const made = await attempt(
       input,
       { app, controls: items },
-      { ask: complete },
+      {
+        ask: complete,
+      },
     );
     if (token !== epoch()) return true;
+    planned = made.planned;
     calls = planned ? 1 : 0;
+    note({
+      stage: "plan",
+      source: planned ? "plan" : "plan-none",
+      roundTrips: calls,
+      steps: planned?.steps.length || 0,
+      ms: performance.now() - started,
+      request: String(input).slice(0, 200),
+      raw: made.raw || "",
+      why: made.why || "",
+      ok: !!planned,
+    });
     if (!planned) {
-      note({
-        stage: "plan",
-        source: "plan-none",
-        roundTrips: 0,
-        ms: performance.now() - started,
-      });
+      // Never quietly slower: one plain line, then the old way.
+      fallback(sentences.noPlan);
       return false;
     }
   }
@@ -69,14 +106,18 @@ async function request(input, options = {}) {
   // The one allowed correction: the screen does not have what the plan named,
   // so the model is shown what is there now and what is left to do.
   const replan = async (steps, now) => {
-    if (typeof complete !== "function") return null;
     const asked = [
       input,
       "The plan could not find: " + (steps[0]?.target || ""),
       "Steps still to do: " + steps.map(say).join("; "),
       "The screen now shows: " + named(now),
     ].join("\n");
-    return makePlan(asked, { app, controls: now }, { ask: complete });
+    const again = await attempt(
+      asked,
+      { app, controls: now },
+      { ask: complete },
+    );
+    return again.planned;
   };
 
   let said = "";
@@ -96,23 +137,23 @@ async function request(input, options = {}) {
     roundTrips: calls + result.replans,
     steps: result.done.length,
     ms: performance.now() - started,
+    request: String(input).slice(0, 200),
+    why: result.stopped || "",
+    ok: !result.stopped,
   });
 
-  // Nothing ran, so the old path can still answer it.
+  // Nothing ran, so the old path can still answer it, and the person is told
+  // which path they are getting.
   if (result.stopped && !result.done.length) {
     store.drop(input, where);
+    fallback(sentences.noStep);
     return false;
   }
-  // Part of it ran and then stopped. Say which part, and do not replay the
-  // rest through another path as if nothing had happened.
+  // Part of it ran and then stopped. Say how far it got and why, and do not
+  // replay the rest through another path as if nothing had happened.
   if (result.stopped) {
     store.drop(input, where);
-    finish(
-      tr("Did {done} steps, then stopped at “{step}”.", {
-        done: result.done.length,
-        step: result.stopped.split(":").slice(1).join(":") || "?",
-      }),
-    );
+    finish(sentences.stopped(result.done.length, because(result.stopped)));
     return true;
   }
   store.set(input, where, planned);

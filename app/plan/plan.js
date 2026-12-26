@@ -35,14 +35,22 @@ function prompt(task, { app = "", controls = [] } = {}) {
 // The plan, or nothing. Nothing means the caller asks the model the old way,
 // with the picture, so a planner that fails is never slower than today.
 async function plan(task, screen, { ask, modelCalls = 0 } = {}) {
-  if (typeof ask !== "function") return null;
+  const { planned } = await attempt(task, screen, { ask, modelCalls });
+  return planned;
+}
+
+// The same, with the raw answer and the reason it was refused. A log of those
+// two is what tells a wrong plan from a prompt that asks for the wrong thing.
+async function attempt(task, screen, { ask, modelCalls = 0 } = {}) {
+  if (typeof ask !== "function") return { planned: null, why: "no-model" };
   const answer = await ask(prompt(task, screen));
-  if (!answer) return null;
+  if (!answer) return { planned: null, why: "no-answer" };
+  const raw = String(answer).slice(0, 4000);
   try {
-    return { ...parse(answer), modelCalls: modelCalls + 1 };
-  } catch {
-    return null;
+    return { planned: { ...parse(answer), modelCalls: modelCalls + 1 }, raw };
+  } catch (error) {
+    return { planned: null, raw, why: String(error?.message || error) };
   }
 }
 
-module.exports = { instructions, plan, prompt };
+module.exports = { attempt, instructions, plan, prompt };

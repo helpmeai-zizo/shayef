@@ -1,4 +1,14 @@
 const korean = {
+  "Couldn’t plan that; doing it the old way.":
+    "계획을 세우지 못했습니다. 이전 방식으로 합니다.",
+  "Couldn’t carry that out; doing it the old way.":
+    "그걸 실행하지 못했습니다. 이전 방식으로 합니다.",
+  "Did {done} steps, then stopped: {why}":
+    "{done}단계를 한 뒤 멈췄습니다: {why}",
+  "“{target}” is not on the screen.": "“{target}”이(가) 화면에 없습니다.",
+  "that step changed nothing.": "그 단계는 아무것도 바꾸지 않았습니다.",
+  "this build cannot do that step.": "이 빌드로는 그 단계를 할 수 없습니다.",
+  "the plan stopped.": "계획이 멈췄습니다.",
   "Always for this": "이런 단계는 항상",
   "Not asked again": "다시 묻지 않음",
   "Ask again about {what}": "{what}에 대해 다시 묻기",
@@ -925,6 +935,15 @@ const korean = {
 };
 
 const simplifiedChinese = {
+  "Couldn’t plan that; doing it the old way.":
+    "没能规划这一步，改用原来的方式。",
+  "Couldn’t carry that out; doing it the old way.":
+    "没能执行这一步，改用原来的方式。",
+  "Did {done} steps, then stopped: {why}": "做了 {done} 步后停下：{why}",
+  "“{target}” is not on the screen.": "屏幕上没有“{target}”。",
+  "that step changed nothing.": "这一步没有改变任何东西。",
+  "this build cannot do that step.": "这个版本做不到这一步。",
+  "the plan stopped.": "计划停下了。",
   "Always for this": "这类操作总是允许",
   "Not asked again": "不再询问",
   "Ask again about {what}": "重新询问{what}",
@@ -1849,6 +1868,15 @@ const simplifiedChinese = {
 };
 
 const traditionalChinese = {
+  "Couldn’t plan that; doing it the old way.":
+    "沒能規劃這一步，改用原來的方式。",
+  "Couldn’t carry that out; doing it the old way.":
+    "沒能執行這一步，改用原來的方式。",
+  "Did {done} steps, then stopped: {why}": "做了 {done} 步後停下：{why}",
+  "“{target}” is not on the screen.": "螢幕上沒有「{target}」。",
+  "that step changed nothing.": "這一步沒有改變任何東西。",
+  "this build cannot do that step.": "這個版本做不到這一步。",
+  "the plan stopped.": "計畫停下了。",
   "Always for this": "這類操作總是允許",
   "Not asked again": "不再詢問",
   "Ask again about {what}": "重新詢問{what}",
@@ -2774,6 +2802,16 @@ const traditionalChinese = {
 };
 
 const arabic = {
+  "Couldn’t plan that; doing it the old way.":
+    "مش قادر أخطط ده، هعملها بالطريقة القديمة.",
+  "Couldn’t carry that out; doing it the old way.":
+    "مش قادر أنفذ ده، هعملها بالطريقة القديمة.",
+  "Did {done} steps, then stopped: {why}":
+    "عملت {done} خطوات وبعدين وقفت: {why}",
+  "“{target}” is not on the screen.": "«{target}» مش على الشاشة.",
+  "that step changed nothing.": "الخطوة دي معملتش أي حاجة.",
+  "this build cannot do that step.": "النسخة دي مش بتعمل الخطوة دي.",
+  "the plan stopped.": "الخطة وقفت.",
   "Always for this": "دايمًا للنوع ده",
   "Not asked again": "مش هيسأل تاني",
   "Ask again about {what}": "اسألني تاني عن {what}",

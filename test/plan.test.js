@@ -254,20 +254,51 @@ test("a plan that stops after some steps says so instead of pretending", async (
   assert.equal(done, true);
   assert.match(told, /Did 2 steps/);
   assert.match(told, /Save/);
+  // The reason is in the words the person reads, not a code.
+  assert.match(told, /not on the screen/);
+});
+
+test("a plan the model cannot make says so, and the old way takes over", async () => {
+  const brain = require("../app/plan");
+  const lines = [];
+  const notes = [];
+  const answered = await brain.request("click Save", {
+    act: async () => {},
+    app: "Notepad",
+    complete: async () => "I would rather not answer in JSON.",
+    fallback: (text) => lines.push(text),
+    finish: () => {},
+    map: async () => bench.notepad.items,
+    note: (entry) => notes.push(entry),
+    store: cache.create(),
+  });
+  assert.equal(answered, false);
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], /doing it the old way/);
+  // The raw answer and the reason are kept, so a wrong plan can be told from a
+  // prompt that asked for the wrong thing.
+  assert.equal(notes[0].ok, false);
+  assert.match(notes[0].raw, /rather not answer/);
+  assert.match(notes[0].why, /JSON/);
 });
 
 test("a plan that cannot start is not reported as done", async () => {
   const brain = require("../app/plan");
   let told = "";
+  const lines = [];
   const answered = await brain.request("click Save", {
     act: async () => {},
     app: "Notepad",
     complete: async () =>
       JSON.stringify({ steps: [{ action: "click", target: "Save" }] }),
+    fallback: (text) => lines.push(text),
     finish: (text) => (told = text),
     map: async () => bench.notepad.items,
     store: cache.create(),
   });
   assert.equal(answered, false);
   assert.equal(told, "");
+  // The person is told which path they are getting, not left to guess.
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], /doing it the old way/);
 });

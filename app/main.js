@@ -45,6 +45,37 @@ function noteStartup(stage) {
 // One line per action, so "faster" is a number from his machine. The picture
 // size is recorded with it: that is what the resolution comparison needs.
 let turnPath;
+// The planner's raw answer, whether it passed the checks and why it did not.
+// One file, on this computer, so a wrong plan can be told from a wrong prompt.
+let planPath;
+function notePlan(entry) {
+  if (!planPath) return;
+  try {
+    const before = fs.existsSync(planPath)
+      ? JSON.parse(fs.readFileSync(planPath, "utf8"))
+      : [];
+    const record = startup.entry({
+      version: app.getVersion(),
+      stage: entry.stage || "plan",
+      ms: entry.ms,
+    });
+    fs.writeFileSync(
+      planPath,
+      JSON.stringify(
+        startup.remember(before, {
+          ...record,
+          source: entry.source || "plan",
+          ok: entry.ok !== false,
+          why: entry.why || "",
+          steps: entry.steps || 0,
+          roundTrips: entry.roundTrips || 0,
+          request: entry.request || "",
+          raw: entry.raw || "",
+        }),
+      ),
+    );
+  } catch {}
+}
 function noteTurn(entry, width) {
   if (!turnPath) return;
   try {
@@ -4210,13 +4241,31 @@ function planRun(input, token) {
       ? (text) => cascade.model.complete(connection, text)
       : undefined,
     epoch: () => epoch,
+    // One plain line when the planner cannot do it, so a slow request is never
+    // mistaken for the new one.
+    fallback: (text) => status(text),
     finish,
     map: (options) => guard.map(options),
-    note: noteCascade,
+    note: (entry) => {
+      noteCascade(entry);
+      notePlan(entry);
+    },
     review: reviewing() || windowOnly.active || !!request?.readOnly,
     store: plans,
     token,
     tr,
+    // Everything the person reads about a plan, translated where every other
+    // word the app says is translated.
+    words: {
+      noPlan: tr("Couldn’t plan that; doing it the old way."),
+      noStep: tr("Couldn’t carry that out; doing it the old way."),
+      stopped: (done, why) =>
+        tr("Did {done} steps, then stopped: {why}", { done, why }),
+      missing: (target) => tr("“{target}” is not on the screen.", { target }),
+      changed: tr("that step changed nothing."),
+      unsupported: tr("this build cannot do that step."),
+      stoppedShort: tr("the plan stopped."),
+    },
   });
 }
 
@@ -4415,6 +4464,7 @@ else
     configPath = path.join(app.getPath("userData"), "preferences.json");
     startupPath = path.join(app.getPath("userData"), "startup.json");
     turnPath = path.join(app.getPath("userData"), "turns.json");
+    planPath = path.join(app.getPath("userData"), "plans.json");
     if (driver.gnome) {
       const file = path.join(app.getPath("userData"), "gnome-session");
       driver.portal.token = {

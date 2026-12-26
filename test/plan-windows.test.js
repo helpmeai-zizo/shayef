@@ -63,15 +63,22 @@ test(
             ["menuitem", "button", "tab", "listitem"].includes(item.role) &&
             /[\p{L}\p{N}]/u.test(item.name),
         )
-        .slice(0, 5);
+        .slice(0, 3);
       assert.ok(named.length >= 2, "not enough named controls to plan");
+      // Each press opens a menu or a page, and Escape puts the window back, so
+      // every named control is still there when its turn comes. That is what a
+      // person does when they want to look at three menus and keep the window
+      // as it was.
+      const steps = [];
+      for (const item of named) {
+        steps.push({ action: "click", target: item.name });
+        steps.push({ action: "press", text: "escape" });
+      }
       const request =
         "click " +
-        named.map((item) => item.name).join(", then click ") +
-        " in order";
-      const answer = JSON.stringify({
-        steps: named.map((item) => ({ action: "click", target: item.name })),
-      });
+        named.map((item) => item.name).join(", pressing Escape after each, ") +
+        ", in order";
+      const answer = JSON.stringify({ steps: steps.slice(0, 5) });
 
       const press = async (step) => {
         const seen = await read();
@@ -87,8 +94,15 @@ test(
       };
       const act = async (steps) => {
         const how = [];
-        for (const step of steps)
+        for (const step of steps) {
           if (step.action === "click") how.push(await press(step));
+          // A key goes to whatever has the keyboard, through the app's own
+          // Windows input driver, exactly as the app sends one.
+          else if (step.action === "press") {
+            await driver.press(step.text);
+            how.push(step.text);
+          }
+        }
         return how.join("+");
       };
 
@@ -103,7 +117,7 @@ test(
       const plannedMs = now() - first;
       assert.ok(planned, "the planner made no plan");
       assert.equal(planned.modelCalls, 1, "planning took more than one call");
-      assert.equal(planned.steps.length, named.length);
+      assert.equal(planned.steps.length, steps.slice(0, 5).length);
 
       const ran = await run(planned, { map: read, act, observe: read });
       const firstMs = now() - first;
