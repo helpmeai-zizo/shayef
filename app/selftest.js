@@ -78,7 +78,7 @@ async function run({
     report.what = `Pressed “${item.name}” in Notepad.`;
     if (!report.changed)
       report.why =
-        "The click was sent, and the window looked the same afterwards. On a machine where the app cannot send input, that is the cause.";
+        "The press was sent, and the window looked the same afterwards. On a machine where the app cannot send input, that is the cause.";
     return report;
   } catch (error) {
     report.why = "It stopped: " + String(error?.message || error).slice(0, 80);
