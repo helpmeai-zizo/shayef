@@ -167,6 +167,7 @@ const {
 const { LocalCommands, folders, programs, validate } = require("./commands");
 const cascade = require("./cascade");
 const plan = require("./plan");
+const profile = require("./profile");
 const planCache = require("./plan/cache");
 const { windowsApps, openWindowsApp } = require("./windows-apps");
 const Live = require("./realtime");
@@ -1029,6 +1030,8 @@ function settings() {
     language: languageCode(config.language),
     languages: languageCatalog(),
     preferences: config.preferences || "",
+    // His folders and programs, as he named them on the first run.
+    profile: config.profile || { folders: [], programs: [] },
     slow: !!config.slow,
     reviewMode: reviewMode(),
     alwaysAsk: config.alwaysAsk || [],
@@ -3568,6 +3571,19 @@ function connect() {
 ipcMain.handle("settings", (event) => {
   if (ours(event)) return settings();
 });
+// His work, one folder or program at a time. The path is checked here, in the
+// process that owns the file, and saved the same private way as every other
+// preference.
+ipcMain.handle("profile", (event, change = {}) => {
+  if (!ours(event)) return;
+  const before = config.profile || { folders: [], programs: [] };
+  const kind = change.kind === "program" ? "program" : "folder";
+  const next = change.remove
+    ? profile.remove(before, kind, change.path)
+    : profile.add(before, kind, change);
+  write({ ...config, profile: next });
+  return next;
+});
 const links = {
   openai: "https://platform.openai.com/api-keys",
   google: "https://aistudio.google.com/apikey",
@@ -4214,6 +4230,9 @@ function cascadeRun(input, token) {
     map: (options) => guard.map(options),
     note: noteCascade,
     platform: process.platform,
+    // What he told us about his work, so a request in his words names his own
+    // folders and programs.
+    profile: config.profile || { folders: [], programs: [] },
     review: reviewing() || windowOnly.active || !!request?.readOnly,
     token,
     tr,

@@ -30,6 +30,8 @@ async function request(input, options = {}) {
     finish,
     map,
     note = () => {},
+    // What he told us about his work: his folders and programs, in his words.
+    profile = { folders: [], programs: [] },
     review = false,
     show = () => {},
     store = cache.create(),
@@ -78,7 +80,7 @@ async function request(input, options = {}) {
   if (!planned) {
     const made = await attempt(
       input,
-      { app, controls: items },
+      { app, controls: items, profile },
       {
         ask: complete,
       },
@@ -115,7 +117,7 @@ async function request(input, options = {}) {
     ].join("\n");
     const again = await attempt(
       asked,
-      { app, controls: now },
+      { app, controls: now, profile },
       { ask: complete },
     );
     return again.planned;

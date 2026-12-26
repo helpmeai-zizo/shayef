@@ -125,3 +125,85 @@ test("the newest answer replaces the old one and the list stays short", () => {
     false,
   );
 });
+
+// The planner reads the profile as text: what he calls each thing, where it is,
+// and which of them this request names. An empty profile changes nothing, so a
+// fresh install plans exactly as it did before.
+const { prompt } = require("../app/plan/plan");
+
+test("the planner is told what he calls his work, and what this request means", () => {
+  const plain = prompt("جهز فيديو النهاردة", { app: "Desktop", controls: [] });
+  assert.doesNotMatch(plain, /His work/);
+  assert.doesNotMatch(plain, /This request names/);
+
+  const mine = profile.add(
+    profile.add(empty, "folder", day),
+    "program",
+    premiere,
+  );
+  const asked = prompt("جهز فيديو النهاردة", {
+    app: "Desktop",
+    controls: [],
+    profile: mine,
+  });
+  assert.match(asked, /His work, in his own words/);
+  assert.match(
+    asked,
+    /folder «فيديوهات النهاردة» at C:\\Users\\Mazen\\Videos\\Daily/,
+  );
+  assert.match(asked, /program «Premiere» at/);
+  // The request named one of them, and only that one is spelled out as the
+  // subject of this request.
+  assert.match(
+    asked,
+    /This request names: folder «فيديوهات النهاردة» at C:\\Users\\Mazen\\Videos\\Daily/,
+  );
+  assert.doesNotMatch(asked, /This request names:.*Premiere/);
+
+  const other = prompt("افتح بريمير", {
+    app: "Desktop",
+    controls: [],
+    profile: mine,
+  });
+  assert.match(other, /This request names: program «Premiere» at/);
+});
+
+test("an empty profile leaves the planner's prompt as it was", () => {
+  const before = prompt("scroll down", { app: "Notepad", controls: [] });
+  const withEmpty = prompt("scroll down", {
+    app: "Notepad",
+    controls: [],
+    profile: empty,
+  });
+  assert.equal(withEmpty, before);
+});
+
+test("a request in his words reaches the model with his own folder", async () => {
+  const brain = require("../app/plan");
+  const cache = require("../app/plan/cache");
+  const bench = require("../scripts/plan-bench");
+  const mine = profile.add(
+    profile.add(empty, "folder", day),
+    "program",
+    premiere,
+  );
+  let sent = "";
+  const told = await brain.request("جهز فيديو النهاردة", {
+    act: async () => {},
+    app: "Desktop",
+    complete: async (text) => {
+      sent = text;
+      return JSON.stringify(bench.answer);
+    },
+    finish: () => {},
+    map: async () => bench.notepad.items,
+    profile: mine,
+    store: cache.create(),
+  });
+  assert.equal(told, true);
+  assert.match(
+    sent,
+    /folder «فيديوهات النهاردة» at C:\\Users\\Mazen\\Videos\\Daily/,
+  );
+  assert.match(sent, /This request names: folder «فيديوهات النهاردة»/);
+});

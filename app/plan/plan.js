@@ -3,6 +3,7 @@
 // app runs the list without asking again, which is the difference between one
 // round trip and one per step.
 const { parse } = require("./parse");
+const { describe, resolve } = require("../profile");
 
 const instructions = [
   "You plan a short sequence of steps for a Windows desktop, then the app runs them without asking you again.",
@@ -13,7 +14,7 @@ const instructions = [
   "Never invent a control that is not in the list. Never plan more than 8 steps. Never explain.",
 ].join(" ");
 
-function prompt(task, { app = "", controls = [] } = {}) {
+function prompt(task, { app = "", controls = [], profile } = {}) {
   // Either rows from a model question or the app's own control list; both are
   // reduced to a reference, a role and a name, which is all a plan needs.
   const rows = controls.slice(0, 60).map((control, index) => {
@@ -24,8 +25,27 @@ function prompt(task, { app = "", controls = [] } = {}) {
       String(control?.name || "").slice(0, 96),
     ];
   });
+  // What he told us about his own work on the first run, and which of it this
+  // request names. A request in his words then opens his real folder or
+  // program, instead of a name the model has to guess at.
+  const work = profile ? describe(profile) : "";
+  const about = profile ? resolve(profile, task).slice(0, 3) : [];
   return [
     instructions,
+    ...(work
+      ? [
+          "His work, in his own words. When a request is about one of these, open its exact path; never guess another:",
+          work,
+        ]
+      : []),
+    ...(about.length
+      ? [
+          "This request names: " +
+            about
+              .map((one) => `${one.kind} «${one.name}» at ${one.path}`)
+              .join("; "),
+        ]
+      : []),
     `App in front: ${String(app).slice(0, 96)}`,
     `Request: ${String(task).slice(0, 400)}`,
     "Controls: " + JSON.stringify(rows),
