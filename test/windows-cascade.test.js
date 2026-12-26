@@ -99,8 +99,9 @@ const everyday = [
   },
   {
     name: "a file or folder",
-    task: "click Documents",
+    task: "click Details",
     launch: "explorer.exe",
+    args: ["C:\\Windows"],
     args: ["C:\\Windows"],
   },
 ];
@@ -237,7 +238,13 @@ test(
                 control,
               });
               press = pressed === true ? "invoked" : "pointer";
-              if (pressed !== true) driver.click(point, "left", 1);
+              if (pressed !== true) {
+                // A window that is not in front takes the first click as a
+                // focus, so the second is the one that lands on the control.
+                driver.click(point, "left", 1);
+                await wait(200);
+                driver.click(point, "left", 1);
+              }
               // A menu opens and can close again, so the first look is taken
               // while it should still be open.
               await wait(250);
