@@ -4,7 +4,11 @@ const panel = $("bar");
 const closeReply = $("close-reply");
 let practice = "";
 const lastBarButton = () =>
-  $("send").hidden ? ($("go").hidden ? $("gear") : $("go")) : $("send");
+  !$("send").hidden && !$("send").disabled
+    ? $("send")
+    : $("go").hidden
+      ? $("gear")
+      : $("go");
 const wave = new Wave($("wave"));
 closeReply.append(draw("close"));
 $("go").append(draw("mic"));
@@ -123,12 +127,14 @@ function refresh() {
   $("mark").className = "st " + (mode === "done" ? "ok" : "go");
   $("stop").hidden = !(running || recording || lesson);
   // Two controls, not one that changes its mind: the microphone always starts
-  // listening, and the send appears the moment there is something to send.
+  // listening, and the send is always on the bar, quiet until there is
+  // something to send.
   const voiceOff =
     !!lesson || prefs?.oneWindow || prefs?.wayland || prefs?.voice === false;
   const busyNow = running || recording || ["paused", "done"].includes(mode);
   $("go").hidden = busyNow || (voiceOff && !typed);
-  $("send").hidden = busyNow || !typed;
+  $("send").hidden = busyNow;
+  $("send").disabled = !typed;
   $("name").hidden = mode === "listening";
   $("go").title = tr("Start listening");
   $("go").setAttribute("aria-label", $("go").title);

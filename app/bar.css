@@ -261,6 +261,11 @@
   background: var(--color-primary);
   color: var(--color-sky);
 }
-.rnd.send:hover {
+/* Quiet, not invisible: the circle stays white like the microphone's, and
+   only the arrow waits for something to send. */
+.rnd.send:disabled {
+  color: color-mix(in srgb, var(--color-sky) 45%, var(--color-primary));
+}
+.rnd.send:hover:not(:disabled) {
   background: color-mix(in srgb, var(--color-primary) 88%, var(--color-sky));
 }
