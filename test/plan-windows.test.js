@@ -196,7 +196,9 @@ test(
       for (let run = 1; run <= 10; run++) {
         // A menu left open from the run before would change the window for this
         // one, which is the runner's state and not the app's.
-        await driver.press("escape").catch(() => {});
+        try {
+          await driver.press("escape");
+        } catch {}
         await wait(200);
         let items = [];
         for (let i = 0; i < 6 && !items.length; i++) {
