@@ -129,6 +129,45 @@ changed yet. The cut is conservative on purpose: never inside quotes, and "and"
 only when what follows starts with something to do, so "cut and paste" and
 "Save as" stay whole.
 
+## One plan for the whole request
+
+The cascade answers one step. A request with several steps used to cost one
+model call per step, because the app may not choose a point from a picture taken
+before an earlier step changed the screen. `app/plan/` changes that:
+
+- `plan.js` asks once, with the app name and the control list as words, and gets
+  back an ordered list of steps. No picture is sent.
+- `parse.js` rejects the whole plan before anything runs if a step names an
+  action the app cannot carry out, a click without a target, or a step that
+  cannot say what it expects. The steps the app already knows (`open`, `press`,
+  `type`, `scroll`) go through the same `validate()` a model's steps go through.
+- `run.js` re-grounds each step's target against the screen as it is now, acts
+  through the control's own pattern, and checks the expectation itself. It asks
+  the model again only when the screen does not have what the plan named, and
+  then only once.
+- `cache.js` keeps what worked per app and request for the rest of the session,
+  so the second run costs no model call at all. A plan that fails is dropped
+  rather than replayed.
+- `index.js` is the wiring: rules first (the cascade), then one plan, then the
+  run. A plan that cannot be made falls through to the old path with the
+  picture, and a plan that stops after some steps says which part it did
+  instead of reporting the request as done.
+
+The comparison, from `node scripts/plan-bench.js` and printed in the CI log, on
+"open Notepad and type hello, then open Explorer and go to Documents":
+
+| build                         | model calls | steps run | plan right first time | seconds |
+| ----------------------------- | ----------- | --------- | --------------------- | ------- |
+| 0.9.14, one call per step     | 5           | 5         | yes                   | 10.0    |
+| plan once, first run          | 1           | 5         | yes                   | 2.0     |
+| plan once, same request again | 0           | 5         | yes                   | 0.0     |
+
+The round trip is a parameter (2000 ms, the 2-4 s measured on his machine); the
+step count, the plan and the checks are the same code the app runs.
+`test/plan-windows.test.js` repeats the comparison against a real Notepad on a
+Windows runner, with real UI Automation reads and real presses, so the local
+work per step is a measured number and not an assumption.
+
 ## Next
 
 - A "load more" or up-to-six-scroll search for a control that is out of view,

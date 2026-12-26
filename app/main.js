@@ -135,6 +135,8 @@ const {
 } = require("./languages");
 const { LocalCommands, folders, programs, validate } = require("./commands");
 const cascade = require("./cascade");
+const plan = require("./plan");
+const planCache = require("./plan/cache");
 const { windowsApps, openWindowsApp } = require("./windows-apps");
 const Live = require("./realtime");
 const { Gemini } = require("./gemini");
@@ -4166,6 +4168,37 @@ function cascadeRun(input, token) {
   });
 }
 
+// The brain: one model call makes the whole plan, then the app runs it and
+// checks each step itself. Rules already had their turn above, and a request
+// the planner cannot make still goes to the model with the picture below.
+const plans = planCache.create();
+function planRun(input, token) {
+  const mode = provider();
+  const connection = {
+    mode,
+    key: apiKey(),
+    model: modelSettings(config, providerEnv)[mode],
+    baseUrl: config.customBaseUrl,
+  };
+  return plan.request(input, {
+    act,
+    app: screenName(),
+    // One completion through the connection the person already chose, or none
+    // at all when this connection cannot be asked that way.
+    complete: cascade.model.address(connection)
+      ? (text) => cascade.model.complete(connection, text)
+      : undefined,
+    epoch: () => epoch,
+    finish,
+    map: (options) => guard.map(options),
+    note: noteCascade,
+    review: reviewing() || windowOnly.active || !!request?.readOnly,
+    store: plans,
+    token,
+    tr,
+  });
+}
+
 async function run(input, command) {
   if (desktopCommand(input))
     return end("note", tr("Type computer commands in the bar."));
@@ -4272,6 +4305,10 @@ async function run(input, command) {
       // Rules first: what the window and the app's own tables can answer is
       // done here, with no model call and no picture.
       if (await cascadeRun(input, token)) return;
+      if (token !== epoch) return;
+      // One plan for the whole request, decided in a single call, then run
+      // step by step with the app checking itself.
+      if (await planRun(input, token)) return;
       if (token !== epoch) return;
       if (!configured()) {
         finish(tr("Couldn’t find that on your screen."), "reply");

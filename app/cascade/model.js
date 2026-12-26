@@ -99,6 +99,43 @@ async function pick(
   }
 }
 
+// One plain completion, for a caller that needs words rather than an element.
+// Same connection, same key handling, same soft failure.
+async function complete(
+  options,
+  prompt,
+  { fetchImpl = fetch, timeout = 20000, maxTokens = 700 } = {},
+) {
+  const url = address(options);
+  if (!url || !options.key || !options.model) return null;
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), timeout);
+  try {
+    const response = await fetchImpl(url, {
+      method: "POST",
+      signal: stop.signal,
+      headers: {
+        "content-type": "application/json",
+        authorization: "Bearer " + options.key,
+      },
+      body: JSON.stringify({
+        model: options.model,
+        temperature: 0,
+        max_tokens: maxTokens,
+        messages: [{ role: "user", content: prompt }],
+      }),
+    });
+    if (!response?.ok) return null;
+    const body = await response.json();
+    const text = body?.choices?.[0]?.message?.content;
+    return typeof text === "string" ? text : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // A question function bound to one connection, or undefined when this
 // connection cannot be asked in this way.
 function asker(options, overrides) {
@@ -106,4 +143,4 @@ function asker(options, overrides) {
   return (question) => pick(options, question, overrides);
 }
 
-module.exports = { address, asker, parse, pick, prompt };
+module.exports = { address, asker, complete, parse, pick, prompt };
