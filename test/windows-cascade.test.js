@@ -225,7 +225,16 @@ test(
           };
           try {
             if (decided.steps[0].action === "click") {
-              driver.click(point, "left", 1);
+              // Press the control the way the app presses a native button: it
+              // focuses the window and invokes the control, so the check is
+              // about the control and not about where the pointer happened to
+              // be. A pointer click is the fallback when the control cannot be
+              // invoked.
+              const pressed = await require("../app/controls/windows").press({
+                window: decided.item.target.window,
+                control,
+              });
+              if (pressed !== true) driver.click(point, "left", 1);
               await wait(900);
               if (decided.steps[1]?.action === "type") {
                 driver.type(decided.steps[1].text);
@@ -239,6 +248,16 @@ test(
           landed = after.signature !== before.signature;
         } else {
           error = "not decided";
+          // What the window actually offers, so the next request names
+          // something that exists instead of something I guessed.
+          console.log(
+            item.name +
+              " controls: " +
+              before.items
+                .slice(0, 24)
+                .map((one) => one.role + ":" + one.name)
+                .join(", "),
+          );
         }
         rows.push({
           request: item.name,
