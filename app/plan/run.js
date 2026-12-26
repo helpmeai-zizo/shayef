@@ -3,6 +3,9 @@
 // The model is only asked again when a step contradicts the plan.
 const { pick, rank } = require("../cascade/ground");
 
+// How long a menu takes to appear before it is worth reading.
+const settle = 180;
+
 const route = (action) => (action === "type" ? "type" : "click");
 
 // Did the step leave what it said it would? A named control appearing or going
@@ -162,8 +165,21 @@ async function run(plan, deps) {
           }
           tried.push("menu");
           await act([{ action: "press", text: "alt" }]);
+          // A menu takes a moment to appear. Reading it too early finds the
+          // window as it was, and acting on that would press a control that is
+          // not there yet.
+          await new Promise((done) => setTimeout(done, settle));
           seen = await again();
           if (seen.found) item = seen.found;
+        }
+        // A control found by another route is confirmed on a fresh read right
+        // before it is pressed: if it moved away in the meantime, it is not
+        // pressed and the plan carries on to the next route.
+        if (item) {
+          const now = await map();
+          const still = ground(step, now)?.item || nearer(now, step.target);
+          if (!still || still.name !== item.name) item = null;
+          else item = still;
         }
         // Every route that was tried is recorded, whether or not one worked,
         // so a stop can say what it tried.
