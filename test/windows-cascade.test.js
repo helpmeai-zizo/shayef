@@ -206,6 +206,19 @@ test(
   async () => {
     require("../scripts/windows-helper").build();
     const driver = require("../app/native");
+    // Does input reach this desktop at all? A hosted runner starts GUI apps
+    // and answers UI Automation, but its session may not accept injected
+    // input, and then every landing reads as a failure of the app.
+    let reaches = "unknown";
+    try {
+      driver.move({ x: 200, y: 200 });
+      await wait(150);
+      const at = driver.cursorPixels();
+      reaches = at.x === 200 && at.y === 200 ? "yes" : `no (${at.x},${at.y})`;
+    } catch (thrown) {
+      reaches = "no (" + String(thrown?.message || thrown).slice(0, 40) + ")";
+    }
+    console.log("pointer reaches this desktop: " + reaches);
     const rows = [];
     for (const item of landing) {
       const child = spawn(item.launch, item.args, { stdio: "ignore" });
