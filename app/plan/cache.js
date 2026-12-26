@@ -15,8 +15,25 @@ function key(task, { app = "", title = "" } = {}) {
     .slice(0, 400);
 }
 
-function create({ kept = limits.kept } = {}) {
+// A plan he has run once is worth keeping across a restart: the second time he
+// asks for the same thing, the answer is already here. What is kept is only
+// what actually ran, and a step that no longer matches the screen still stops
+// the plan, so a remembered plan is never a blind replay.
+function create({ kept = limits.kept, load, save } = {}) {
   const plans = new Map();
+  const keep = () => {
+    if (typeof save !== "function") return;
+    try {
+      save([...plans]);
+    } catch {}
+  };
+  if (typeof load === "function") {
+    try {
+      for (const [one, plan] of load() || [])
+        if (typeof one === "string" && plan?.steps?.length)
+          plans.set(one, plan);
+    } catch {}
+  }
   return {
     get(task, screen) {
       const found = plans.get(key(task, screen));
@@ -32,9 +49,11 @@ function create({ kept = limits.kept } = {}) {
         note: plan.note || "",
       });
       while (plans.size > kept) plans.delete(plans.keys().next().value);
+      keep();
     },
     drop(task, screen) {
       plans.delete(key(task, screen));
+      keep();
     },
     size: () => plans.size,
   };

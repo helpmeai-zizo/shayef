@@ -4259,7 +4259,29 @@ function cascadeRun(input, token) {
 // The brain: one model call makes the whole plan, then the app runs it and
 // checks each step itself. Rules already had their turn above, and a request
 // the planner cannot make still goes to the model with the picture below.
-const plans = planCache.create();
+// A plan he has run once is kept across restarts, in a private file beside the
+// rest of his preferences, so the same request the second time costs nothing.
+let learnedPath;
+const plans = planCache.create({
+  load: () => {
+    if (!learnedPath || !fs.existsSync(learnedPath)) return [];
+    const saved = JSON.parse(fs.readFileSync(learnedPath, "utf8"));
+    return Array.isArray(saved) ? saved : [];
+  },
+  save: (entries) => {
+    if (!learnedPath) return;
+    // Same private, staged write as the preferences: a full disk must never
+    // leave a half-written plan to be replayed.
+    const staged = learnedPath + "." + randomUUID();
+    const fd = fs.openSync(staged, "wx", 0o600);
+    try {
+      fs.writeFileSync(fd, JSON.stringify(entries));
+    } finally {
+      fs.closeSync(fd);
+    }
+    fs.renameSync(staged, learnedPath);
+  },
+});
 function planRun(input, token) {
   const mode = provider();
   const connection = {
@@ -4504,6 +4526,7 @@ else
     startupPath = path.join(app.getPath("userData"), "startup.json");
     turnPath = path.join(app.getPath("userData"), "turns.json");
     planPath = path.join(app.getPath("userData"), "plans.json");
+    learnedPath = path.join(app.getPath("userData"), "learned.json");
     if (driver.gnome) {
       const file = path.join(app.getPath("userData"), "gnome-session");
       driver.portal.token = {
