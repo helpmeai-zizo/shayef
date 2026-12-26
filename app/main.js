@@ -81,7 +81,7 @@ function noteCascade(entry) {
     const steps = Array.isArray(entry.steps) ? entry.steps.length : 0;
     const record = startup.entry({
       version: app.getVersion(),
-      stage: "cascade",
+      stage: entry.stage || "cascade",
       ms: entry.ms,
     });
     fs.writeFileSync(
@@ -92,6 +92,7 @@ function noteCascade(entry) {
           by: entry.source || entry.route || entry.handoff || "none",
           roundTrips: entry.roundTrips || 0,
           steps,
+          ...(entry.changed === undefined ? {} : { changed: entry.changed }),
         }),
       ),
     );
@@ -4119,6 +4120,16 @@ async function selfTest() {
     press: (options) => windows.press(options),
     click: async (point) => driver.click(point, "left", 1),
     wait: (ms) => delay(ms),
+  });
+  // The card is for the person; this line is for whoever has to know how it
+  // went on that machine, without asking them to read a file.
+  noteCascade({
+    stage: "selftest",
+    source: "selftest",
+    ms: report.ms,
+    roundTrips: report.modelCalls,
+    steps: report.steps,
+    changed: report.changed,
   });
   finish(selftest.card(report), "reply");
   return true;
