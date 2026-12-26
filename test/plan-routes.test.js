@@ -90,8 +90,12 @@ test("nothing is pressed that is not on the screen, and the stop says what was t
     replan: async () => null,
   });
   assert.match(result.stopped, /missing:Frobnicate/);
-  // Only the menu key was sent; no click was ever invented.
-  assert.deepEqual(acted, [{ action: "press", text: "alt" }]);
+  // The menu was opened, then closed again so the screen is as it was found.
+  // No click was ever invented.
+  assert.deepEqual(acted, [
+    { action: "press", text: "alt" },
+    { action: "press", text: "escape" },
+  ]);
   assert.deepEqual(result.routes, ["again+nearer+menu"]);
 });
 

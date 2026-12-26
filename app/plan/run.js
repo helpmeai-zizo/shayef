@@ -171,6 +171,12 @@ async function run(plan, deps) {
           await new Promise((done) => setTimeout(done, settle));
           seen = await again();
           if (seen.found) item = seen.found;
+          // A menu left open would change the screen for every step after this
+          // one, so a route that does not pay off puts the window back.
+          else {
+            await act([{ action: "press", text: "escape" }]);
+            await new Promise((done) => setTimeout(done, settle));
+          }
         }
         // A control found by another route is confirmed on a fresh read right
         // before it is pressed: if it moved away in the meantime, it is not
