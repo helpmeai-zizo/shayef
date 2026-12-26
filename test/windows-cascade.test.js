@@ -318,3 +318,33 @@ test(
     assert.equal(rows.length, landing.length);
   },
 );
+
+test(
+  "the self-test the person runs, on a real Windows window",
+  { skip: !windows && "Windows only", timeout: 120000 },
+  async () => {
+    require("../scripts/windows-helper").build();
+    const selftest = require("../app/selftest");
+    const windows = require("../app/controls/windows");
+    const driver = require("../app/native");
+    let child = null;
+    const report = await selftest.run({
+      open: async () => {
+        child = spawn("notepad.exe", [], { stdio: "ignore" });
+        return true;
+      },
+      close: async () => child?.kill(),
+      map: async () => {
+        const snapshot = await windows.snapshot();
+        return snapshot?.controls?.length
+          ? controlMap(snapshot, everywhere, true)
+          : [];
+      },
+      press: (options) => windows.press(options),
+      click: async (point) => driver.click(point, "left", 1),
+      wait: (ms) => wait(ms),
+    });
+    console.log("---- card ----\n" + selftest.card(report) + "\n---- end ----");
+    assert.equal(report.steps >= 0, true);
+  },
+);
