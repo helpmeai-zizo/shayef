@@ -243,3 +243,24 @@
   min-height: 34px;
   width: calc(100% - 24px);
 }
+
+/* The wordmark: the eye and the name, on the leading side of the bar. It is the
+   app's signature, so it stays white on crimson and never takes a click. */
+#name {
+  color: var(--color-primary);
+  flex: none;
+  font-size: var(--size-lead);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  padding-inline-end: 2px;
+  pointer-events: none;
+}
+/* The send control: a white circle with the crimson arrow, next to the
+   microphone rather than replacing it. */
+.rnd.send {
+  background: var(--color-primary);
+  color: var(--color-sky);
+}
+.rnd.send:hover {
+  background: color-mix(in srgb, var(--color-primary) 88%, var(--color-sky));
+}

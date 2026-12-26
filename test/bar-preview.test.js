@@ -249,7 +249,9 @@ test("workflow review stays editable until the user submits or discards", async 
   await ui("lesson", { editor: 2, draft });
   assert.equal(active(), prompt);
   assert.equal(prompt.value, draft);
-  assert.equal(get("go").title, "Send");
+  // The send is its own control now; the microphone keeps its job.
+  assert.equal(get("send").hidden, false);
+  assert.equal(get("go").title, "Start listening");
   assert.equal(get("stop").hidden, false);
   let prevented = false;
   key({
@@ -281,7 +283,7 @@ test("workflow review stays editable until the user submits or discards", async 
 
 for (const [id, name] of [
   ["prompt", "the prompt"],
-  ["go", "the Send button"],
+  ["send", "the Send button"],
 ])
   test(`holding Enter on ${name} submits once and leaves voice alone`, async (t) => {
     const { get, key, submit, sent, processors, ui } = loadBar();
@@ -299,9 +301,12 @@ for (const [id, name] of [
     };
     get("prompt").value = "scroll down";
     get("prompt").oninput();
-    assert.equal(get("go").title, "Send");
-    await enter(false);
+    // The send is its own control now, and it appears with the text; the
+    // microphone keeps its job and its label.
+    assert.equal(get("send").hidden, false);
     assert.equal(get("go").title, "Start listening");
+    await enter(false);
+    assert.equal(get("send").hidden, true);
     await enter(true);
     assert.deepEqual(sent, [["command", "scroll down"]]);
     assert.equal(processors.length, 0);
@@ -342,6 +347,7 @@ test("practice is announced and reachable by Tab without submitting a command", 
     return prevented;
   };
   get("go").hidden = true; // Continue without voice.
+  get("send").hidden = true; // Nothing typed, so no send to tab to.
   const gear = get("gear");
   assert.equal(tab(gear), false);
   await ui("practice", {

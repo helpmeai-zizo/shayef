@@ -3,10 +3,12 @@ const input = $("prompt");
 const panel = $("bar");
 const closeReply = $("close-reply");
 let practice = "";
-const lastBarButton = () => ($("go").hidden ? $("gear") : $("go"));
+const lastBarButton = () =>
+  $("send").hidden ? ($("go").hidden ? $("gear") : $("go")) : $("send");
 const wave = new Wave($("wave"));
 closeReply.append(draw("close"));
 $("go").append(draw("mic"));
+$("send").append(draw("send"));
 $("stop").append(draw("stop"));
 
 let prefs,
@@ -120,18 +122,18 @@ function refresh() {
   $("mark").hidden = !["working", "done"].includes(mode);
   $("mark").className = "st " + (mode === "done" ? "ok" : "go");
   $("stop").hidden = !(running || recording || lesson);
-  // Typing works without a microphone. The button then sends what's written.
+  // Two controls, not one that changes its mind: the microphone always starts
+  // listening, and the send appears the moment there is something to send.
   const voiceOff =
     !!lesson || prefs?.oneWindow || prefs?.wayland || prefs?.voice === false;
-  $("go").hidden =
-    running || recording || ["paused", "done"].includes(mode)
-      ? true
-      : voiceOff && !typed;
-  $("go").classList.toggle("mic", !typed);
-  $("go").classList.toggle("stop", typed);
-  $("go").replaceChildren(draw(typed ? "send" : "mic"));
-  $("go").title = tr(typed ? "Send" : "Start listening");
+  const busyNow = running || recording || ["paused", "done"].includes(mode);
+  $("go").hidden = busyNow || (voiceOff && !typed);
+  $("send").hidden = busyNow || !typed;
+  $("name").hidden = mode === "listening";
+  $("go").title = tr("Start listening");
   $("go").setAttribute("aria-label", $("go").title);
+  $("send").title = tr("Send");
+  $("send").setAttribute("aria-label", $("send").title);
   if (mode === "listening") wave.start();
   else wave.stop();
   fit();
@@ -570,12 +572,12 @@ $("stop").onclick = () => sky.send("stop");
 $("carry").onclick = () => sky.send("next", "carry");
 document.onkeydown = (e) => {
   if (e.isComposing) return;
-  // Sending clears the prompt and turns Send into the microphone button.
-  // A held Enter on either control must not toggle voice.
+  // A held Enter on the field, the microphone or the send must not repeat the
+  // request or toggle voice: one press, one send.
   if (
     e.key === "Enter" &&
     e.repeat &&
-    (e.target === input || e.target === $("go"))
+    (e.target === input || e.target === $("go") || e.target === $("send"))
   )
     return e.preventDefault();
   // The practice buttons are in a separate window. Cross over only at
