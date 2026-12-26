@@ -75,3 +75,81 @@ test(
     assert.equal(decided.steps, undefined);
   },
 );
+
+// The four things he actually asks for, against real windows, repeated: how
+// often the cascade answers without a model, which ones fall back and why, and
+// how long deciding takes. Windows only. The table goes to the build log; the
+// assertions stay weak on purpose, because what is being measured is a rate and
+// a rate is only a defect when it is below the bar, not when one run is slow.
+const everyday = [
+  {
+    name: "two apps in one request",
+    task: "open a new tab then click the address bar",
+    launch: "notepad.exe",
+  },
+  {
+    name: "typing inside an app",
+    task: 'type "hello from the cascade" in the Text editor',
+    launch: "notepad.exe",
+  },
+  {
+    name: "a menu or Settings click",
+    task: "click File",
+    launch: "notepad.exe",
+  },
+  {
+    name: "a file or folder",
+    task: "click Documents",
+    launch: "explorer.exe",
+  },
+];
+
+test(
+  "everyday requests on real windows, repeated",
+  { skip: !windows && "Windows only", timeout: 240000 },
+  async () => {
+    require("../scripts/windows-helper").build();
+    const rows = [];
+    for (const item of everyday) {
+      const child = spawn(item.launch, [], { stdio: "ignore" });
+      try {
+        await wait(2500);
+        for (let run = 1; run <= 3; run++) {
+          let snapshot = null;
+          for (let i = 0; i < 6 && !snapshot?.controls?.length; i++) {
+            await wait(400);
+            snapshot = await require("../app/controls/windows").snapshot();
+          }
+          const items = snapshot?.controls?.length
+            ? controlMap(snapshot, everywhere, true)
+            : [];
+          const started = process.hrtime.bigint();
+          const decided = await decide(item.task, { app: item.launch, items });
+          const ms = Number(process.hrtime.bigint() - started) / 1e6;
+          rows.push({
+            request: item.name,
+            run,
+            controls: items.length,
+            by: decided.handoff || decided.source,
+            reason: decided.reason || "",
+            steps: (decided.steps || []).length,
+            model: decided.roundTrips || 0,
+            ms: Math.round(ms * 100) / 100,
+          });
+        }
+      } finally {
+        child.kill();
+      }
+    }
+    console.log(
+      "request | run | controls | decided by | steps | model calls | ms",
+    );
+    for (const row of rows)
+      console.log(
+        `${row.request} | ${row.run} | ${row.controls} | ${row.by}${row.reason ? " (" + row.reason + ")" : ""} | ${row.steps} | ${row.model} | ${row.ms}`,
+      );
+    const answered = rows.filter((row) => row.by !== "look").length;
+    console.log(`answered without a picture: ${answered}/${rows.length}`);
+    assert.equal(rows.length, everyday.length * 3);
+  },
+);
