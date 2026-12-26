@@ -1103,14 +1103,32 @@ const screens = {
       screens.work();
       view.querySelector("h1")?.focus();
     };
+    // Each row carries its own mark: a folder is a folder, a program is a
+    // window. The neutral dot says nothing, so it is not used here.
+    const marks = {
+      folder: "M2 5.5h5.2l1.6 2H16V15H2z",
+      program: "M3 4.5h12V14H3zM3 7.5h12",
+    };
+    const mark = (kind) => {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 18 18");
+      svg.setAttribute("aria-hidden", "true");
+      svg.innerHTML = `<path d="${marks[kind]}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />`;
+      return h("i.mark." + kind, null, svg);
+    };
     const rows = (kind, list) =>
       list.map((one) =>
-        line(
-          "",
-          one.name,
-          one.path,
-          link(tr("Remove"), () =>
-            save({ kind, path: one.path, remove: true }),
+        h(
+          ".ln",
+          null,
+          mark(kind),
+          words(one.name, one.path),
+          h(
+            "span.r",
+            null,
+            link(tr("Remove"), () =>
+              save({ kind, path: one.path, remove: true }),
+            ),
           ),
         ),
       );

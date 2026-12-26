@@ -662,3 +662,19 @@ h1 {
   min-height: 42px;
   padding: 8px 22px;
 }
+
+/* A row in the work card carries what it is: a folder or a program. */
+.card .ln .mark {
+  color: var(--color-ice);
+  display: grid;
+  flex: none;
+  height: 24px;
+  place-items: center;
+  width: 24px;
+}
+.card .ln .mark svg {
+  width: 17px;
+}
+.card .ln .mark.program {
+  color: var(--color-stop);
+}
