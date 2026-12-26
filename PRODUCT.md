@@ -1065,7 +1065,7 @@ There are four different things here, and it helps to keep them apart.
 | The app itself: menus, setup, settings | English, Korean, Simplified Chinese and Traditional Chinese. It follows your system, and uses English for the rest |
 | Built-in commands                      | Full in English, more in Chinese, and [the most common phrases](app/phrases.json) in many others                   |
 | What you say and what the AI answers   | **Settings → Voice → Language**, or automatic. It depends on the speech program and your AI                        |
-| The guides                             | The README in [74 languages](docs/languages/README.md)                                                             |
+| The guides                             | The README in the languages the app speaks                                                             |
 
 ### Rules
 
