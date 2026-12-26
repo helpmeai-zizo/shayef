@@ -116,7 +116,7 @@ test(
       const child = spawn(item.launch, item.args || [], { stdio: "ignore" });
       try {
         await wait(2500);
-        for (let run = 1; run <= 3; run++) {
+        for (let run = 1; run <= 5; run++) {
           let snapshot = null;
           for (let i = 0; i < 6 && !snapshot?.controls?.length; i++) {
             await wait(400);
@@ -152,7 +152,21 @@ test(
       );
     const answered = rows.filter((row) => row.by !== "look").length;
     console.log(`answered without a picture: ${answered}/${rows.length}`);
-    assert.equal(rows.length, everyday.length * 3);
+    // Per class: how often it answered, and the median and worst deciding time.
+    const byClass = new Map();
+    for (const row of rows) {
+      const list = byClass.get(row.request) || [];
+      list.push(row);
+      byClass.set(row.request, list);
+    }
+    for (const [name, list] of byClass) {
+      const times = list.map((row) => row.ms).sort((a, b) => a - b);
+      const answers = list.filter((row) => row.by !== "look").length;
+      console.log(
+        `${name}: ${answers}/${list.length} answered, median ${times[Math.floor(times.length / 2)]} ms, worst ${times[times.length - 1]} ms`,
+      );
+    }
+    assert.equal(rows.length, everyday.length * 5);
   },
 );
 
