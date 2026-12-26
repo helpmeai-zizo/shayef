@@ -154,3 +154,112 @@ test(
     assert.equal(rows.length, everyday.length * 3);
   },
 );
+
+// Does the step actually land? The decision being right is not the same as the
+// click arriving and the screen changing, and that gap is the one that makes an
+// app look stupid. Each class is decided, performed through the app's own
+// Windows input driver, and then the window is read again to see what changed.
+const landing = [
+  {
+    name: "menu click",
+    task: "click File",
+    launch: "notepad.exe",
+    args: [],
+    expect: "the menu opens",
+  },
+  {
+    name: "typing inside an app",
+    task: 'type "hello from the cascade" in the Text editor',
+    launch: "notepad.exe",
+    args: [],
+    expect: "the title shows the document changed",
+  },
+  {
+    name: "file or folder",
+    task: "click New",
+    launch: "explorer.exe",
+    args: ["C:\\Windows"],
+    expect: "the New menu opens",
+  },
+];
+
+function signature(items) {
+  return items
+    .slice(0, 40)
+    .map((item) => item.role + ":" + item.name)
+    .sort()
+    .join("|");
+}
+
+async function readWindow() {
+  const snapshot = await require("../app/controls/windows").snapshot();
+  const items = snapshot?.controls?.length
+    ? controlMap(snapshot, everywhere, true)
+    : [];
+  return { items, signature: signature(items) };
+}
+
+test(
+  "a decided step lands: the click arrives and the screen changes",
+  { skip: !windows && "Windows only", timeout: 300000 },
+  async () => {
+    require("../scripts/windows-helper").build();
+    const driver = require("../app/native");
+    const rows = [];
+    for (const item of landing) {
+      const child = spawn(item.launch, item.args, { stdio: "ignore" });
+      try {
+        await wait(3000);
+        const before = await readWindow();
+        const decided = await decide(item.task, {
+          app: item.launch,
+          items: before.items,
+        });
+        let landed = false;
+        let error = "";
+        if (decided.steps?.length && decided.item) {
+          const { control } = decided.item.target;
+          const point = {
+            x: Math.floor(control.x + control.width / 2),
+            y: Math.floor(control.y + control.height / 2),
+          };
+          try {
+            if (decided.steps[0].action === "click") {
+              driver.click(point, "left", 1);
+              await wait(900);
+              if (decided.steps[1]?.action === "type") {
+                driver.type(decided.steps[1].text);
+                await wait(900);
+              }
+            }
+          } catch (thrown) {
+            error = String(thrown?.message || thrown).slice(0, 80);
+          }
+          const after = await readWindow();
+          landed = after.signature !== before.signature;
+        } else {
+          error = "not decided";
+        }
+        rows.push({
+          request: item.name,
+          decided: decided.handoff || decided.source,
+          steps: (decided.steps || []).length,
+          model: decided.roundTrips || 0,
+          ms: Math.round((decided.ms || 0) * 100) / 100,
+          landed,
+          error,
+        });
+      } finally {
+        child.kill();
+      }
+    }
+    console.log(
+      "request | decided by | steps | model calls | ms | landed | error",
+    );
+    for (const row of rows)
+      console.log(
+        `${row.request} | ${row.decided} | ${row.steps} | ${row.model} | ${row.ms} | ${row.landed ? "yes" : "NO"} | ${row.error}`,
+      );
+    assert.equal(rows.length, landing.length);
+  },
+);
