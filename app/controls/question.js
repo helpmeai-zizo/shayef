@@ -72,8 +72,8 @@ function question(
   const pressing = () =>
     tr(
       where
-        ? "Opensky will press {keys} in {app}."
-        : "Opensky will press {keys}.",
+        ? "Shayef will press {keys} in {app}."
+        : "Shayef will press {keys}.",
       {
         keys: keyNames(step.text, platform),
         app: where,
@@ -82,8 +82,8 @@ function question(
   const clicking = () =>
     tr(
       where
-        ? "Opensky will click “{name}” in {app}."
-        : "Opensky will click “{name}”.",
+        ? "Shayef will click “{name}” in {app}."
+        : "Shayef will click “{name}”.",
       { name, app: where },
     );
   // What the click, key or text does, in the plainest terms we have.
@@ -92,7 +92,7 @@ function question(
     if (action === "press") return pressing();
     if (name) return clicking();
     return tr(
-      "Opensky can’t read what this button does. Check the picture first.",
+      "Shayef can’t read what this button does. Check the picture first.",
     );
   };
   if (browser && (action === "type" || action === "select")) {

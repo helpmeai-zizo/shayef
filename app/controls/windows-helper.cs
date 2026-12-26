@@ -16,8 +16,8 @@ using System.Web.Script.Serialization;
 using System.Windows;
 using System.Windows.Automation;
 
-[assembly: AssemblyTitle("Opensky screen controls")]
-[assembly: AssemblyProduct("Opensky")]
+[assembly: AssemblyTitle("Shayef screen controls")]
+[assembly: AssemblyProduct("Shayef")]
 [assembly: AssemblyVersion("1.0.0.0")]
 
 public sealed class ControlInfo {
@@ -357,7 +357,7 @@ public sealed class ActiveWindow {
   }
 }
 
-// Reads one request per line from Opensky and answers on its own output. It has
+// Reads one request per line from Shayef and answers on its own output. It has
 // no window, opens no files and no connections, and ends with its input.
 public static class Helper {
   static readonly JavaScriptSerializer json = new JavaScriptSerializer { MaxJsonLength = 1 << 20 };

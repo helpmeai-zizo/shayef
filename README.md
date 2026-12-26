@@ -14,12 +14,12 @@
 
 ## What it can do
 
-| | |
-| --- | --- |
-| Open and switch apps | Notepad, Explorer, a browser, anything on the Start menu |
-| Press what the screen names | Buttons, menu items, tabs, list items, checkboxes, sliders |
-| Type and edit | Into the field you name, or the one the step before focused |
-| Move around | Scroll, press keys and chords, follow a menu that opens |
+|                              |                                                                       |
+| ---------------------------- | --------------------------------------------------------------------- |
+| Open and switch apps         | Notepad, Explorer, a browser, anything on the Start menu              |
+| Press what the screen names  | Buttons, menu items, tabs, list items, checkboxes, sliders            |
+| Type and edit                | Into the field you name, or the one the step before focused           |
+| Move around                  | Scroll, press keys and chords, follow a menu that opens               |
 | Several steps in one request | "Open Notepad and type hello, then open Explorer and go to Documents" |
 
 ## What it needs
@@ -31,8 +31,8 @@
 
 Download the latest installer from [releases](https://github.com/helpmeai-zizo/shayef/releases/latest):
 
-| | Download | First launch |
-| --- | --- | --- |
+|               | Download                                                                                                                                                                                        | First launch                                                          |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | Windows · x64 | [**Setup.exe**](https://github.com/helpmeai-zizo/shayef/releases/latest/download/Shayef-Setup.exe) · [ZIP](https://github.com/helpmeai-zizo/shayef/releases/latest/download/Shayef-win-x64.zip) | Run Setup. For the ZIP, extract the whole folder and open `شايف.exe`. |
 
 The build is not code-signed, so Windows shows "Windows protected your PC" on the first run. That is the missing certificate, not a fault in the installer.

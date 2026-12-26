@@ -51,7 +51,7 @@ function fixture(options = {}) {
   return { server, launched };
 }
 
-test("the packaged server is private to Opensky and starts once", async () => {
+test("the packaged server is private to Shayef and starts once", async () => {
   const { server, launched } = fixture();
   const [a, b] = await Promise.all([server.start(), server.start()]);
   assert.equal(a, b);
@@ -176,7 +176,7 @@ test("a damaged installation says so and asks no other speech server", async () 
   try {
     await assert.rejects(
       ready("whisper", async () => assert.fail("Contacted another server")),
-      /Install Opensky again/,
+      /Install Shayef again/,
     );
     assert.equal(launched.length, 0);
   } finally {
@@ -210,7 +210,7 @@ test("a stalled server is stopped instead of hanging voice", async () => {
   );
 });
 
-test("closing Opensky stops the server, even while it starts", async () => {
+test("closing Shayef stops the server, even while it starts", async () => {
   const running = fixture();
   await running.server.start();
   running.server.close();
@@ -260,7 +260,7 @@ test("speech uses the packaged server, restarts it and explains a failure", asyn
 });
 
 test("an incomplete installation falls back to a separate server", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "opensky-speech-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shayef-speech-"));
   try {
     for (const platform of ["darwin", "win32"]) {
       const server = new WhisperServer(dir, { platform });
@@ -280,7 +280,7 @@ test("an incomplete installation falls back to a separate server", () => {
 test("voice problems never ask people to start a server", () => {
   const { translate } = require("../app/i18n");
   for (const text of [
-    "Voice couldn’t start. Try again, or reopen Opensky. You can still type.",
+    "Voice couldn’t start. Try again, or reopen Shayef. You can still type.",
     "Voice couldn’t start. You can skip this and type, then try again later.",
     "Voice stopped unexpectedly. Try again.",
   ]) {
@@ -291,7 +291,7 @@ test("voice problems never ask people to start a server", () => {
 });
 
 test("Windows ARM voice needs only the native server and never launches an x64 fallback", async (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "opensky-arm-speech-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shayef-arm-speech-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const options = { platform: "win32", arch: "arm64" };
   const server = new WhisperServer(dir, options);

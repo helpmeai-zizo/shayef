@@ -1,4 +1,4 @@
-// Corner shapes follow the system, as in Opensky's other windows.
+// Corner shapes follow the system, as in Shayef's other windows.
 if (!/Mac/.test(navigator.platform))
   document.documentElement.classList.add("win");
 if (navigator.platform.startsWith("Win"))

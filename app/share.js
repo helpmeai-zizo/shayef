@@ -1,4 +1,4 @@
-// Without a choice, Opensky works on the screen with the window in use. A choice
+// Without a choice, Shayef works on the screen with the window in use. A choice
 // lasts until quit. Keep it separate from saved preferences: the same display ID
 // on another day can mean a different screen.
 const missing = "Choose a screen in Settings → More.";

@@ -1,4 +1,4 @@
-// The private model that runs on this computer. Opensky brings the program,
+// The private model that runs on this computer. Shayef brings the program,
 // and downloads the model once, when someone chooses it.
 const fs = require("node:fs");
 const os = require("node:os");
@@ -177,7 +177,7 @@ class OnDevice {
   }
   async start() {
     if (!this.server.available())
-      throw Error("The local model isn’t part of this version of Opensky.");
+      throw Error("The local model isn’t part of this version of Shayef.");
     if (this.job)
       throw Error("The local model is still downloading. Try again soon.");
     if (!this.complete())

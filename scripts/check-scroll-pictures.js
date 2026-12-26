@@ -1,4 +1,4 @@
-// How often does Opensky notice that a page scrolled? Made-up pages are drawn
+// How often does Shayef notice that a page scrolled? Made-up pages are drawn
 // in a hidden window, scrolled and compressed like the pictures it takes.
 // Nothing on the desktop is captured, clicked or sent anywhere.
 //   npm run bench:scroll
@@ -153,7 +153,7 @@ async function main() {
   const check = (before, after, at, expected, name) => {
     judge(before, after, at, expected, name);
     judge(pointed(before, at), pointed(after, at), at, expected, name);
-    // The person's own mouse is close to where Opensky scrolled.
+    // The person's own mouse is close to where Shayef scrolled.
     const mouse = { x: at.x - 60, y: at.y - 15 };
     const both = [pointed(before, mouse), pointed(after, mouse)];
     judge(...both, { ...at, mouse }, expected, name);

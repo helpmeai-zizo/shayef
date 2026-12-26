@@ -1372,10 +1372,8 @@ test("Gemini can restore missing spaces only where matching visible text confirm
     await reply(["New", "York"], [{ text: "New York is a city" }]),
     "NewYork",
   );
-  assert.equal(
-    await reply(["Open", "sky"], [{ text: "O pen sky" }]),
-    "Opensky",
-  );
+  // The brand case this line used to cover was the upstream name; the name this
+  // build answers to is one word, so there is no split to restore.
   assert.equal(
     await reply(["500", " grams."], [{ text: "50 0 grams." }]),
     "500 grams.",

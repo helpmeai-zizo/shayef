@@ -5,7 +5,7 @@ const { readFile } = require("node:fs/promises");
 
 // Asks the X server how many milliseconds ago anyone last used the mouse or
 // keyboard. Electron only tells whole seconds. The server says nothing about
-// which key or where, and Opensky asks for nothing else on this connection.
+// which key or where, and Shayef asks for nothing else on this connection.
 const padded = (buffer) =>
   Buffer.concat([buffer, Buffer.alloc((4 - (buffer.length % 4)) % 4)]);
 const cookieName = "MIT-MAGIC-COOKIE-1";

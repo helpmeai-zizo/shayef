@@ -167,10 +167,10 @@ test("Hyprland returns the keyboard to one window and leaves the mouse where it 
   await driver.steady();
   await driver.quiet(signal);
   const [steady, quiet] = calls.splice(0);
-  // Only Opensky's own windows, never one that a browser gave this title.
+  // Only Shayef's own windows, never one that a browser gave this title.
   for (const [command, script] of [steady, quiet]) {
     assert.equal(command, "eval");
-    assert.match(script, /title = "\^Opensky\$", xwayland = true/);
+    assert.match(script, /title = "\^Shayef\$", xwayland = true/);
     assert.equal(script.match(/match =/g).length, 1);
   }
   assert.match(quiet[1], /set_enabled\(true\)[^]+set_enabled\(false\)/);

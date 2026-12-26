@@ -260,7 +260,7 @@ class Guard {
     this.lost = this.unseen = this.strayed = false;
     this.skipped = this.unplaced = this.answered = this.unfinished = false;
     this.looks = 0;
-    // Where Opensky's own click put the cursor, while nothing can have moved it.
+    // Where Shayef's own click put the cursor, while nothing can have moved it.
     this.placed = null;
     // The text or key that still has to get through before that counts again.
     this.held = null;
@@ -273,7 +273,7 @@ class Guard {
   get signal() {
     return this.controller.signal;
   }
-  // Remember what Opensky typed and in which window, so “Send” can show the
+  // Remember what Shayef typed and in which window, so “Send” can show the
   // exact words. A window that can't be identified leaves them out. So does
   // typing twice, because the last words may be only part of the message.
   wrote(text) {
@@ -710,7 +710,7 @@ class Guard {
       mutates(step)
     )
       throw Error("Paused · Waiting for a new screen.");
-    // The person clicked after Opensky's last input, and nobody has looked at
+    // The person clicked after Shayef's last input, and nobody has looked at
     // where the keys would go now.
     if (this.strayed && keys(step))
       throw Error("Paused · Waiting for a new screen.");
@@ -877,7 +877,7 @@ class Guard {
         area = keyArea(seen, at, touched);
         if (area === false) stale();
         // They can go on to another box that looks the same. If the app doesn't
-        // name it, X11 can still tell that they pressed something after Opensky.
+        // name it, X11 can still tell that they pressed something after Shayef.
         const { placed } = this;
         const unnamed = !(seen.field && at?.field);
         if (placed && !allowed && unnamed && (await this.pressed(placed.at)))
@@ -1071,7 +1071,7 @@ class Guard {
     if (!keys(step)) compare = this.movement(step, null, place.box);
     else if (area?.field) compare = this.movement(step, area, area);
     else {
-      // A whole window says too little about where the keys go. If Opensky just
+      // A whole window says too little about where the keys go. If Shayef just
       // clicked in it, they go there, as long as nobody did anything since.
       const at = this.placed;
       if (!area || !at || !contains(area, at)) return false;
@@ -1208,7 +1208,7 @@ class Guard {
   }
   // Whether the person is still where they were when that picture was taken, as
   // far as the system says. They may click elsewhere in the same window while
-  // Opensky clicks, but text could follow them into another chat.
+  // Shayef clicks, but text could follow them into another chat.
   async stayed(step, seen, since) {
     const now = await this.focused();
     if (!seen || !now) return this.untouched(since ?? -Infinity);
@@ -1288,7 +1288,7 @@ class Guard {
     }
     if (before.verify) await before.verify();
   }
-  // A button can light up under the pointer that Opensky itself put there. The
+  // A button can light up under the pointer that Shayef itself put there. The
   // spot looked the same right before, so its new look is what a click there
   // compares with. Everywhere else the earlier picture still counts.
   async hover(step, { hover } = {}) {
@@ -1315,7 +1315,7 @@ class Guard {
   // an unchanged picture doesn't stop what follows, such as typing into the box
   // that was clicked. The same click still can't be sent again.
   // `more` is the step that comes next, if there is one.
-  // `hand` tells how often the person had clicked and pressed a key when Opensky
+  // `hand` tells how often the person had clicked and pressed a key when Shayef
   // sent its input, how many of each that input added, whether keys follow,
   // which window was in front, if the system says so right away, and whether the
   // app was there.

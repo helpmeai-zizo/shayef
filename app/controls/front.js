@@ -1,4 +1,4 @@
-// Names the app that will receive a key or click. Opensky uses this to tell a
+// Names the app that will receive a key or click. Shayef uses this to tell a
 // search field from a terminal or a chat. It stays on this computer.
 const { setTimeout: wait } = require("node:timers/promises");
 let read;
@@ -65,7 +65,7 @@ function windows() {
     }
   };
 }
-// Which Mac window gets the keys. People can now move and click while Opensky
+// Which Mac window gets the keys. People can now move and click while Shayef
 // works, so typing has to stop when another window takes over. The answer only
 // says whether it's still the same one. It holds no title.
 function macWindow() {
@@ -139,14 +139,14 @@ function frontApp(platform = process.platform) {
     return null;
   }
 }
-// macOS brings Opensky forward when somebody clicks in one of its windows, even
+// macOS brings Shayef forward when somebody clicks in one of its windows, even
 // in one that can't take the keyboard, and when it starts. It stays there after
 // the bar lets go of the keyboard, so typed text would go nowhere. Give the keys
-// back to the app the person was in. Opensky still checks where they would go
+// back to the app the person was in. Shayef still checks where they would go
 // before it does anything.
 //
 // macOS only lets the app in front pass that on. After two quick clicks it can
-// take Opensky for another one, so `insist` asks the way a screen reader does.
+// take Shayef for another one, so `insist` asks the way a screen reader does.
 function bringForward(pid, insist) {
   const ffi = require("koffi");
   if (insist) return insistForward(ffi, pid);
@@ -212,7 +212,7 @@ class LastApp {
     if (app?.pid && app.pid !== this.own) this.pid = app.pid;
   }
   // Resolves to whether another app has been in front for a while. macOS can
-  // bring Opensky forward a moment after the click, so look `quiet` times.
+  // bring Shayef forward a moment after the click, so look `quiet` times.
   async restore(signal, quiet) {
     for (let i = 0, calm = 0, asked = 0; i < 40 && !signal.aborted; i++) {
       calm = this.forward ? 0 : calm + 1;

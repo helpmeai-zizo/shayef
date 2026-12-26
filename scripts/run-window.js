@@ -16,7 +16,7 @@ else if (
   )
 )
   throw Error("Unknown window test.");
-const profile = mkdtempSync(join(tmpdir(), "opensky-window-test-"));
+const profile = mkdtempSync(join(tmpdir(), "shayef-window-test-"));
 try {
   const env = { ...process.env };
   delete env.ELECTRON_RUN_AS_NODE;

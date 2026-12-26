@@ -15,8 +15,8 @@ function readId(contents) {
 
 if (process.versions.electron) {
   assert(
-    process.env.OPENSKY_SOURCE_FIXTURE &&
-      fs.realpathSync(process.env.OPENSKY_SOURCE_FIXTURE) ===
+    process.env.SHAYEF_SOURCE_FIXTURE &&
+      fs.realpathSync(process.env.SHAYEF_SOURCE_FIXTURE) ===
         fs.realpathSync(__dirname),
     "Use the temporary source fixture",
   );
@@ -39,7 +39,7 @@ if (process.versions.electron) {
   assert(
     process.platform === "darwin" &&
       env.GITHUB_ACTIONS === "true" &&
-      env.GITHUB_REPOSITORY === "saadkamal/opensky" &&
+      env.GITHUB_REPOSITORY === "helpmeai-zizo/shayef" &&
       env.RUNNER_ENVIRONMENT === "github-hosted",
     "Use the official hosted macOS verification job",
   );
@@ -65,7 +65,7 @@ if (process.versions.electron) {
         HOME: dir,
         TMPDIR: dir,
         PATH: "/usr/bin:/bin:/usr/sbin:/sbin",
-        OPENSKY_SOURCE_FIXTURE: dir,
+        SHAYEF_SOURCE_FIXTURE: dir,
       },
       timeout: 20000,
       stdio: "ignore",

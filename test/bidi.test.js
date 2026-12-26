@@ -8,7 +8,7 @@ const PDI = "\u2069";
 test("Arabic keeps its shape around a Latin name", () => {
   const out = translate(
     "ar",
-    "Encrypted on {computer}. Only ever sent to {service}, never to Opensky.",
+    "Encrypted on {computer}. Only ever sent to {service}, never to Shayef.",
     { computer: "الجهاز ده", service: "Google" },
   );
   assert.ok(out.includes(LRI + "Google" + PDI), out);

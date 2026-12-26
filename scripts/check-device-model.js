@@ -8,7 +8,7 @@ const { OnDevice, model } = require("../app/on-device");
 const LocalVision = require("../app/local-vision");
 
 async function check(programs) {
-  const folder = mkdtempSync(join(tmpdir(), "opensky-qwen-"));
+  const folder = mkdtempSync(join(tmpdir(), "shayef-qwen-"));
   const device = new OnDevice({ programs, folder });
   const sample = readFileSync(
     join(__dirname, "../test/fixtures/circle-blue.jpg"),

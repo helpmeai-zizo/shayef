@@ -88,7 +88,7 @@ function windowsKeyboard(read) {
     for (const key of windowsKeys(held)) before.add(key);
   };
   // Is another key still down from before the request? Then nobody pressed it
-  // to take over. It would still change what Opensky types, so the pause stays.
+  // to take over. It would still change what Shayef types, so the pause stays.
   held.stuck = () => [...windowsKeys(held)].some((key) => before.has(key));
   return held;
 }
@@ -156,7 +156,7 @@ function countPresses(read) {
 }
 
 // Counts how often a key went down. Shift, Ctrl, Alt and the Windows key do
-// nothing by themselves. Opensky's own keys are up again before anyone looks.
+// nothing by themselves. Shayef's own keys are up again before anyone looks.
 const modifiers = new Set([
   16, 17, 18, 91, 92, 0xa0, 0xa1, 0xa2, 0xa3, 0xa4, 0xa5,
 ]);

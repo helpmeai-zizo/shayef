@@ -19,7 +19,7 @@ function run(program, args, cwd) {
   });
   if (error?.code === "ENOENT")
     throw Error(
-      `${program} is required to build Opensky's servers. Install Git, CMake and a C++ toolchain (Xcode Command Line Tools or Visual Studio Build Tools).`,
+      `${program} is required to build Shayef's servers. Install Git, CMake and a C++ toolchain (Xcode Command Line Tools or Visual Studio Build Tools).`,
     );
   if (error) throw error;
   if (signal) throw Error(`${program} stopped by ${signal}.`);
@@ -80,7 +80,7 @@ function compile({ name, source, target, flags, builds, output }) {
       : platform === "darwin"
         ? mac
         : []),
-    "-DOPENSKY_TARGET=" + target,
+    "-DSHAYEF_TARGET=" + target,
     "-DCMAKE_PROJECT_INCLUDE=" + join(recipe, "parent.cmake"),
     ...flags,
   ];
@@ -99,7 +99,7 @@ function compile({ name, source, target, flags, builds, output }) {
     fs.readFileSync(stamp, "utf8") === id
   )
     return console.log(name + " is up to date in " + output);
-  const work = fs.mkdtempSync(join(tmpdir(), "opensky-build-"));
+  const work = fs.mkdtempSync(join(tmpdir(), "shayef-build-"));
   try {
     const checkout = join(work, "source");
     fs.mkdirSync(checkout);

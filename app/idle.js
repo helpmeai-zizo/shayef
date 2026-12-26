@@ -1,5 +1,5 @@
 // X11 doesn't count clicks or keys. It only says how long ago anyone used the
-// mouse or keyboard, and Opensky's own input counts too. `exact` asks the X
+// mouse or keyboard, and Shayef's own input counts too. `exact` asks the X
 // server for milliseconds. If that fails, Electron tells whole seconds, rounded
 // down. Then it can take up to a second after a click to be sure.
 function idleSince({

@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { keepFront, LastApp } = require("../app/controls/front");
 
-// A Mac with one app in front at a time. `later` runs while Opensky waits.
+// A Mac with one app in front at a time. `later` runs while Shayef waits.
 function desk(front, later = () => {}) {
   const state = { front, raised: [], waits: 0 };
   state.keeper = keepFront({
@@ -19,7 +19,7 @@ function desk(front, later = () => {}) {
 const { signal } = new AbortController();
 
 test("after a click on Allow, the keyboard goes back to the app in front", async () => {
-  // macOS may bring Opensky forward before the answer arrives, or after it.
+  // macOS may bring Shayef forward before the answer arrives, or after it.
   const before = desk(50);
   before.front = 1;
   await before.keeper.restore(signal);
@@ -58,7 +58,7 @@ test("it never takes the keyboard from another app, or after Stop", async () => 
   assert.deepEqual(unknown.raised, []);
 });
 
-// Opensky is app 1. `top` is the app whose window people see on top.
+// Shayef is app 1. `top` is the app whose window people see on top.
 function opened(front, { top = null, gone = [], quiet = 3 } = {}) {
   const state = { front, raised: [], waits: 0 };
   const app = new LastApp({
@@ -82,13 +82,13 @@ function opened(front, { top = null, gone = [], quiet = 3 } = {}) {
 test("after a click on the bar, the keyboard goes back to the app they were in", async () => {
   const state = opened(50);
   state.use(60);
-  // macOS says so too when Opensky itself comes forward.
+  // macOS says so too when Shayef itself comes forward.
   state.use(1);
   assert.equal(await state.restore(), true);
   assert.deepEqual(state.raised, [60]);
 });
 
-test("right after Opensky starts, that's the app with the window on top", async () => {
+test("right after Shayef starts, that's the app with the window on top", async () => {
   const state = opened(1, { top: 70 });
   await state.restore();
   assert.deepEqual(state.raised, [70]);

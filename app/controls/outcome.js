@@ -15,7 +15,7 @@ const enough = 100; // This many pieces are plenty to decide.
 const still = 2; // This many pieces that stayed are where a pane ends.
 // The mouse pointer can be in the picture. It stays where it is, on top of what
 // moves. An arrow points at the spot from below, and a text cursor is around it.
-// `mouse` is where the person's own rests, if that isn't where Opensky scrolled.
+// `mouse` is where the person's own rests, if that isn't where Shayef scrolled.
 const cursor = { left: 12, right: 24, above: 16, below: 28 };
 
 function scrollMoved(a, b, { x, y, dy, mouse }) {

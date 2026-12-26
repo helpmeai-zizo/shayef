@@ -158,8 +158,8 @@ test("the mouse pointer in the picture doesn't hide a scroll", () => {
   }
 });
 test("a scroll is noticed with the person's mouse resting nearby", () => {
-  // Opensky borrows the mouse for the scroll and puts it back. In the pictures
-  // it's between the words of a small list and where Opensky scrolled.
+  // Shayef borrows the mouse for the scroll and puts it back. In the pictures
+  // it's between the words of a small list and where Shayef scrolled.
   const list = { x: 200, y: 140, w: 240, h: 120, words: 90 };
   const at = { x: 620, y: 500, dy: 60 };
   for (const mouse of [

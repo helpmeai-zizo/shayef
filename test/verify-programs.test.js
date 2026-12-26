@@ -22,7 +22,7 @@ for (const [platform, key, arch] of [
     ...(key === "win" && { controls: [helperFile] }),
   };
   test(`${key} ${arch} packages only the expected speech and model files`, (t) => {
-    const root = fs.mkdtempSync(join(tmpdir(), "opensky-programs-"));
+    const root = fs.mkdtempSync(join(tmpdir(), "shayef-programs-"));
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
     const check = () => verifyPrograms(root, platform, arch, digest);
     for (const [name, expected] of Object.entries(folders)) {

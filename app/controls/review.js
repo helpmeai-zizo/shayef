@@ -386,9 +386,9 @@ function approve(
       pending = null;
       clearTimeout(timer);
       signal.removeEventListener("abort", cancel);
-      ipcMain.off("opensky:review", respond);
-      ipcMain.off("opensky:painted", painted);
-      ipcMain.off("opensky:read", reached);
+      ipcMain.off("shayef:review", respond);
+      ipcMain.off("shayef:painted", painted);
+      ipcMain.off("shayef:read", reached);
       if (registered) globalShortcut.unregister(shortcut);
       voice?.close();
       if (!panel.isDestroyed()) panel.destroy();
@@ -402,9 +402,9 @@ function approve(
     counter++;
     const timer = setTimeout(() => finish(false, "timeout"), wait);
     signal.addEventListener("abort", cancel, { once: true });
-    ipcMain.on("opensky:review", respond);
-    ipcMain.on("opensky:painted", painted);
-    ipcMain.on("opensky:read", reached);
+    ipcMain.on("shayef:review", respond);
+    ipcMain.on("shayef:painted", painted);
+    ipcMain.on("shayef:read", reached);
     panel.webContents.once("preload-error", cancel);
     panel.on("closed", cancel);
     panel.webContents.once("render-process-gone", cancel);

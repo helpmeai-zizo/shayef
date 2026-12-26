@@ -16,12 +16,12 @@ const profile = process.argv[2];
 const mac = process.platform === "darwin";
 const windows = process.platform === "win32";
 const linux = process.platform === "linux";
-app.setPath("userData", path.join(profile, "opensky"));
+app.setPath("userData", path.join(profile, "shayef"));
 fs.mkdirSync(app.getPath("userData"), { recursive: true });
 app.getPreferredSystemLanguages = () => ["en-US"];
-env.OPENSKY_CUSTOM_API_KEY = "synthetic";
-env.OPENSKY_CUSTOM_BASE_URL = "https://gateway.example.com/v1/";
-env.OPENSKY_WHISPER_PORT = "8178";
+env.SHAYEF_CUSTOM_API_KEY = "synthetic";
+env.SHAYEF_CUSTOM_BASE_URL = "https://gateway.example.com/v1/";
+env.SHAYEF_WHISPER_PORT = "8178";
 fs.writeFileSync(
   path.join(app.getPath("userData"), "preferences.json"),
   JSON.stringify({
@@ -381,7 +381,7 @@ async function verify() {
       const there = `x:${editor.x} y:${editor.y} `;
       await until(
         () => xdotool("getmouselocation").startsWith(there),
-        "Opensky's click",
+        "Shayef's click",
       );
       await wait(150);
       xdotool("key", "Tab");
@@ -414,7 +414,7 @@ async function verify() {
       );
       await wait(400);
       bar.hide();
-      app.emit("second-instance", {}, ["opensky"], profile, {
+      app.emit("second-instance", {}, ["shayef"], profile, {
         waylandOnly: false,
       });
       await until(() => bar.isVisible(), "the bar again");
@@ -494,7 +494,7 @@ async function verify() {
       await listen();
       await speak();
     });
-    // On Linux, only its own click tells Opensky where the text goes, and Enter
+    // On Linux, only its own click tells Shayef where the text goes, and Enter
     // after it.
     const box = clickAt(editor, main);
     delete box[0].text;
@@ -508,7 +508,7 @@ async function verify() {
         await speak();
       });
     if (linux) {
-      // They press it once Opensky has looked at its click, during these two
+      // They press it once Shayef has looked at its click, during these two
       // seconds.
       const pauses = Array(5).fill({ action: "wait", effect: "none" });
       steps = [...box, ...pauses, text];
@@ -521,7 +521,7 @@ async function verify() {
         const there = `x:${editor.x} y:${editor.y} `;
         await until(
           () => xdotool("getmouselocation").startsWith(there),
-          "Opensky's click",
+          "Shayef's click",
         );
         await wait(1700);
         xdotool("key", "Tab");
@@ -561,7 +561,7 @@ async function verify() {
       await person.click(editor);
       await wait(300);
       bar.hide();
-      app.emit("second-instance", {}, ["opensky"], profile, {
+      app.emit("second-instance", {}, ["shayef"], profile, {
         waylandOnly: false,
       });
       await until(() => bar.isVisible(), "the bar again");

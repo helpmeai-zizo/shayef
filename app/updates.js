@@ -90,7 +90,7 @@ function verifyManifest(info, target) {
 }
 
 // Can this copy replace itself? Not from a disk image, an unpacked archive or
-// a folder Opensky can’t write to. Those get a link to the new version.
+// a folder Shayef can’t write to. Those get a link to the new version.
 function installsItself({
   platform = process.platform,
   execPath = process.execPath,
@@ -159,7 +159,7 @@ class Updates {
     this.offer = null;
     this.current = app.getVersion();
   }
-  // Only a saved “on” starts the daily check. Until Opensky has said that it
+  // Only a saved “on” starts the daily check. Until Shayef has said that it
   // asks GitHub, nothing is sent.
   schedule(choice) {
     this.close();
@@ -254,7 +254,7 @@ class Updates {
       this.offer = null;
       if (!update) {
         await this.confirm(
-          this.tr("Opensky is up to date"),
+          this.tr("Shayef is up to date"),
           this.tr(
             "You’re running {version}. No newer compatible download is available.",
             { version: this.current },
@@ -265,7 +265,7 @@ class Updates {
       if (!this.ready) {
         const canInstall = this.canInstall(update);
         const accept = await this.confirm(
-          this.tr("Opensky {version} is available", {
+          this.tr("Shayef {version} is available", {
             version: update.version,
           }),
           this.tr(
@@ -285,12 +285,12 @@ class Updates {
         return await this.confirm(
           this.tr("Update downloaded"),
           this.tr(
-            "Stop what Opensky is doing, then check for updates again to restart.",
+            "Stop what Shayef is doing, then check for updates again to restart.",
           ),
         );
       if (
         await this.confirm(
-          this.tr("Opensky {version} is ready", { version: update.version }),
+          this.tr("Shayef {version} is ready", { version: update.version }),
           this.tr("It restarts in a few seconds and keeps your settings."),
           "Restart",
         )
@@ -331,7 +331,7 @@ class Updates {
   }
   report(percent) {
     this.percent = percent;
-    const text = this.tr("Getting Opensky {version}", {
+    const text = this.tr("Getting Shayef {version}", {
       version: this.getting,
     });
     if (this.quiet) this.progress(text);
@@ -351,7 +351,7 @@ class Updates {
         this.report(Math.max(0, Math.min(100, Math.round(percent))));
       });
       // The new AppImage has the new version in its name. This comes while
-      // Opensky quits, and it may not open again by itself.
+      // Shayef quits, and it may not open again by itself.
       engine.on("appimage-filename-updated", (file) => this.renamed(file));
       // Squirrel can still reject the signature after quitAndInstall is called.
       engine.on("error", () => {

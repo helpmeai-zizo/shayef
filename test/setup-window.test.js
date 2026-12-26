@@ -128,7 +128,7 @@ test("the Linux voice setup link opens the Whisper instructions", async () => {
   const target = main.match(/voiceGuide:\s*"([^"]+)"/)?.[1];
   assert.equal(
     target,
-    "https://github.com/saadkamal/opensky/blob/main/docs/local.md#add-voice-with-whisper",
+    "https://github.com/helpmeai-zizo/shayef/blob/main/docs/local.md#add-voice-with-whisper",
   );
   const guide = readFileSync(require.resolve("../docs/local.md"), "utf8");
   assert.match(guide, /^## Add voice with Whisper$/m);
@@ -447,12 +447,10 @@ test("with no free shortcut, setup names the menu bar on a Mac", () => {
     context.go("shortcut");
     assert.equal(context.heading, "Open it from the " + place, platform);
     context.go("ready");
-    assert.equal(context.heading, "Opensky is ready", platform);
+    assert.equal(context.heading, "Shayef is ready", platform);
     assert(
       live.textContent.startsWith(
-        "Opensky is ready. Open it from the " +
-          place +
-          " whenever you need it.",
+        "Shayef is ready. Open it from the " + place + " whenever you need it.",
       ),
       platform + ": " + live.textContent,
     );

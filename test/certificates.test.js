@@ -48,7 +48,7 @@ function certificates(folder) {
     execFileSync("openssl", args, { cwd: folder, stdio: "ignore" });
   fs.writeFileSync(
     file("ca.cnf"),
-    "[req]\ndistinguished_name=dn\nx509_extensions=ca\nprompt=no\n[dn]\nCN=Opensky test\n[ca]\nbasicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign\nsubjectKeyIdentifier=hash\n",
+    "[req]\ndistinguished_name=dn\nx509_extensions=ca\nprompt=no\n[dn]\nCN=Shayef test\n[ca]\nbasicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign\nsubjectKeyIdentifier=hash\n",
   );
   fs.writeFileSync(
     file("request.cnf"),
@@ -85,7 +85,7 @@ test("connects through a certificate only this computer trusts", async (t) => {
   } catch {
     return t.skip("openssl is not installed");
   }
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "opensky-tls-"));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "shayef-tls-"));
   t.after(() => fs.rmSync(folder, { recursive: true, force: true }));
   const read = certificates(folder);
   const serve = async (name) => {

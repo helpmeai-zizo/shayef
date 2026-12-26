@@ -1,4 +1,4 @@
-// Two windows of another app, each with a text box. Opensky works in them while
+// Two windows of another app, each with a text box. Shayef works in them while
 // spoken-window.js checks it. Orders come in a file, and answers go to stdout.
 const fs = require("node:fs");
 const { app, BrowserWindow } = require("electron");
@@ -12,7 +12,7 @@ const tell = (message) =>
   process.stdout.write("APPS " + JSON.stringify(message) + "\n");
 
 // Pages that never stand still, as in games and advertisements. The text box is
-// smaller, because Opensky compares the whole window for a very large one.
+// smaller, because Shayef compares the whole window for a very large one.
 const waves =
   "body { background: repeating-linear-gradient(60deg, #036 0 14px, #6cf 14px 28px); background-size: 200px 200px; animation: waves 3s linear infinite } @keyframes waves { to { background-position: 400px 200px } } textarea { height: 130px !important }";
 const lively = {
@@ -56,7 +56,7 @@ app.whenReady().then(async () => {
   const editor = await open("Editor", 20);
   editor.win.focus();
   const work = {
-    // Something that never stops moving, next to where Opensky works.
+    // Something that never stops moving, next to where Shayef works.
     move: () =>
       other.run(
         `clearInterval(window.moving); window.moving = setInterval(() => { document.body.style.background = "hsl(" + ((Date.now() / 9) % 360) + ",80%,60%)"; }, 60);`,

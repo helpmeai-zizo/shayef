@@ -1,4 +1,4 @@
-# Opensky test data
+# Shayef test data
 
 [Methods and limits](../latency.md) · [Scoring code](../../scripts/results.js) · [Original screenshots](screenshots/) · [Local setup](../local.md)
 
@@ -15,12 +15,12 @@ Run `npm run results` from the project root. No API calls or model downloads. Ea
 
 I tried resizing each image and saving it as a JPEG at quality 78. Each run made seven separate requests. The tests ran at different times on a working Mac. These results don’t isolate the cost of resizing.
 
-| Model | Long edge | Median | Corrected hits |
-| --- | ---: | ---: | ---: |
-| [Qwen3-VL 2B](qwen-2b-480.jsonl) | 480 | 1,919 ms | 6/7 |
-| [Qwen3-VL 2B](qwen-2b-640.jsonl) | 640 | 2,023 ms | 7/7 |
-| [Qwen3-VL 4B](qwen-4b-480.jsonl) | 480 | 3,130 ms | 7/7 |
-| [Qwen3-VL 4B](qwen-4b-640.jsonl) | 640 | 2,867 ms | 7/7 |
-| [Qwen4 35B-A3B, 10 GB Memory Saver](studio-qwen4-saver.jsonl) | 640 | 16,149 ms | 7/7 |
+| Model                                                         | Long edge |    Median | Corrected hits |
+| ------------------------------------------------------------- | --------: | --------: | -------------: |
+| [Qwen3-VL 2B](qwen-2b-480.jsonl)                              |       480 |  1,919 ms |            6/7 |
+| [Qwen3-VL 2B](qwen-2b-640.jsonl)                              |       640 |  2,023 ms |            7/7 |
+| [Qwen3-VL 4B](qwen-4b-480.jsonl)                              |       480 |  3,130 ms |            7/7 |
+| [Qwen3-VL 4B](qwen-4b-640.jsonl)                              |       640 |  2,867 ms |            7/7 |
+| [Qwen4 35B-A3B, 10 GB Memory Saver](studio-qwen4-saver.jsonl) |       640 | 16,149 ms |            7/7 |
 
 The 2B model at 480 pixels didn’t give a usable point for **Skip for now**. I included that attempt in both the timing and the score. A separate fully loaded Studio run lost its connection during warm-up, before any valid point. It has no timing in the table.

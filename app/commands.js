@@ -132,10 +132,14 @@ function normalizeShortcut(value) {
 
 // Workflows also accept these prefixes but their values are case-sensitive.
 function withoutCommandPrefix(input) {
-  return input
-    .replace(/^(?:hey,?\s+)?open\s*sky,?\s+/i, "")
-    .replace(/^(?:please,?\s+)?(?:can|could)\s+you\s+/i, "")
-    .replace(/^please,?\s+/i, "");
+  return (
+    input
+      // The name the person says to get its attention. «شايف» is what this build
+      // is called, and the older spoken name is still understood.
+      .replace(/^(?:hey,?\s+)?(?:open\s*sky|shayef|يا\s*شايف|شايف),?\s+/i, "")
+      .replace(/^(?:please,?\s+)?(?:can|could)\s+you\s+/i, "")
+      .replace(/^please,?\s+/i, "")
+  );
 }
 function spoken(input) {
   const text = withoutTrailingPunctuation(input.trim().toLowerCase())
@@ -349,7 +353,7 @@ const tool = {
               type: "string",
               enum: effects,
               description:
-                "What this step itself causes. pay: buys, books or orders. delete: removes anything. send: sends, posts, publishes or shares. move: moves or renames files. run: runs a command. agree: accepts terms, installs or grants access. Otherwise none. Opensky asks the person first.",
+                "What this step itself causes. pay: buys, books or orders. delete: removes anything. send: sends, posts, publishes or shares. move: moves or renames files. run: runs a command. agree: accepts terms, installs or grants access. Otherwise none. Shayef asks the person first.",
             },
           },
         },
@@ -498,7 +502,7 @@ function validate(steps) {
   }
   return steps;
 }
-// Only model tool calls must declare an effect. Opensky's own commands
+// Only model tool calls must declare an effect. Shayef's own commands
 // are checked locally without a model supplying their consequences.
 function validateModel(steps) {
   validate(steps);

@@ -87,7 +87,7 @@ async function server(t, options = {}) {
   });
   listening.listen(0, "127.0.0.1");
   await once(listening, "listening");
-  const folder = mkdtempSync(join(tmpdir(), "opensky-x11-"));
+  const folder = mkdtempSync(join(tmpdir(), "shayef-x11-"));
   const file = join(folder, "authority");
   writeFileSync(file, options.authority ?? "");
   t.after(() => {
@@ -136,7 +136,7 @@ test("nobody knows without a server that answers", async (t) => {
   }
   const ask = x11Idle({
     env: { DISPLAY: ":7", XAUTHORITY: join(tmpdir(), "no", "such", "file") },
-    connect: () => net.connect(join(tmpdir(), "no-such-opensky-socket")),
+    connect: () => net.connect(join(tmpdir(), "no-such-shayef-socket")),
   });
   assert.equal(await ask(), null);
 });

@@ -4,7 +4,7 @@ const { setTimeout: wait } = require("node:timers/promises");
 // The CI step supplies the source repository only for trusted pull requests
 // and pushes to main. Refuse before starting Electron and again in its child.
 function checkRunner({ platform, arch, env }) {
-  const repo = "saadkamal/opensky";
+  const repo = "helpmeai-zizo/shayef";
   assert(
     platform === "win32" &&
       arch === "x64" &&
@@ -12,7 +12,7 @@ function checkRunner({ platform, arch, env }) {
       env.RUNNER_ENVIRONMENT === "github-hosted" &&
       env.RUNNER_OS === "Windows" &&
       env.GITHUB_REPOSITORY === repo &&
-      env.OPENSKY_ARROW_SOURCE === repo &&
+      env.SHAYEF_ARROW_SOURCE === repo &&
       ((env.GITHUB_EVENT_NAME === "push" &&
         env.GITHUB_REF === "refs/heads/main") ||
         (env.GITHUB_EVENT_NAME === "pull_request" &&

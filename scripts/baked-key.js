@@ -8,15 +8,15 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const target = path.join(__dirname, "..", "app", "baked-key.js");
-const key = (process.env.OPENSKY_GEMINI_KEY || "").trim();
+const key = (process.env.SHAYEF_GEMINI_KEY || "").trim();
 
 if (!key) {
   fs.rmSync(target, { force: true });
-  console.log("No OPENSKY_GEMINI_KEY: the build asks for a key.");
+  console.log("No SHAYEF_GEMINI_KEY: the build asks for a key.");
   process.exit(0);
 }
 if (!/^(?:AIza|AQ\.)/.test(key)) {
-  console.error("OPENSKY_GEMINI_KEY does not look like a Google key.");
+  console.error("SHAYEF_GEMINI_KEY does not look like a Google key.");
   process.exit(1);
 }
 fs.writeFileSync(
@@ -27,4 +27,4 @@ fs.writeFileSync(
     " };\n",
   { mode: 0o600 },
 );
-console.log("Wrote app/baked-key.js from OPENSKY_GEMINI_KEY.");
+console.log("Wrote app/baked-key.js from SHAYEF_GEMINI_KEY.");

@@ -8,7 +8,7 @@ app.disableHardwareAcceleration();
 
 const out = process.argv[2] || "/workspace/shots";
 const shots = [
-  { file: "bar-en.png", lang: "en", dir: "ltr", placeholder: "Ask Opensky…" },
+  { file: "bar-en.png", lang: "en", dir: "ltr", placeholder: "Ask Shayef…" },
   { file: "bar-ar.png", lang: "ar", dir: "rtl", placeholder: "عايز تعمل إيه؟" },
   {
     // A request as long as people actually speak it, in a 240 px bar.

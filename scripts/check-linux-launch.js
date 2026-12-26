@@ -38,9 +38,9 @@ function checkOwner({
   ownsLock,
 }) {
   if (!ownsLock || !hasProfile(args, profile))
-    throw Error("Wrong profile on the Opensky window");
+    throw Error("Wrong profile on the Shayef window");
   if (target.endsWith(".AppImage")) {
-    if (!exe.endsWith("/opensky") || !/^fuse(\.|$)/.test(type))
+    if (!exe.endsWith("/shayef") || !/^fuse(\.|$)/.test(type))
       throw Error("The AppImage window is not running from a FUSE mount");
   } else if (target !== exe) throw Error("Wrong archive executable");
   const ozone = args
@@ -62,10 +62,10 @@ async function run(target, mode) {
     GITHUB_EVENT_NAME,
     GITHUB_REF,
     GITHUB_BASE_REF,
-    OPENSKY_LINUX_SOURCE,
+    SHAYEF_LINUX_SOURCE,
   } = process.env;
   const build =
-    OPENSKY_LINUX_SOURCE === GITHUB_REPOSITORY &&
+    SHAYEF_LINUX_SOURCE === GITHUB_REPOSITORY &&
     ((GITHUB_EVENT_NAME === "pull_request" && GITHUB_BASE_REF === "main") ||
       (GITHUB_EVENT_NAME === "push" && GITHUB_REF === "refs/heads/main"));
   if (
@@ -73,7 +73,7 @@ async function run(target, mode) {
     process.getuid() === 0 ||
     process.env.GITHUB_ACTIONS !== "true" ||
     (!build && !["workflow_dispatch", "release"].includes(GITHUB_EVENT_NAME)) ||
-    GITHUB_REPOSITORY !== "saadkamal/opensky" ||
+    GITHUB_REPOSITORY !== "helpmeai-zizo/shayef" ||
     RUNNER_ENVIRONMENT !== "github-hosted" ||
     !/^:\d+$/.test(DISPLAY) ||
     !XAUTHORITY ||
@@ -83,7 +83,7 @@ async function run(target, mode) {
       "Use the official hosted Linux verification job on an isolated Xvfb display",
     );
 
-  const home = mkdtempSync(join(process.env.RUNNER_TEMP, "Opensky test "));
+  const home = mkdtempSync(join(process.env.RUNNER_TEMP, "Shayef test "));
   const directory = join(home, "profile");
   const profile = "--user-data-dir=" + directory;
   const env = launchEnvironment(process.env, home, mode);
@@ -109,13 +109,13 @@ async function run(target, mode) {
   function windowOwner() {
     const windows = spawnSync(
       "xdotool",
-      ["search", "--onlyvisible", "--name", "^Opensky$"],
+      ["search", "--onlyvisible", "--name", "^Shayef$"],
       opts,
     );
     if (windows.status === 1) return;
     if (windows.status !== 0) throw Error("Could not query Xvfb");
     const ids = windows.stdout.trim().split(/\s+/);
-    if (ids.length !== 1) throw Error("Expected one visible Opensky window");
+    if (ids.length !== 1) throw Error("Expected one visible Shayef window");
     const pid = Number(execFileSync("xdotool", ["getwindowpid", ids[0]], opts));
     if (!Number.isSafeInteger(pid) || pid < 2)
       throw Error("Missing window owner");
@@ -163,7 +163,7 @@ async function run(target, mode) {
       });
       await wait(20000);
       if (windowOwner() !== owner || !ownsProfile(owner))
-        throw Error("Opensky did not keep its window open for 20 seconds");
+        throw Error("Shayef did not keep its window open for 20 seconds");
       // Stop should reach the existing instance without quitting setup.
       const second = spawnSync(target, [profile, "--stop"], {
         env,
@@ -176,7 +176,7 @@ async function run(target, mode) {
       return;
     }
     throw Error(
-      "No Opensky window for " +
+      "No Shayef window for " +
         target +
         " (" +
         mode +
