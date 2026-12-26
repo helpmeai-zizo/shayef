@@ -1,4 +1,13 @@
 const korean = {
+  "Where is your work?": "작업 폴더는 어디에 있나요?",
+  "Tell Shayef the folders you keep your work in, in the words you use for them. Then “prepare today’s video” opens the right one.":
+    "작업을 두는 폴더를 평소 쓰는 말로 알려 주세요. 그러면 «오늘 영상 준비해» 같은 요청이 알맞은 폴더를 엽니다.",
+  "Add a folder": "폴더 추가",
+  "Add a program": "프로그램 추가",
+  "What do you call it?": "뭐라고 부르나요?",
+  Remove: "삭제",
+  "Nothing here yet.": "아직 없습니다",
+
   Plan: "계획",
   "Step {n} of {m}": "{m}단계 중 {n}단계",
   "Couldn’t plan that; doing it the old way.":
@@ -937,6 +946,15 @@ const korean = {
 };
 
 const simplifiedChinese = {
+  "Where is your work?": "你的工作放在哪里？",
+  "Tell Shayef the folders you keep your work in, in the words you use for them. Then “prepare today’s video” opens the right one.":
+    "用你平时说的话告诉 Shayef 你放工作的文件夹。之后像「准备今天的视频」这样的请求会打开正确的文件夹。",
+  "Add a folder": "添加文件夹",
+  "Add a program": "添加程序",
+  "What do you call it?": "你怎么称呼它？",
+  Remove: "移除",
+  "Nothing here yet.": "还没有",
+
   Plan: "计划",
   "Step {n} of {m}": "第 {n} 步，共 {m} 步",
   "Couldn’t plan that; doing it the old way.":
@@ -1872,6 +1890,15 @@ const simplifiedChinese = {
 };
 
 const traditionalChinese = {
+  "Where is your work?": "你的工作放在哪裡？",
+  "Tell Shayef the folders you keep your work in, in the words you use for them. Then “prepare today’s video” opens the right one.":
+    "用你平常說的話告訴 Shayef 你放工作的資料夾。之後像「準備今天的影片」這樣的請求會開啟正確的資料夾。",
+  "Add a folder": "新增資料夾",
+  "Add a program": "新增程式",
+  "What do you call it?": "你怎麼稱呼它？",
+  Remove: "移除",
+  "Nothing here yet.": "還沒有",
+
   Plan: "計畫",
   "Step {n} of {m}": "第 {n} 步，共 {m} 步",
   "Couldn’t plan that; doing it the old way.":
@@ -2808,6 +2835,15 @@ const traditionalChinese = {
 };
 
 const arabic = {
+  "Where is your work?": "فين شغلك؟",
+  "Tell Shayef the folders you keep your work in, in the words you use for them. Then “prepare today’s video” opens the right one.":
+    "قول لشايف الفولدرات اللي بتحط فيها شغلك، بالكلام اللي بتقوله. بعد كده طلب زي «جهز فيديو النهاردة» هيفتح الفولدر الصح.",
+  "Add a folder": "زوّد فولدر",
+  "Add a program": "زوّد برنامج",
+  "What do you call it?": "بتسميه إيه؟",
+  Remove: "شيل",
+  "Nothing here yet.": "مفيش حاجة لسه",
+
   Plan: "الخطة",
   "Step {n} of {m}": "خطوة {n} من {m}",
   "Couldn’t plan that; doing it the old way.":

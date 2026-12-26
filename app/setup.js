@@ -32,6 +32,7 @@ const heights = {
   mic: 0.12,
   voice: 0.12,
   ai: 0.24,
+  work: 0.42,
   chatgpt: 0.24,
   local: 0.24,
   key: 0.24,
@@ -45,6 +46,7 @@ const path = () => [
   "welcome",
   "mic",
   "ai",
+  "work",
   ...(prefs.platform === "win32" ? [] : ["access"]),
   "shortcut",
   "practice",
@@ -1087,6 +1089,74 @@ const screens = {
                 () => openAccess(fine(input) ? "scr" : "ctl"),
               ),
             ),
+    );
+  },
+  // His work, in his own words. The folder and the program are what make a
+  // request like «جهز فيديو النهاردة» open the real thing instead of a guess,
+  // and the name he gives each one is the name the planner reads back.
+  work() {
+    const mine = prefs.profile || { folders: [], programs: [] };
+    const save = async (change) => {
+      try {
+        prefs.profile = await sky.invoke("profile", change);
+      } catch {}
+      screens.work();
+      view.querySelector("h1")?.focus();
+    };
+    const rows = (kind, list) =>
+      list.length
+        ? list.map((one) =>
+            line(
+              "",
+              one.name,
+              one.path,
+              link(tr("Remove"), () =>
+                save({ kind, path: one.path, remove: true }),
+              ),
+            ),
+          )
+        : [h("p.sub", null, tr("Nothing here yet."))];
+    // The picker is the system's own, and the name is asked for after it, so
+    // nothing has to be typed as a path.
+    const add = async (kind) => {
+      const where = await sky.invoke("folder", kind).catch(() => "");
+      if (!where) return;
+      const name = h("input.field", {
+        value: where.split(/[\\/]/).filter(Boolean).pop() || "",
+        "aria-label": tr("What do you call it?"),
+        dir: "auto",
+      });
+      show(
+        copy(tr("What do you call it?"), where),
+        name,
+        foot(
+          link(tr("Cancel"), () => screens.work()),
+          primary(tr("Save"), () =>
+            save({ kind, path: where, name: name.value }),
+          ),
+        ),
+      );
+      name.focus();
+      name.select?.();
+    };
+    show(
+      copy(
+        tr("Where is your work?"),
+        tr(
+          "Tell Shayef the folders you keep your work in, in the words you use for them. Then “prepare today’s video” opens the right one.",
+        ),
+      ),
+      h(
+        "div",
+        null,
+        ...rows("folder", mine.folders || []),
+        ...rows("program", mine.programs || []),
+      ),
+      foot(
+        link(tr("Skip"), after),
+        link(tr("Add a program"), () => add("program")),
+        primary(tr("Add a folder"), () => add("folder")),
+      ),
     );
   },
   shortcut() {

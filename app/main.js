@@ -13,6 +13,7 @@ const {
   nativeImage,
   powerMonitor,
   shell,
+  dialog,
 } = require("electron");
 // The request must survive failed session detection. Exit before registering
 // provider handlers or loading saved auto-listen preferences on any fallback.
@@ -3570,6 +3571,22 @@ function connect() {
 }
 ipcMain.handle("settings", (event) => {
   if (ours(event)) return settings();
+});
+// His own folders and programs, chosen the way he would choose them in any
+// other program: the system's own picker, never a typed path.
+ipcMain.handle("folder", async (event, kind) => {
+  if (!ours(event)) return "";
+  const program = kind === "program";
+  const chosen = await dialog.showOpenDialog(bar, {
+    title: program ? "Choose a program" : "Choose a folder",
+    properties: program ? ["openFile"] : ["openDirectory"],
+    filters:
+      program && process.platform === "win32"
+        ? [{ name: "Programs", extensions: ["exe"] }]
+        : undefined,
+  });
+  if (chosen.canceled || !chosen.filePaths?.length) return "";
+  return chosen.filePaths[0];
 });
 // His work, one folder or program at a time. The path is checked here, in the
 // process that owns the file, and saved the same private way as every other
