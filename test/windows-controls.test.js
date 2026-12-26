@@ -198,22 +198,33 @@ test("Windows reads control state locally and rejects a missing or different ans
   }
 });
 
-test("Windows never presses non-buttons or retries an uncertain invocation", async () => {
-  for (const role of [
-    "link",
-    "tab",
-    "menuitem",
-    "radio",
-    "switch",
-    "checkbox",
-    "edit",
-  ]) {
+test("Windows presses a control by its own pattern, and never one without", async () => {
+  // No pattern to use: a link, a text field and a slider still need a pointer,
+  // so the helper is never asked to act on them.
+  for (const role of ["link", "edit", "slider"]) {
     const child = bridge();
     assert.equal(
       await child.adapter.press({ window, control: { ...control, role } }),
       false,
     );
     assert.equal(child.command, undefined);
+  }
+  // Every other role the app can act on is pressed through its pattern.
+  for (const role of [
+    "button",
+    "menuitem",
+    "radio",
+    "tab",
+    "switch",
+    "checkbox",
+    "listitem",
+  ]) {
+    const child = bridge();
+    const sent = child.adapter.press({ window, control: { ...control, role } });
+    child.send(true);
+    await sent;
+    assert.ok(child.command, role);
+    child.close();
   }
   for (const [reply, code] of [
     [false, 0],

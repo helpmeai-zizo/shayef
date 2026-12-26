@@ -105,6 +105,22 @@ function openHelper(start) {
   });
 }
 
+// Roles Windows can act on through the control's own UI Automation pattern,
+// without a pointer: Invoke, ExpandCollapse, SelectionItem or Toggle. A link or
+// a text field has no such pattern and still needs a real click.
+const pressable = new Set([
+  "button",
+  "menuitem",
+  "splitbutton",
+  "combobox",
+  "radio",
+  "tab",
+  "listitem",
+  "treeitem",
+  "checkbox",
+  "switch",
+]);
+
 const maxStartupFailures = 3;
 
 function createAdapter(
@@ -138,7 +154,11 @@ function createAdapter(
     let expected;
     if (!reading) {
       expected = item(control);
-      if (!token(window) || !expected || (press && expected.role !== "button"))
+      if (
+        !token(window) ||
+        !expected ||
+        (press && !pressable.has(expected.role))
+      )
         return Promise.resolve(false);
       request.window = window;
       request.x = Math.floor(expected.x + expected.width / 2);

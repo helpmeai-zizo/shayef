@@ -304,14 +304,56 @@ public sealed class ActiveWindow {
   }
 
   public bool Press() {
-    object pattern;
-    if (target == null || controls.Count != 1 || controls[0].role != "button" ||
-        !target.TryGetCurrentPattern(InvokePattern.Pattern, out pattern)) return false;
+    if (target == null || controls.Count != 1 || !Pressable(controls[0].role))
+      return false;
     var current = target.GetUpdatedCache(cache);
     if (!Allowed(current) || !controls[0].Same(Read(current)) ||
         !current.Current.IsEnabled || !Active()) return false;
-    ((InvokePattern)pattern).Invoke();
-    return true;
+    var role = controls[0].role;
+    object pattern;
+    // A control is asked to do what it does, through its own pattern. A
+    // pointer is only needed by the controls that expose none.
+    if (role == "button") {
+      if (!current.TryGetCurrentPattern(InvokePattern.Pattern, out pattern))
+        return false;
+      ((InvokePattern)pattern).Invoke();
+      return true;
+    }
+    if (role == "menuitem" || role == "splitbutton" || role == "combobox") {
+      if (current.TryGetCurrentPattern(ExpandCollapsePattern.Pattern, out pattern)) {
+        var menu = (ExpandCollapsePattern)pattern;
+        if (menu.Current.ExpandCollapseState == ExpandCollapseState.Collapsed)
+          menu.Expand();
+        else
+          menu.Collapse();
+        return true;
+      }
+      if (current.TryGetCurrentPattern(InvokePattern.Pattern, out pattern)) {
+        ((InvokePattern)pattern).Invoke();
+        return true;
+      }
+      return false;
+    }
+    if (role == "radio" || role == "tab" || role == "listitem" || role == "treeitem") {
+      if (!current.TryGetCurrentPattern(SelectionItemPattern.Pattern, out pattern))
+        return false;
+      ((SelectionItemPattern)pattern).Select();
+      return true;
+    }
+    if (role == "checkbox" || role == "switch") {
+      if (!current.TryGetCurrentPattern(TogglePattern.Pattern, out pattern))
+        return false;
+      ((TogglePattern)pattern).Toggle();
+      return true;
+    }
+    return false;
+  }
+
+  static bool Pressable(string role) {
+    return role == "button" || role == "menuitem" || role == "splitbutton" ||
+      role == "combobox" || role == "radio" || role == "tab" ||
+      role == "listitem" || role == "treeitem" || role == "checkbox" ||
+      role == "switch";
   }
 }
 
