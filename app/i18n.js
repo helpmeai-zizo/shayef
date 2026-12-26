@@ -1,4 +1,14 @@
 const korean = {
+  "What I have learned": "배운 것",
+  "Nothing learned yet. A request that works is kept, and the next time it costs nothing.":
+    "아직 배운 것이 없습니다. 한 번 성공한 요청은 저장되어 다음에는 아무 비용도 들지 않습니다.",
+  "{n}. {app}: {request}": "{n}. {app}: {request}",
+  "Type “forget 2”, or “forget all”.":
+    "«forget 2» 또는 «forget all»을 입력하세요.",
+  "Forgotten.": "잊었습니다.",
+  "There is no {n} to forget.": "{n}번은 없습니다.",
+  "This computer": "이 컴퓨터",
+
   "Where is your work?": "작업 폴더는 어디에 있나요?",
   "Tell Shayef the folders you keep your work in, in the words you use for them. Then “prepare today’s video” opens the right one.":
     "작업을 두는 폴더를 평소 쓰는 말로 알려 주세요. 그러면 «오늘 영상 준비해» 같은 요청이 알맞은 폴더를 엽니다.",
@@ -946,6 +956,15 @@ const korean = {
 };
 
 const simplifiedChinese = {
+  "What I have learned": "我学到的东西",
+  "Nothing learned yet. A request that works is kept, and the next time it costs nothing.":
+    "还没有学到任何东西。成功的请求会被记住，下次不再花费。",
+  "{n}. {app}: {request}": "{n}. {app}：{request}",
+  "Type “forget 2”, or “forget all”.": "输入「forget 2」或「forget all」。",
+  "Forgotten.": "已忘记。",
+  "There is no {n} to forget.": "没有第 {n} 条。",
+  "This computer": "这台电脑",
+
   "Where is your work?": "你的工作放在哪里？",
   "Tell Shayef the folders you keep your work in, in the words you use for them. Then “prepare today’s video” opens the right one.":
     "用你平时说的话告诉 Shayef 你放工作的文件夹。之后像「准备今天的视频」这样的请求会打开正确的文件夹。",
@@ -1890,6 +1909,15 @@ const simplifiedChinese = {
 };
 
 const traditionalChinese = {
+  "What I have learned": "我學到的東西",
+  "Nothing learned yet. A request that works is kept, and the next time it costs nothing.":
+    "還沒有學到任何東西。成功的請求會被記住，下次不再花費。",
+  "{n}. {app}: {request}": "{n}. {app}：{request}",
+  "Type “forget 2”, or “forget all”.": "輸入「forget 2」或「forget all」。",
+  "Forgotten.": "已忘記。",
+  "There is no {n} to forget.": "沒有第 {n} 條。",
+  "This computer": "這台電腦",
+
   "Where is your work?": "你的工作放在哪裡？",
   "Tell Shayef the folders you keep your work in, in the words you use for them. Then “prepare today’s video” opens the right one.":
     "用你平常說的話告訴 Shayef 你放工作的資料夾。之後像「準備今天的影片」這樣的請求會開啟正確的資料夾。",
@@ -2835,6 +2863,15 @@ const traditionalChinese = {
 };
 
 const arabic = {
+  "What I have learned": "اللي اتعلمته",
+  "Nothing learned yet. A request that works is kept, and the next time it costs nothing.":
+    "لسه مفيش حاجة اتعلمتها. أي طلب ينجح بتحفظه، والمرة الجاية مبياخدش حاجة.",
+  "{n}. {app}: {request}": "{n}. {app}: {request}",
+  "Type “forget 2”, or “forget all”.": "اكتب «انسى ٢» أو «انسى الكل».",
+  "Forgotten.": "اتنسي.",
+  "There is no {n} to forget.": "مفيش رقم {n}.",
+  "This computer": "الكمبيوتر ده",
+
   "Where is your work?": "فين شغلك؟",
   "Tell Shayef the folders you keep your work in, in the words you use for them. Then “prepare today’s video” opens the right one.":
     "قول لشايف الفولدرات اللي بتحط فيها شغلك، بالكلام اللي بتقوله. بعد كده طلب زي «جهز فيديو النهاردة» هيفتح الفولدر الصح.",

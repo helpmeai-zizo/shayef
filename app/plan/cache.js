@@ -55,8 +55,19 @@ function create({ kept = limits.kept, load, save } = {}) {
       plans.delete(key(task, screen));
       keep();
     },
+    // Forgetting by the key itself, which is what the list he reads holds.
+    forgetKey(one) {
+      if (plans.delete(one)) keep();
+    },
+    entries: () => [...plans],
     size: () => plans.size,
   };
 }
 
-module.exports = { create, key, limits };
+// A key back into the three things it was made of, for the list he reads.
+function split(one) {
+  const [app = "", title = "", task = ""] = String(one || "").split("\u0000");
+  return [app, title, task];
+}
+
+module.exports = { create, key, limits, split };

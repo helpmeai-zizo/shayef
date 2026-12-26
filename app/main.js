@@ -168,6 +168,7 @@ const {
 const { LocalCommands, folders, programs, validate } = require("./commands");
 const cascade = require("./cascade");
 const plan = require("./plan");
+const learned = require("./learned");
 const profile = require("./profile");
 const planCache = require("./plan/cache");
 const { windowsApps, openWindowsApp } = require("./windows-apps");
@@ -4098,6 +4099,23 @@ ipcMain.on("command", (event, input, editor) => {
   if (waylandOnly) return waylandCommand(event, input);
   const handled = manageLearning(input, editor);
   if (handled) return handled;
+  // What it has learned from him, and how to forget it.
+  const kept = learned.command(input);
+  if (kept) {
+    if (kept.action === "review")
+      return void end("reply", learned.reply(plans.entries(), tr));
+    const all = plans.entries();
+    const chosen = kept.all
+      ? all
+      : all.filter((_, index) => index + 1 === kept.which);
+    if (!chosen.length)
+      return void end(
+        "reply",
+        tr("There is no {n} to forget.", { n: kept.which }),
+      );
+    for (const [one] of chosen) plans.forgetKey(one);
+    return void end("note", tr("Forgotten."));
+  }
   if (/^(?:try it|test it|جربه|جرب)$/i.test(input.trim()))
     return void selfTest();
   const task = desktopCommand(input);
