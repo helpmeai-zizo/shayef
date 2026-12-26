@@ -63,7 +63,7 @@ test("the plan runs without asking again, and checks what each step expected", a
 });
 
 test("a step whose control is missing re-plans once, then stops", async () => {
-  const planned = parse('{"steps":[{"action":"click","target":"Save"}]}');
+  const planned = parse('{"steps":[{"action":"click","target":"Frobnicate"}]}');
   let asked = 0;
   const stopped = await run(planned, {
     map: async () => bench.notepad.items,
@@ -83,7 +83,10 @@ test("a step whose control is missing re-plans once, then stops", async () => {
     observe: async () => bench.notepad,
     replan: async () => null,
   });
-  assert.match(never.stopped, /missing:Save/);
+  assert.match(never.stopped, /missing:Frobnicate/);
+  // The routes it tried come back with the stop, so the person can be told
+  // what was tried and not only what was missing.
+  assert.deepEqual(never.routes, ["again+nearer+menu"]);
 });
 
 test("a step that did not do what it said stops the plan", () => {
@@ -240,7 +243,7 @@ test("a plan that stops after some steps says so instead of pretending", async (
       JSON.stringify({
         steps: [
           { action: "click", target: "Edit" },
-          { action: "click", target: "Save" },
+          { action: "click", target: "Frobnicate" },
         ],
       }),
     finish: (text) => (told = text),
@@ -253,7 +256,7 @@ test("a plan that stops after some steps says so instead of pretending", async (
   });
   assert.equal(done, true);
   assert.match(told, /Did 2 steps/);
-  assert.match(told, /Save/);
+  assert.match(told, /Frobnicate/);
   // The reason is in the words the person reads, not a code.
   assert.match(told, /not on the screen/);
 });
@@ -290,7 +293,7 @@ test("a plan that cannot start is not reported as done", async () => {
     act: async () => {},
     app: "Notepad",
     complete: async () =>
-      JSON.stringify({ steps: [{ action: "click", target: "Save" }] }),
+      JSON.stringify({ steps: [{ action: "click", target: "Frobnicate" }] }),
     fallback: (text) => lines.push(text),
     finish: (text) => (told = text),
     map: async () => bench.notepad.items,

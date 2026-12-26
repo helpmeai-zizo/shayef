@@ -1,4 +1,11 @@
 const korean = {
+  "“{target}” is not on the screen, even after {routes}.":
+    "“{target}”이(가) 화면에 없습니다. {routes}도 해 봤습니다.",
+  "reading it again": "화면을 다시 읽기",
+  "a nearer name": "비슷한 이름",
+  "the keyboard": "키보드",
+  "the menu": "메뉴",
+
   "What I have learned": "배운 것",
   "Nothing learned yet. A request that works is kept, and the next time it costs nothing.":
     "아직 배운 것이 없습니다. 한 번 성공한 요청은 저장되어 다음에는 아무 비용도 들지 않습니다.",
@@ -956,6 +963,13 @@ const korean = {
 };
 
 const simplifiedChinese = {
+  "“{target}” is not on the screen, even after {routes}.":
+    "「{target}」不在屏幕上，试过{routes}也没有。",
+  "reading it again": "重新读屏",
+  "a nearer name": "更接近的名称",
+  "the keyboard": "键盘",
+  "the menu": "菜单",
+
   "What I have learned": "我学到的东西",
   "Nothing learned yet. A request that works is kept, and the next time it costs nothing.":
     "还没有学到任何东西。成功的请求会被记住，下次不再花费。",
@@ -1909,6 +1923,13 @@ const simplifiedChinese = {
 };
 
 const traditionalChinese = {
+  "“{target}” is not on the screen, even after {routes}.":
+    "「{target}」不在螢幕上，試過{routes}也沒有。",
+  "reading it again": "重新讀螢幕",
+  "a nearer name": "更接近的名稱",
+  "the keyboard": "鍵盤",
+  "the menu": "選單",
+
   "What I have learned": "我學到的東西",
   "Nothing learned yet. A request that works is kept, and the next time it costs nothing.":
     "還沒有學到任何東西。成功的請求會被記住，下次不再花費。",
@@ -2863,6 +2884,13 @@ const traditionalChinese = {
 };
 
 const arabic = {
+  "“{target}” is not on the screen, even after {routes}.":
+    "«{target}» مش على الشاشة، حتى بعد {routes}.",
+  "reading it again": "إني أقرا الشاشة تاني",
+  "a nearer name": "اسم قريب منه",
+  "the keyboard": "الكيبورد",
+  "the menu": "القائمة",
+
   "What I have learned": "اللي اتعلمته",
   "Nothing learned yet. A request that works is kept, and the next time it costs nothing.":
     "لسه مفيش حاجة اتعلمتها. أي طلب ينجح بتحفظه، والمرة الجاية مبياخدش حاجة.",

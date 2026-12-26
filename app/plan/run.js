@@ -1,7 +1,7 @@
 // Running a plan: every step re-grounds its own target against the screen as it
 // is now, acts through the control's own pattern, and checks what it expected.
 // The model is only asked again when a step contradicts the plan.
-const { pick } = require("../cascade/ground");
+const { pick, rank } = require("../cascade/ground");
 
 const route = (action) => (action === "type" ? "type" : "click");
 
@@ -29,6 +29,49 @@ function kept(step, before, after) {
   )
     return false;
   return true;
+}
+
+// A shortcut for the thing the step names, when the app knows one. This is the
+// keyboard route: the same job as the missing control, without guessing where
+// that control would have been.
+const shortcuts = [
+  [/\b(?:save|حفظ|احفظ|احفظه)\b/i, "control+s"],
+  [/\b(?:save as|حفظ باسم)\b/i, "control+shift+s"],
+  [/\b(?:open|افتح)\b/i, "control+o"],
+  [/\b(?:print|اطبع)\b/i, "control+p"],
+  [/\b(?:find|search|ابحث|دور)\b/i, "control+f"],
+  [/\b(?:new|جديد)\b/i, "control+n"],
+  [/\b(?:close|اقفل|اغلق)\b/i, "control+w"],
+  [/\b(?:copy|انسخ|كوبي)\b/i, "control+c"],
+  [/\b(?:paste|الصق|بست)\b/i, "control+v"],
+  [/\b(?:undo|تراجع|رجوع)\b/i, "control+z"],
+  [/\b(?:select all|حدد الكل)\b/i, "control+a"],
+  [/\b(?:settings|الاعدادات|الإعدادات)\b/i, "control+comma"],
+  [/\b(?:help|مساعدة)\b/i, "f1"],
+  [/\b(?:refresh|تحديث)\b/i, "f5"],
+];
+const shortcutFor = (target) => {
+  const text = String(target || "");
+  for (const [pattern, chord] of shortcuts)
+    if (pattern.test(text)) return chord;
+  return null;
+};
+
+// The next best control when the exact words found nothing: a control whose name
+// contains what was asked («حفظ» inside «حفظ باسم»), taken only when one control
+// answers and no other is close. It is still a control that is on the screen.
+function nearer(items, target) {
+  const scored = [
+    ...rank(items, target, "click"),
+    ...rank(items, target, "type"),
+  ]
+    .filter((one) => one.score >= 0.5)
+    .sort((a, b) => b.score - a.score);
+  const best = scored[0];
+  if (!best) return null;
+  const next = scored.find((one) => one.item !== best.item);
+  if (next && best.score - next.score < 0.08) return null;
+  return best.item;
 }
 
 // The step the app would actually run: the same shape the cascade produces, so
@@ -68,6 +111,8 @@ async function run(plan, deps) {
     limit = 12,
   } = deps;
   const done = [];
+  // Which alternate routes carried a step that the plan's own words missed.
+  const routes = [];
   let steps = [...plan.steps];
   let replans = 0;
   let modelCalls = plan.modelCalls || 0;
@@ -83,13 +128,56 @@ async function run(plan, deps) {
       const found = ground(step, items);
       item = found?.item || null;
       if (!item) {
-        // The screen does not have what the plan named. Ask once, with what is
-        // done and what is there now, and carry on with the answer.
+        // The screen does not have what the plan named. Before giving up, try
+        // another route: read again, take the nearest name, use the keyboard,
+        // or open the menu. Every rung reads the screen and only ever acts on a
+        // control that is really there.
+        const tried = [];
+        const again = async () => {
+          const now = await map();
+          return { items: now, found: ground(step, now)?.item || null };
+        };
+        tried.push("again");
+        let seen = await again();
+        if (!seen.found) {
+          tried.push("nearer");
+          seen.found = nearer(seen.items, step.target);
+        }
+        if (seen.found) item = seen.found;
+        if (!item) {
+          const chord = shortcutFor(step.target);
+          if (chord) {
+            tried.push("keys");
+            await act([{ action: "press", text: chord }]);
+            // A key does the job without a control to press, so the step is
+            // only done if it left what it said it would.
+            if (
+              !step.expect ||
+              kept(step, { items: seen.items }, await observe())
+            ) {
+              if (tried.length) routes.push(tried.join("+"));
+              done.push({ ...step, route: "keys" });
+              continue;
+            }
+          }
+          tried.push("menu");
+          await act([{ action: "press", text: "alt" }]);
+          seen = await again();
+          if (seen.found) item = seen.found;
+        }
+        // Every route that was tried is recorded, whether or not one worked,
+        // so a stop can say what it tried.
+        if (tried.length) routes.push(tried.join("+"));
+      }
+      if (!item) {
+        // Every route was tried. Ask once, with what is done and what is there
+        // now, and carry on with the answer.
         if (replans >= allowed || typeof replan !== "function")
           return {
             done,
             replans,
             modelCalls,
+            routes,
             stopped: "missing:" + step.target,
           };
         replans++;
@@ -100,6 +188,7 @@ async function run(plan, deps) {
             done,
             replans,
             modelCalls,
+            routes,
             stopped: "missing:" + step.target,
           };
         steps = [...again.steps];
@@ -122,7 +211,7 @@ async function run(plan, deps) {
       return { done, replans, modelCalls, stopped: "not-done:" + step.action };
     done.push(step);
   }
-  return { done, replans, modelCalls, stopped: "" };
+  return { done, replans, modelCalls, routes, stopped: "" };
 }
 
 module.exports = { kept, run, stepFor };

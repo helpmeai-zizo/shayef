@@ -4352,6 +4352,21 @@ function planRun(input, token) {
       changed: tr("that step changed nothing."),
       unsupported: tr("this build cannot do that step."),
       stoppedShort: tr("the plan stopped."),
+      // What was tried when a control could not be found by any route.
+      tried: (target, routes) =>
+        tr("“{target}” is not on the screen, even after {routes}.", {
+          target,
+          routes,
+        }),
+      route: (name) =>
+        tr(
+          {
+            again: "reading it again",
+            nearer: "a nearer name",
+            keys: "the keyboard",
+            menu: "the menu",
+          }[name] || name,
+        ),
     },
   });
 }
