@@ -176,7 +176,7 @@ const landing = [
   },
   {
     name: "file or folder",
-    task: "click New",
+    task: "click Details",
     launch: "explorer.exe",
     args: ["C:\\Windows"],
     expect: "the New menu opens",
@@ -216,6 +216,7 @@ test(
           items: before.items,
         });
         let landed = false;
+        let landedEarly = false;
         let error = "";
         if (decided.steps?.length && decided.item) {
           const { control } = decided.item.target;
@@ -235,6 +236,11 @@ test(
                 control,
               });
               if (pressed !== true) driver.click(point, "left", 1);
+              // A menu opens and can close again, so the first look is taken
+              // while it should still be open.
+              await wait(250);
+              const early = await readWindow();
+              if (early.signature !== before.signature) landedEarly = true;
               await wait(900);
               if (decided.steps[1]?.action === "type") {
                 driver.type(decided.steps[1].text);
@@ -266,6 +272,7 @@ test(
           model: decided.roundTrips || 0,
           ms: Math.round((decided.ms || 0) * 100) / 100,
           landed,
+          landedEarly,
           error,
         });
       } finally {
