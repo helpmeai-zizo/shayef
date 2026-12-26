@@ -1104,18 +1104,16 @@ const screens = {
       view.querySelector("h1")?.focus();
     };
     const rows = (kind, list) =>
-      list.length
-        ? list.map((one) =>
-            line(
-              "",
-              one.name,
-              one.path,
-              link(tr("Remove"), () =>
-                save({ kind, path: one.path, remove: true }),
-              ),
-            ),
-          )
-        : [h("p.sub", null, tr("Nothing here yet."))];
+      list.map((one) =>
+        line(
+          "",
+          one.name,
+          one.path,
+          link(tr("Remove"), () =>
+            save({ kind, path: one.path, remove: true }),
+          ),
+        ),
+      );
     // The picker is the system's own, and the name is asked for after it, so
     // nothing has to be typed as a path.
     const add = async (kind) => {
@@ -1146,11 +1144,17 @@ const screens = {
           "Tell Shayef the folders you keep your work in, in the words you use for them. Then “prepare today’s video” opens the right one.",
         ),
       ),
+      // The same card the other setup screens use for a list, so the rows sit
+      // between the question and the buttons instead of over the heading.
       h(
-        "div",
+        ".card",
         null,
-        ...rows("folder", mine.folders || []),
-        ...rows("program", mine.programs || []),
+        ...(mine.folders?.length || mine.programs?.length
+          ? [
+              ...rows("folder", mine.folders || []),
+              ...rows("program", mine.programs || []),
+            ]
+          : [h("p.sub", null, tr("Nothing here yet."))]),
       ),
       foot(
         link(tr("Skip"), after),
