@@ -30,6 +30,16 @@ const outline = [
   "5. Save it as a pptx",
 ].join("\n");
 
+// A browser that is actually on this machine, or none. A hosted runner has one,
+// but not on PATH, and spawning a name that is not there must not crash the run.
+const browsers = [
+  "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
+  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+];
+const browser = browsers.find((path) => fs.existsSync(path));
+
 const routes = [
   {
     name: "text program: type the steps",
@@ -47,7 +57,10 @@ const routes = [
       { action: "type", text: "https://edititall.com/slides-editor" },
       { action: "press", text: "enter" },
     ],
-    launch: () => spawn("msedge.exe", [], { stdio: "ignore" }),
+    launch: () =>
+      browser
+        ? spawn(browser, [], { stdio: "ignore" })
+        : spawn(process.execPath, ["-e", "0"], { stdio: "ignore" }),
   },
 ];
 
@@ -145,7 +158,17 @@ test(
       }
     };
 
-    for (const route of routes) await measure(route);
+    if (!browser)
+      rows.push({
+        route: "browser: open the no-sign-in editor",
+        ms: 0,
+        calls: 0,
+        steps: 0,
+        stopped: "no browser on this runner",
+        plan: "",
+      });
+    for (const route of routes)
+      if (browser || !route.name.startsWith("browser:")) await measure(route);
 
     // Offline, with a real file at the end of it. No account, no sign-in.
     if (soffice) {
