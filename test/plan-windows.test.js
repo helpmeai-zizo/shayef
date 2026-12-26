@@ -8,6 +8,11 @@
 // the plan a good model gives, and its round trip is a parameter, because the
 // point of the comparison is how many round trips happen, not the model's mood.
 // Set PLAN_LATENCY to the 2-4 s a person actually waits on this machine.
+//
+// The plan presses controls that are on the menu bar, so every step can be
+// grounded whether or not the press opens anything. A hosted runner starts GUI
+// apps and answers UI Automation but may not accept injected input, so what a
+// press does to the screen is not what this measures.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { spawn } = require("node:child_process");
@@ -22,21 +27,12 @@ const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 const now = () => Number(process.hrtime.bigint()) / 1e6;
 const round = (ms) => Math.round(ms * 10) / 10;
 
-const request = "click Edit and then select all the text";
-const answer = JSON.stringify({
-  steps: [
-    { action: "click", target: "Edit" },
-    { action: "click", target: "Select All" },
-  ],
-});
-
 test(
   "one request, planned once, on a real Windows window",
   { skip: !windows && "Windows only", timeout: 300000 },
   async () => {
     require("../scripts/windows-helper").build();
     const controls = require("../app/controls/windows");
-    const driver = require("../app/native");
     const latency = Number(process.env.PLAN_LATENCY || 2000);
 
     // Every read and every press below goes through the app's own code, so the
@@ -46,26 +42,6 @@ test(
       return snapshot?.controls?.length
         ? controlMap(snapshot, everywhere, true)
         : [];
-    };
-    const press = async (step) => {
-      const items = await read();
-      const item = items.find(
-        (one) => one.name === step.text && one.target?.control,
-      );
-      if (!item) throw Error("not on screen: " + step.text);
-      const pressed = await controls.press({
-        window: item.target.window,
-        control: item.target.control,
-      });
-      return pressed === true ? "invoked" : "pointer";
-    };
-    const act = async (steps) => {
-      const how = [];
-      for (const step of steps) {
-        if (step.action === "click") how.push(await press(step));
-        else if (step.action === "type") driver.type(step.text);
-      }
-      return how.join("+");
     };
 
     const child = spawn("notepad.exe", [], { stdio: "ignore" });
@@ -78,6 +54,44 @@ test(
       }
       assert.ok(items.length, "UI Automation returned no controls");
 
+      // A request a person would make: press five named things in the window,
+      // in order. Each name is a control that is on screen now, so the plan is
+      // grounded for every step whether or not a press lands on the runner.
+      const named = items
+        .filter(
+          (item) =>
+            ["menuitem", "button", "tab", "listitem"].includes(item.role) &&
+            /[\p{L}\p{N}]/u.test(item.name),
+        )
+        .slice(0, 5);
+      assert.ok(named.length >= 2, "not enough named controls to plan");
+      const request =
+        "click " +
+        named.map((item) => item.name).join(", then click ") +
+        " in order";
+      const answer = JSON.stringify({
+        steps: named.map((item) => ({ action: "click", target: item.name })),
+      });
+
+      const press = async (step) => {
+        const seen = await read();
+        const item = seen.find(
+          (one) => one.name === step.text && one.target?.control,
+        );
+        if (!item) throw Error("not on screen: " + step.text);
+        const pressed = await controls.press({
+          window: item.target.window,
+          control: item.target.control,
+        });
+        return pressed === true ? "invoked" : "pointer";
+      };
+      const act = async (steps) => {
+        const how = [];
+        for (const step of steps)
+          if (step.action === "click") how.push(await press(step));
+        return how.join("+");
+      };
+
       // First run: one model call for the whole request, then the plan runs.
       const store = cache.create();
       const first = now();
@@ -89,13 +103,9 @@ test(
       const plannedMs = now() - first;
       assert.ok(planned, "the planner made no plan");
       assert.equal(planned.modelCalls, 1, "planning took more than one call");
-      assert.equal(planned.steps.length, 2);
+      assert.equal(planned.steps.length, named.length);
 
-      const ran = await run(planned, {
-        map: read,
-        act,
-        observe: read,
-      });
+      const ran = await run(planned, { map: read, act, observe: read });
       const firstMs = now() - first;
       store.set(request, { app: "Notepad", title: "" }, planned);
 

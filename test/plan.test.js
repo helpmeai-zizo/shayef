@@ -153,6 +153,23 @@ test("plan once asks the model once where 0.9.14 asks per step", async () => {
   assert.equal(first.steps, 5);
   assert.equal(again.calls, 0);
   assert.ok(first.ms * 4 < before.ms);
+  // The comparison, in the test log, so it is a number in the build log and not
+  // a claim in a message. The round trip is the measured 2-4 s on his machine;
+  // everything else is the code the app runs.
+  const latency = Number(process.env.PLAN_LATENCY || 2000);
+  console.log(`request: ${bench.request}`);
+  console.log(`round trip assumed: ${latency} ms`);
+  console.log(
+    "build | model calls | steps run | plan right first time | seconds",
+  );
+  for (const [name, row] of [
+    ["0.9.14, one call per step", before],
+    ["plan once, first run", first],
+    ["plan once, same request again", again],
+  ])
+    console.log(
+      `${name} | ${row.calls} | ${row.steps} | ${row.correct ? "yes" : "NO"} | ${(row.ms / 1000).toFixed(1)}`,
+    );
 });
 
 // The wiring the app uses: rules first, then one call for the whole plan, then
