@@ -4010,7 +4010,8 @@ ipcMain.on("command", (event, input, editor) => {
   if (waylandOnly) return waylandCommand(event, input);
   const handled = manageLearning(input, editor);
   if (handled) return handled;
-  if (/^(?:try it|test it|جربه|جرب)$/i.test(input.trim())) return void selfTest();
+  if (/^(?:try it|test it|جربه|جرب)$/i.test(input.trim()))
+    return void selfTest();
   const task = desktopCommand(input);
   if (task) return computerCommand(task);
   const command = browserCommand(input);
