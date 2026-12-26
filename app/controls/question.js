@@ -169,6 +169,27 @@ function question(
   // them: every payment is asked about, however the last one was answered.
   const always =
     kind && kind !== "pay" && asks(kind) ? tr("Always for this") : "";
-  return { title, details, no, yes: tr("Allow"), always, how, spoken, click };
+  // The kind of step, on the other side of the header, so the person sees what
+  // class of permission they are giving before they read the question.
+  const kinds = {
+    pay: "Money",
+    delete: "Deleting",
+    send: "Sending",
+    install: "Installing",
+    run: "Command",
+    record: "Recording",
+  };
+  const kindLabel = kind && kinds[kind] ? tr(kinds[kind]) : "";
+  return {
+    title,
+    details,
+    no,
+    yes: tr("Allow"),
+    always,
+    kindLabel,
+    how,
+    spoken,
+    click,
+  };
 }
 module.exports = { question, visible, keyNames };

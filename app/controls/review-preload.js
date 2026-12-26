@@ -21,6 +21,7 @@ function frame(image, marker) {
 ipcRenderer.once("proposal", async (_, data) => {
   document.documentElement.lang = data.locale;
   if (data.platform !== "darwin") document.documentElement.classList.add("win");
+  get("kind").textContent = data.kindLabel || "";
   for (const key of ["title", "details", "waiting", "how"])
     get(key).textContent = data[key] || "";
   get("details").hidden = !data.details;

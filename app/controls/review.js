@@ -425,6 +425,7 @@ function approve(
           platform: process.platform,
           waiting: tr("Waiting for you"),
           always: words.always,
+          kindLabel: words.kindLabel,
           stop: tr("Stop"),
           scroll: tr("Scroll to the end first"),
         });

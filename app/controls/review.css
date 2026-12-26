@@ -1,7 +1,9 @@
 main {
   border-radius: var(--radius-sheet);
   overflow: hidden;
-  width: 352px;
+  /* Wide enough that "Always for this kind" stays on one line: a permission
+     label that wraps reads as two buttons. */
+  width: 392px;
 }
 header {
   align-items: center;
@@ -66,4 +68,58 @@ section {
 }
 #how:empty {
   display: none;
+}
+
+/* The approved design: the question is the biggest thing on the card, the kind
+   sits opposite the header, and the three answers are told apart by shape and
+   weight, not only by colour. */
+#title {
+  font-size: var(--size-heading);
+  line-height: 1.35;
+}
+#kind {
+  background: var(--color-fill);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-2);
+  flex: none;
+  font-size: var(--size-system);
+  padding: 3px 9px;
+}
+#kind:empty {
+  display: none;
+}
+/* Allow: the one crimson-filled answer. */
+.two #allow {
+  background: var(--color-sky);
+  color: var(--color-primary);
+}
+.two #allow:hover {
+  background: color-mix(in srgb, var(--color-sky) 84%, black);
+}
+/* Always for this kind: white with a crimson edge, so it reads as the same
+   permission with a longer reach rather than a second, quieter Allow. */
+.two #always {
+  background: var(--color-primary);
+  border: 2px solid var(--color-sky);
+  color: var(--color-sky);
+}
+.two #always:hover {
+  background: color-mix(in srgb, var(--color-sky) 8%, white);
+}
+/* Refuse: grey, never crimson. */
+.two #cancel {
+  background: var(--color-off);
+  color: var(--color-primary);
+}
+.two #cancel:hover {
+  background: color-mix(in srgb, var(--color-off) 84%, black);
+}
+.two {
+  flex-wrap: wrap;
+}
+/* Each answer as wide as its words: an equal third makes the long permission
+   label wrap, and a wrapped permission reads as two buttons. */
+.two .btn {
+  flex: 0 1 auto;
+  white-space: nowrap;
 }
