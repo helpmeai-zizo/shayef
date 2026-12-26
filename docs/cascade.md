@@ -1,0 +1,119 @@
+# The decision cascade
+
+Shayef decides a step in the order skyfall does, and for the same reason: a
+model round trip costs seconds, and most requests do not need one. The cascade
+is `app/cascade/`, and it sits in front of the model in `app/main.js` at the
+point where a typed or spoken request would otherwise become a model call.
+
+Today every step costs a screenshot and a model call from scratch. On the
+machine this was built for that is 2-4 s per step, and it is where the seconds
+go.
+
+## The four tiers
+
+1. **Rules, no model call.** The words of the request are matched against the
+   app's own tables and against the window's controls: keys, apps, scrolling
+   and quoted text from `app/shortcuts.js` and `app/commands.js`, then a named
+   control from the UI Automation tree. A rule that names a control produces
+   the click directly, and a switch is read before it is pressed, so a switch
+   that is already the way the person wants it is not pressed at all.
+2. **One question about the element.** When the words do not settle which
+   control is meant, the cascade asks one short question with the control list
+   as text - a name, a role and a place for each - and no image. This is
+   `app/cascade/model.js`: a plain Chat Completions request through the
+   connection the person already chose (OpenAI, OpenRouter, Vercel, DeepSeek,
+   TrustedRouter or their own gateway), answered with one element id. It is one
+   round trip, it carries no pixels, and every failure - a refusal, a timeout,
+   a reply that is not JSON - falls through to the next tier.
+3. **A picture, last.** Only a request the tree cannot answer at all reaches
+   the picture, and then it goes to the model exactly as it does today. Nothing
+   is slower than before, because this tier _is_ the old path.
+4. **A check after the step.** A click on a menu item carries an expectation
+   (`{control, appears: false}`) that the app verifies by itself, and every
+   other step keeps the app's existing check for a screen that did not change.
+   A step that did nothing is not reported as done.
+
+## What it reuses
+
+The hand was already there and stays: UI Automation through
+`app/controls/windows.js`, the 0-1000 grid and control references in
+`app/controls/map.js`, review and approval in `app/controls/guard.js`, and
+`SendInput` through the C# helper. The cascade only decides _which_ step to
+take. Review, takeover, cancellation and the target re-check are unchanged, so
+a rule-resolved click is approved exactly like a model's click.
+
+## How it differs from skyfall
+
+- Skyfall's router is a model call because its model is on the device and a
+  call is cheap. Here the model is hosted and the call is the cost, so the
+  route is classified locally, from the request's own words.
+- Skyfall grounds clicks on the accessibility tree with a model scoring element
+  ids. The same interface is here (`ask`), but a lexical ranking over the tree
+  answers first, because a label list is small and the words are known.
+- The vision tier is not a new call. It is the app's existing model path, so a
+  request that needs a picture is never worse than before.
+
+## The numbers
+
+Run `node scripts/cascade-bench.js` to reproduce them, `--json` for the same
+numbers as data. Four everyday screens - a browser, File Explorer, Settings and
+a dialog - and the requests people actually make on them. The model tier is a
+stub that returns the element the task needs: the counts measure how often a
+model is asked at all, not a model's accuracy.
+
+| Task                                                        | Decided by |     Steps | Model calls | Deciding |
+| ----------------------------------------------------------- | ---------- | --------: | ----------: | -------: |
+| open a new tab                                              | rule       | 1 (was 1) |   0 (was 1) |  0.00 ms |
+| click Book now                                              | screen     | 1 (was 1) |   0 (was 1) |  0.19 ms |
+| type "cheap flights to cairo" in the Address and search bar | screen     | 2 (was 2) |   0 (was 2) |  0.21 ms |
+| go back                                                     | rule       | 1 (was 1) |   0 (was 1) |  0.00 ms |
+| click the picture of the truck                              | look       | 0 (was 1) |   1 (was 1) |  0.25 ms |
+| click Sign in                                               | model-pick | 1 (was 1) |   1 (was 1) |  0.18 ms |
+| click Documents                                             | screen     | 1 (was 1) |   0 (was 1) |  0.09 ms |
+| click the New button                                        | screen     | 1 (was 1) |   0 (was 1) |  0.09 ms |
+| turn on Bluetooth                                           | screen     | 1 (was 1) |   0 (was 1) |  0.09 ms |
+| turn on Night light                                         | screen     | 0 (was 0) |   0 (was 1) |  0.11 ms |
+| click Windows Update                                        | screen     | 1 (was 1) |   0 (was 1) |  0.12 ms |
+| click Save                                                  | screen     | 1 (was 1) |   0 (was 1) |  0.04 ms |
+| click Don't save                                            | screen     | 1 (was 1) |   0 (was 1) |  0.06 ms |
+| open Notepad                                                | rule       | 1 (was 1) |   0 (was 1) |  0.00 ms |
+| scroll down                                                 | rule       | 1 (was 1) |   0 (was 1) |  0.00 ms |
+| click Save as                                               | screen     | 1 (was 1) |   0 (was 1) |  0.07 ms |
+| دوس حفظ                                                     | screen     | 1 (was 1) |   0 (was 1) |  0.07 ms |
+| click Delete                                                | screen     | 1 (was 1) |   0 (was 1) |  0.06 ms |
+| what does this page say about the price?                    | answer     | 0 (was 0) |   1 (was 1) |  0.01 ms |
+
+Across 19 requests: **3 model calls instead of 20**, and **1.6 ms** of deciding in total. At the 2-4 s measured for one round trip that is **6.0-12.0 s instead of 40-80 s**.
+
+The baseline is the app as it is today: one round trip per step that changes
+the screen, because the app will not choose a second point from a picture taken
+before the change, and at least one round trip for every request. The deciding
+time is measured on the machine the bench ran on, not estimated.
+
+## Privacy
+
+The question carries the window's control labels and the words of the request,
+to the same provider the app already sends them to with a screenshot. Nothing
+new leaves the computer, and no image does. The key is read from the app's
+existing store, sent as a bearer token, and never written to a log.
+
+## What these numbers do not say
+
+- They are not a Windows measurement. The deciding is pure JavaScript and runs
+  the same everywhere, but the wall clock above is computed from the 2-4 s per
+  round trip measured on Mazen's machine, not timed on it.
+- A rule can only be as good as the label the app publishes. A control the tree
+  does not expose still needs the picture.
+- The model tier's accuracy is not measured here. On a real machine it is one
+  short call with no image; if it answers nothing, the request falls through to
+  the old path.
+
+## Next
+
+- Split a compound request ("open Settings and turn on Bluetooth") into
+  segments and answer each one by rule. Today the whole request goes to the
+  model when its first segment does not resolve.
+- A "load more" or up-to-six-scroll search for a control that is out of view,
+  as skyfall does.
+- Cache the tree per app behind a UIA observer, so a repeated request in the
+  same window does not read it again.

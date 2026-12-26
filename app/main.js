@@ -70,6 +70,33 @@ function noteTurn(entry, width) {
     );
   } catch {}
 }
+// One line per request the cascade answered without a model, so "fewer round
+// trips" is a number from his machine and not a claim from mine.
+function noteCascade(entry) {
+  if (!turnPath) return;
+  try {
+    const before = fs.existsSync(turnPath)
+      ? JSON.parse(fs.readFileSync(turnPath, "utf8"))
+      : [];
+    const steps = Array.isArray(entry.steps) ? entry.steps.length : 0;
+    const record = startup.entry({
+      version: app.getVersion(),
+      stage: "cascade",
+      ms: entry.ms,
+    });
+    fs.writeFileSync(
+      turnPath,
+      JSON.stringify(
+        startup.remember(before, {
+          ...record,
+          by: entry.source || entry.route || entry.handoff || "none",
+          roundTrips: entry.roundTrips || 0,
+          steps,
+        }),
+      ),
+    );
+  } catch {}
+}
 const driver = linux ? require("./linux").linux() : require("./native");
 const { wayland } = driver;
 if (waylandOnly && !wayland) {
@@ -106,6 +133,7 @@ const {
   whisperLanguage,
 } = require("./languages");
 const { LocalCommands, folders, programs, validate } = require("./commands");
+const cascade = require("./cascade");
 const { windowsApps, openWindowsApp } = require("./windows-apps");
 const Live = require("./realtime");
 const { Gemini } = require("./gemini");
@@ -4067,6 +4095,36 @@ ipcMain.on("next", (event, act, updateRequest) => {
     number,
   );
 });
+// The cascade answers what it can with no model call at all: a named control
+// in the window, a key from the app's table, an app from the index. A request
+// it cannot settle goes to the model exactly as before, so nothing is slower
+// and nothing new can go wrong.
+function cascadeRun(input, token) {
+  const mode = provider();
+  return cascade.run.request(input, {
+    app: screenName(),
+    // One question about the element, through the connection the person
+    // already chose. Undefined when this connection cannot be asked that way,
+    // and then the model is asked with the picture, as before.
+    ask: cascade.model.asker({
+      mode,
+      key: apiKey(),
+      model: modelSettings(config, providerEnv)[mode],
+      baseUrl: config.customBaseUrl,
+    }),
+    act,
+    epoch: () => epoch,
+    finish,
+    language: config.language,
+    map: (options) => guard.map(options),
+    note: noteCascade,
+    platform: process.platform,
+    review: reviewing() || windowOnly.active || !!request?.readOnly,
+    token,
+    tr,
+  });
+}
+
 async function run(input, command) {
   if (desktopCommand(input))
     return end("note", tr("Type computer commands in the bar."));
@@ -4169,6 +4227,10 @@ async function run(input, command) {
         if (token === epoch) finish(tr("Marked"));
         return;
       }
+      if (token !== epoch) return;
+      // Rules first: what the window and the app's own tables can answer is
+      // done here, with no model call and no picture.
+      if (await cascadeRun(input, token)) return;
       if (token !== epoch) return;
       if (!configured()) {
         finish(tr("Couldn’t find that on your screen."), "reply");

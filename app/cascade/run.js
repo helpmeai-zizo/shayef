@@ -1,0 +1,59 @@
+// Where the cascade meets the app. Everything it needs to run a step is passed
+// in, so the same code can be checked without Electron and without a desktop.
+const { decide } = require("./decide");
+const { offScreen } = require("./rules");
+
+// A request the app should answer without a model, or false so the caller
+// carries on exactly as it did before.
+async function request(input, options) {
+  const {
+    act,
+    app = "",
+    epoch = () => 0,
+    finish,
+    language = "auto",
+    map,
+    note = () => {},
+    platform = process.platform,
+    review = false,
+    token = epoch(),
+    tr = (text) => text,
+  } = options;
+  if (review) return false;
+  const started = performance.now();
+
+  // Keys, apps and scrolling need no screen at all. Reading the window first
+  // would cost more than the whole answer.
+  const quick = offScreen(input, { language, platform });
+  if (quick) {
+    note({ ...quick, roundTrips: 0, ms: performance.now() - started });
+    return dispatch(quick, { act, epoch, finish, token, tr });
+  }
+
+  // Only a request that names something on screen reads it, and it is read
+  // once, from the same tree the app already uses for a model.
+  const items = await Promise.resolve(map({ named: true })).catch(() => null);
+  if (token !== epoch()) return true;
+  if (!items?.length) return false;
+
+  const decided = await decide(input, { app, items, ask: options.ask });
+  if (token !== epoch()) return true;
+  note(decided);
+  if (decided.handoff) return false;
+  return dispatch(decided, { act, epoch, finish, token, tr });
+}
+
+async function dispatch(decided, { act, epoch, finish, token, tr }) {
+  if (!decided?.steps?.length) {
+    // The switch was already the way the person wanted it. Nothing is sent.
+    if (!decided?.already) return false;
+    if (token === epoch()) finish(tr("Done"));
+    return true;
+  }
+  const result = await act(decided.steps, false);
+  if (token !== epoch()) return true;
+  finish(result || tr("Done"));
+  return true;
+}
+
+module.exports = { dispatch, request };
