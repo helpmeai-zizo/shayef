@@ -146,6 +146,44 @@ function show(next, text = "") {
   announce(next === "listening" ? tr("Listening") : text);
   refresh();
 }
+// The plan the app is running, as the run publishes it: the steps it made and
+// how many are done. Null when there is no plan on screen.
+let planState = null;
+function planCard(data) {
+  planState = data;
+  if (!data) {
+    if ($("sheet").dataset.kind === "plan") closeSheet();
+    return;
+  }
+  const total = data.steps.length;
+  const current = Math.min(data.done + 1, total);
+  openSheet(
+    "plan",
+    h(
+      ".planhead",
+      null,
+      h("b", null, tr("Plan")),
+      h("span", null, tr("Step {n} of {m}", { n: current, m: total })),
+    ),
+    h(
+      "ol.plansteps",
+      null,
+      ...data.steps.map((text, i) =>
+        h(
+          "li" + (i < data.done ? ".done" : i === data.done ? ".now" : ""),
+          { dir: "auto" },
+          h("i", null, i < data.done ? "✓" : String(i + 1)),
+          h("span", null, text),
+        ),
+      ),
+    ),
+    h(
+      "button.planstop",
+      { type: "button", onclick: () => sky.send("stop") },
+      tr("Stop"),
+    ),
+  );
+}
 let updateRequest;
 function answerUpdate(action = "dismiss") {
   if (updateRequest === undefined) return;
@@ -153,6 +191,9 @@ function answerUpdate(action = "dismiss") {
   updateRequest = undefined;
 }
 function closeSheet() {
+  // The plan card belongs to a request that is still running: a status line
+  // arriving must not wipe it off the bar.
+  if (planState && $("sheet").dataset.kind === "plan") return;
   answerUpdate();
   $("sheet").hidden = true;
   $("sheet").dataset.kind = "";
@@ -860,6 +901,9 @@ sky.on("ui", async (name, data) => {
         said = data;
         refresh();
       }
+      break;
+    case "plan":
+      planCard(data);
       break;
     case "record":
       record(data);

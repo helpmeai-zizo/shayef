@@ -31,6 +31,7 @@ async function request(input, options = {}) {
     map,
     note = () => {},
     review = false,
+    show = () => {},
     store = cache.create(),
     token = epoch(),
     tr = (text) => text,
@@ -120,16 +121,31 @@ async function request(input, options = {}) {
     return again.planned;
   };
 
+  // What the bar draws while the plan runs: the steps it made, in its own
+  // words, and which one is happening now.
+  const labels = planned.steps.map(say);
+  let at = 0;
+  const publish = (done) => {
+    try {
+      show({ steps: labels, done });
+    } catch {}
+  };
+  publish(0);
+
   let said = "";
   const result = await run(planned, {
     map: read,
     act: async (steps) => {
       said = await act(steps, false);
+      publish(++at);
     },
     observe: async () => ({ items: await read() }),
     replan,
   });
   if (token !== epoch()) return true;
+  try {
+    show(null);
+  } catch {}
 
   note({
     stage: "plan",

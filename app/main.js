@@ -4251,6 +4251,9 @@ function planRun(input, token) {
       notePlan(entry);
     },
     review: reviewing() || windowOnly.active || !!request?.readOnly,
+    // The bar draws the plan while it runs, so the person sees the steps and
+    // which one is happening rather than one line of status.
+    show: (plan) => ui("plan", plan),
     store: plans,
     token,
     tr,

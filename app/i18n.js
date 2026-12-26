@@ -1,4 +1,6 @@
 const korean = {
+  Plan: "계획",
+  "Step {n} of {m}": "{m}단계 중 {n}단계",
   "Couldn’t plan that; doing it the old way.":
     "계획을 세우지 못했습니다. 이전 방식으로 합니다.",
   "Couldn’t carry that out; doing it the old way.":
@@ -935,6 +937,8 @@ const korean = {
 };
 
 const simplifiedChinese = {
+  Plan: "计划",
+  "Step {n} of {m}": "第 {n} 步，共 {m} 步",
   "Couldn’t plan that; doing it the old way.":
     "没能规划这一步，改用原来的方式。",
   "Couldn’t carry that out; doing it the old way.":
@@ -1868,6 +1872,8 @@ const simplifiedChinese = {
 };
 
 const traditionalChinese = {
+  Plan: "計畫",
+  "Step {n} of {m}": "第 {n} 步，共 {m} 步",
   "Couldn’t plan that; doing it the old way.":
     "沒能規劃這一步，改用原來的方式。",
   "Couldn’t carry that out; doing it the old way.":
@@ -2802,6 +2808,8 @@ const traditionalChinese = {
 };
 
 const arabic = {
+  Plan: "الخطة",
+  "Step {n} of {m}": "خطوة {n} من {m}",
   "Couldn’t plan that; doing it the old way.":
     "مش قادر أخطط ده، هعملها بالطريقة القديمة.",
   "Couldn’t carry that out; doing it the old way.":

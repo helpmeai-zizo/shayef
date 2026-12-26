@@ -302,3 +302,32 @@ test("a plan that cannot start is not reported as done", async () => {
   assert.equal(lines.length, 1);
   assert.match(lines[0], /doing it the old way/);
 });
+
+test("the run publishes its steps and which one is happening", async () => {
+  const brain = require("../app/plan");
+  const seen = [];
+  const done = await brain.request(bench.request, {
+    act: async () => {},
+    app: "Notepad",
+    complete: async () => answer,
+    finish: () => {},
+    map: async () => bench.notepad.items,
+    show: (plan) => seen.push(plan),
+    store: cache.create(),
+  });
+  assert.equal(done, true);
+  // The bar is told what the plan is before it starts, after every step, and
+  // that it is over at the end.
+  // One before the first step, one after each of the five, and the end.
+  assert.equal(seen.length, 7);
+  assert.deepEqual(seen[0].steps, [
+    "open notepad",
+    "click Document",
+    "type hello",
+    "open files",
+    "click Documents",
+  ]);
+  assert.equal(seen[0].done, 0);
+  assert.equal(seen[3].done, 3);
+  assert.equal(seen.at(-1), null);
+});
