@@ -217,6 +217,7 @@ test(
         });
         let landed = false;
         let landedEarly = false;
+        let press = "none";
         let error = "";
         if (decided.steps?.length && decided.item) {
           const { control } = decided.item.target;
@@ -235,6 +236,7 @@ test(
                 window: decided.item.target.window,
                 control,
               });
+              press = pressed === true ? "invoked" : "pointer";
               if (pressed !== true) driver.click(point, "left", 1);
               // A menu opens and can close again, so the first look is taken
               // while it should still be open.
@@ -273,6 +275,7 @@ test(
           ms: Math.round((decided.ms || 0) * 100) / 100,
           landed,
           landedEarly,
+          press,
           error,
         });
       } finally {
@@ -280,11 +283,11 @@ test(
       }
     }
     console.log(
-      "request | decided by | steps | model calls | ms | landed | error",
+      "request | decided by | steps | model calls | ms | press | changed now | changed later | error",
     );
     for (const row of rows)
       console.log(
-        `${row.request} | ${row.decided} | ${row.steps} | ${row.model} | ${row.ms} | ${row.landed ? "yes" : "NO"} | ${row.error}`,
+        `${row.request} | ${row.decided} | ${row.steps} | ${row.model} | ${row.ms} | ${row.press} | ${row.landedEarly ? "yes" : "NO"} | ${row.landed ? "yes" : "NO"} | ${row.error}`,
       );
     assert.equal(rows.length, landing.length);
   },
