@@ -40,16 +40,17 @@ function drawLine(el, x, y, w, h) {
   svg.innerHTML = '<line x2="100%" y2="100%"/>';
   el.append(svg);
 }
-// Opensky's own pointer, the peak of its logo. The tip is the exact place. It
-// glides there from where it last was, and dips as it presses.
+// Shayef's own pointer: a crimson arrow with a white edge, the tip at the exact
+// place. It glides there from where it last was, and dips as it presses.
 let peak;
 function movePointer(step, pixel) {
   const { x, y } = overlayPoint(step, pixel);
   const at = `translate(${x}px, ${y}px)`;
   if (!peak?.isConnected) {
     peak = document.createElement("div");
+    // The tip is at (2,2) in this viewBox, which is what the CSS offsets.
     peak.innerHTML =
-      '<svg viewBox="12 20 102 80"><path d="M18 87 65 29q4-5 7 1l37 57-38-24z"/></svg>';
+      '<svg viewBox="0 0 24 24"><path d="M2 2 2 20.4 7.1 15.4 10.6 22.6 14.2 20.9 10.8 13.9 17.4 13.4 Z"/></svg>';
     peak.className = "pointer";
     document.body.append(peak);
     // The first time, it comes up from a little below.

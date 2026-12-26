@@ -97,41 +97,31 @@
   /* Centered with margins, so arriving can still scale it. */
   margin: -13.5px 0 0 -13.5px;
 }
-/* Opensky's own pointer. It points up and to the left, like the one people
-   know. The margins put its tip on the exact coordinate. Leave transform
-   to movePointer so the first fade cannot move it to the window origin. */
+/* Shayef's own pointer: the crimson arrow, white edge, pointing up and to the
+   left like the one people know. The margins put its tip, (2,2) in a 24 box
+   drawn at 28px, on the exact coordinate. Leave transform to movePointer so the
+   first fade cannot move it to the window origin. */
 .pointer {
   animation: pointer-fade var(--motion-quick) var(--ease-out);
   filter: drop-shadow(0 0 7px var(--color-glow))
     drop-shadow(0 0 18px var(--color-glow));
-  height: 34px;
+  height: 28px;
   left: 0;
-  margin: -2px 0 0 -16px;
+  margin: -2.33px 0 0 -2.33px;
   position: absolute;
   top: 0;
   transition: transform var(--motion-quick) var(--ease-out);
-  width: 34px;
+  width: 28px;
 }
 .pointer.slow {
   transition-duration: var(--motion-arrive);
 }
 .pointer svg {
-  overflow: visible;
-  transform: rotate(-38deg);
-  transform-origin: 50% 20%;
-  width: 34px;
-}
-/* The outer edge of the curved peak is at (68.43, 23.23) in the SVG.
-   Rotate and press around that same point in the 34px drawing. */
-.windows .pointer {
-  --tip-x: 18.81px;
-  --tip-y: 1.076px;
-  margin: calc(-1 * var(--tip-y)) 0 0 calc(-1 * var(--tip-x));
-}
-.windows .pointer svg {
   display: block;
-  transform-origin: var(--tip-x) var(--tip-y);
+  overflow: visible;
+  width: 28px;
 }
+
 /* Thinking: a ring breathes around the tip so the pointer is never just gone. */
 .pointer.thinking::after {
   animation: think 1200ms var(--ease-out) infinite;
@@ -155,11 +145,11 @@
   animation: tap var(--motion-quick);
 }
 .pointer path {
-  fill: var(--color-accent);
-  fill-opacity: 0.82;
+  fill: var(--color-sky);
   stroke: var(--color-primary);
   stroke-linejoin: round;
-  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-width: 1.8;
 }
 @keyframes pointer-fade {
   from {
