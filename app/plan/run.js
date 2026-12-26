@@ -3,8 +3,10 @@
 // The model is only asked again when a step contradicts the plan.
 const { pick, rank } = require("../cascade/ground");
 
-// How long a menu takes to appear before it is worth reading.
-const settle = 180;
+// A menu takes a moment to appear. These are the waits between looks: short
+// first, because most menus are there at once, longer only if they are not.
+const looks = [60, 120, 180, 240];
+const settle = looks[0];
 
 const route = (action) => (action === "type" ? "type" : "click");
 
@@ -173,8 +175,9 @@ async function run(plan, deps) {
           // A menu takes a moment to appear. Reading it once too early finds
           // the window as it was, so it is read until the item is there, with a
           // short deadline rather than one fixed guess.
-          for (let look = 0; look < 4 && !seen.found; look++) {
-            await new Promise((done) => setTimeout(done, settle));
+          for (const wait of looks) {
+            if (seen.found) break;
+            await new Promise((done) => setTimeout(done, wait));
             seen = await again();
           }
           if (seen.found) item = seen.found;
