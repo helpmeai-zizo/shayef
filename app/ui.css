@@ -143,13 +143,11 @@ button svg {
 .rnd svg {
   width: 16px;
 }
+/* The microphone and the send button are white circles on the crimson bar, and
+   the glyph inside each is the brand crimson. */
 .rnd.mic {
-  background: linear-gradient(
-    160deg,
-    var(--color-ice),
-    var(--color-sky) 60%,
-    var(--color-indigo)
-  );
+  background: var(--color-primary);
+  color: var(--color-sky);
 }
 .rnd.stop {
   background: var(--color-primary);
