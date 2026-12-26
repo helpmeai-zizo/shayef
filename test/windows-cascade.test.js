@@ -211,7 +211,14 @@ async function readWindow() {
   const items = snapshot?.controls?.length
     ? controlMap(snapshot, everywhere, true)
     : [];
-  return { items, signature: signature(items) };
+  return {
+    items,
+    signature: signature(items),
+    // Which window this is, and how much of it Windows showed. A menu that
+    // opens is usually a window of its own, and this says so.
+    window: String(snapshot?.window || "").slice(0, 8),
+    count: items.length,
+  };
 }
 
 test(
@@ -292,7 +299,8 @@ test(
             const at = driver.cursorPixels();
             error =
               (error ? error + " " : "") +
-              `control ${control.x},${control.y} ${control.width}x${control.height} -> pointer ${at.x},${at.y}`;
+              `control ${control.x},${control.y} ${control.width}x${control.height} -> pointer ${at.x},${at.y}` +
+              `; window ${before.window}/${before.count} -> ${after.window}/${after.count}`;
           } catch {}
         } else {
           error = "not decided";
