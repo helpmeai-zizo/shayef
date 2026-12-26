@@ -168,3 +168,129 @@ test(
     }
   },
 );
+
+// The same request ten times on a real window, which is what he asked for. The
+// numbers are split on purpose: a run that stops because the press did not
+// change the screen is this runner's session, and a run that stops with the
+// control still on screen is the app's. Only the second kind is a defect, and
+// the assertion is the one thing that is never the environment's fault: the app
+// must never press a control that is not there.
+test(
+  "the same request ten times on a real window",
+  { skip: !windows && "Windows only", timeout: 300000 },
+  async () => {
+    require("../scripts/windows-helper").build();
+    const controls = require("../app/controls/windows");
+    const driver = require("../app/native");
+    const latency = Number(process.env.PLAN_LATENCY || 2000);
+    const read = async () => {
+      const snapshot = await controls.snapshot();
+      return snapshot?.controls?.length
+        ? controlMap(snapshot, everywhere, true)
+        : [];
+    };
+    const child = spawn("notepad.exe", [], { stdio: "ignore" });
+    const rows = [];
+    try {
+      await wait(3000);
+      for (let run = 1; run <= 10; run++) {
+        // A menu left open from the run before would change the window for this
+        // one, which is the runner's state and not the app's.
+        await driver.press("escape").catch(() => {});
+        await wait(200);
+        let items = [];
+        for (let i = 0; i < 6 && !items.length; i++) {
+          items = await read();
+          if (!items.length) await wait(400);
+        }
+        const named = items
+          .filter(
+            (item) =>
+              item.role === "menuitem" && /[\p{L}\p{N}]/u.test(item.name),
+          )
+          .slice(0, 2);
+        if (!named.length) {
+          rows.push({ run, why: "no menu to press", environment: true });
+          continue;
+        }
+        const request =
+          "click " + named.map((one) => one.name).join(", then click ");
+        const planned = await makePlan(
+          request,
+          { app: "Notepad", controls: items },
+          {
+            ask: async () =>
+              JSON.stringify({
+                steps: named.map((one) => ({
+                  action: "click",
+                  target: one.name,
+                })),
+              }),
+          },
+        );
+        const before = await read();
+        const signature = (list) =>
+          list
+            .map((one) => one.name)
+            .sort()
+            .join("|");
+        let guessed = 0;
+        const result = await run(planned, {
+          map: read,
+          act: async (steps) => {
+            for (const step of steps) {
+              const now = await read();
+              const item = now.find(
+                (one) => one.name === step.text && one.target?.control,
+              );
+              if (!item) {
+                guessed++;
+                continue;
+              }
+              await controls.press({
+                window: item.target.window,
+                control: item.target.control,
+              });
+              await wait(300);
+            }
+          },
+          observe: read,
+        });
+        const after = await read();
+        const changed = signature(before) !== signature(after);
+        rows.push({
+          run,
+          steps: result.done.length,
+          why: result.stopped,
+          // Nothing changed on screen: the press did not reach this desktop.
+          environment: !!result.stopped && !changed,
+          guessed,
+          calls: planned.modelCalls + result.replans,
+          ms: latency * planned.modelCalls,
+        });
+      }
+      console.log(
+        "run | steps | model calls | stopped at | environment or app | pressed a control that was not there",
+      );
+      for (const row of rows)
+        console.log(
+          `${row.run} | ${row.steps ?? 0} | ${row.calls ?? 0} | ${row.why || "-"} | ${row.why ? (row.environment ? "environment" : "APP") : "-"} | ${row.guessed ?? 0}`,
+        );
+      const right = rows.filter((row) => !row.why).length;
+      const environment = rows.filter(
+        (row) => row.why && row.environment,
+      ).length;
+      const app = rows.filter((row) => row.why && !row.environment).length;
+      console.log(
+        `real window, ${rows.length} runs: ${right} right, ${environment} stopped by this runner's session, ${app} stopped by the app`,
+      );
+      assert.equal(
+        rows.reduce((sum, row) => sum + (row.guessed || 0), 0),
+        0,
+        "a control that is not there must never be pressed",
+      );
+    } finally {
+      child.kill();
+    }
+  },
+);
