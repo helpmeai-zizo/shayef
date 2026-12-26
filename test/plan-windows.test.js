@@ -101,22 +101,35 @@ test(
         ", in order";
       const answer = JSON.stringify({ steps: steps.slice(0, 5) });
 
-      const press = async (step) => {
+      let guessed = 0;
+      let vanished = 0;
+      const press = async (step, grounded = []) => {
         const seen = await read();
         const item = seen.find(
           (one) => one.name === step.text && one.target?.control,
         );
-        if (!item) throw Error("not on screen: " + step.text);
+        if (!item) {
+          // Which column this belongs to: was it in the read the app acted on?
+          if (
+            grounded.some(
+              (one) => one.name === step.text && one.target?.control,
+            )
+          )
+            vanished++;
+          else guessed++;
+          return "gone";
+        }
         const pressed = await controls.press({
           window: item.target.window,
           control: item.target.control,
         });
         return pressed === true ? "invoked" : "pointer";
       };
-      const act = async (steps) => {
+      const act = async (steps, context) => {
         const how = [];
         for (const step of steps) {
-          if (step.action === "click") how.push(await press(step));
+          if (step.action === "click")
+            how.push(await press(step, context?.items || []));
           // A key goes to whatever has the keyboard, through the app's own
           // Windows input driver, exactly as the app sends one.
           else if (step.action === "press") {
@@ -175,6 +188,17 @@ test(
       );
       console.log(
         `local work per step: ${round(localMs / Math.max(1, planned.steps.length))} ms`,
+      );
+      console.log(
+        `app pressed a control that was not in the read it acted on: ${guessed} (must be 0)`,
+      );
+      console.log(
+        `controls that vanished between the read and the press: ${vanished} (this runner's session)`,
+      );
+      assert.equal(
+        guessed,
+        0,
+        "the app must never press a control that was not in the read it acted on",
       );
       if (ran.stopped)
         console.log(
@@ -262,17 +286,31 @@ test(
             .map((one) => one.name)
             .sort()
             .join("|");
+        // Two numbers, never merged. The app's column: it pressed a control
+        // that was absent in the read it acted on. The session column: the
+        // control was in that read and had gone by the time of the press, which
+        // no app can promise against, and is this runner's session.
         let guessed = 0;
+        let vanished = 0;
         const result = await runPlan(planned, {
           map: read,
-          act: async (steps) => {
+          act: async (steps, context) => {
             for (const step of steps) {
+              const grounded = context?.items || [];
+              if (
+                !grounded.some(
+                  (one) => one.name === step.text && one.target?.control,
+                )
+              ) {
+                guessed++;
+                continue;
+              }
               const now = await read();
               const item = now.find(
                 (one) => one.name === step.text && one.target?.control,
               );
               if (!item) {
-                guessed++;
+                vanished++;
                 continue;
               }
               await controls.press({
@@ -293,16 +331,17 @@ test(
           // Nothing changed on screen: the press did not reach this desktop.
           environment: !!result.stopped && !changed,
           guessed,
+          vanished,
           calls: planned.modelCalls + result.replans,
           ms: latency * planned.modelCalls,
         });
       }
       console.log(
-        "run | steps | model calls | stopped at | environment or app | pressed a control that was not there",
+        "run | steps | model calls | stopped at | environment or app | app pressed a control not in its read | vanished between reads (session)",
       );
       for (const row of rows)
         console.log(
-          `${row.pass} | ${row.steps ?? 0} | ${row.calls ?? 0} | ${row.why || "-"} | ${row.why ? (row.environment ? "environment" : "APP") : "-"} | ${row.guessed ?? 0}`,
+          `${row.pass} | ${row.steps ?? 0} | ${row.calls ?? 0} | ${row.why || "-"} | ${row.why ? (row.environment ? "environment" : "APP") : "-"} | ${row.guessed ?? 0} | ${row.vanished ?? 0}`,
         );
       const right = rows.filter((row) => !row.why).length;
       const environment = rows.filter(
@@ -312,10 +351,16 @@ test(
       console.log(
         `real window, ${rows.length} runs: ${right} right, ${environment} stopped by this runner's session, ${app} stopped by the app`,
       );
+      console.log(
+        `app pressed a control that was not in the read it acted on: ${rows.reduce((sum, row) => sum + (row.guessed || 0), 0)} (must be 0)`,
+      );
+      console.log(
+        `controls that vanished between the read and the press: ${rows.reduce((sum, row) => sum + (row.vanished || 0), 0)} (this runner's session)`,
+      );
       assert.equal(
         rows.reduce((sum, row) => sum + (row.guessed || 0), 0),
         0,
-        "a control that is not there must never be pressed",
+        "the app must never press a control that was not in the read it acted on",
       );
     } finally {
       child.kill();

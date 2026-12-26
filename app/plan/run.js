@@ -126,8 +126,13 @@ async function run(plan, deps) {
     let item = null;
     // Only a step that acts on a control is grounded against the screen; an
     // app name or a key is carried out as it is.
+    // The read a control was grounded on. It goes with the step to whoever
+    // presses it, so "was it on screen" is measured against the read the app
+    // actually acted on, not against a later one.
+    let grounded = null;
     if (step.target && ["click", "type"].includes(step.action)) {
       const items = await map();
+      grounded = items;
       const found = ground(step, items);
       item = found?.item || null;
       if (!item) {
@@ -185,7 +190,10 @@ async function run(plan, deps) {
           const now = await map();
           const still = ground(step, now)?.item || nearer(now, step.target);
           if (!still || still.name !== item.name) item = null;
-          else item = still;
+          else {
+            item = still;
+            grounded = now;
+          }
         }
         // Every route that was tried is recorded, whether or not one worked,
         // so a stop can say what it tried.
@@ -228,7 +236,7 @@ async function run(plan, deps) {
     // Reading the screen twice per step is only worth it when the step said
     // what it expects to leave behind.
     const before = step.expect ? await observe() : null;
-    await act(Array.isArray(steps2) ? steps2 : [steps2]);
+    await act(Array.isArray(steps2) ? steps2 : [steps2], { items: grounded });
     if (step.expect && !kept(step, before, await observe()))
       return { done, replans, modelCalls, stopped: "not-done:" + step.action };
     done.push(step);
