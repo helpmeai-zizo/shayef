@@ -455,3 +455,28 @@ test("the rest of a compound request is run as a new request", async () => {
   assert.equal(calls.act[0][0].action, "open");
   assert.deepEqual(calls.again, ["turn on Bluetooth"]);
 });
+
+test("typing that names a box never becomes one raw type step", () => {
+  const items = [
+    {
+      name: "Text editor",
+      role: "edit",
+      x: 500,
+      y: 500,
+      target: { window: "a".repeat(64), control: { id: "b".repeat(64) } },
+    },
+  ];
+  const found = plan('type "hello there" in the Text editor', items, {
+    platform: "win32",
+  });
+  assert.deepEqual(
+    found.steps.map((step) => step.action),
+    ["click", "type"],
+  );
+  assert.equal(found.steps[1].text, "hello there");
+  // No box by that name: the model decides, and nothing is typed blindly.
+  const missing = plan('type "hello there" in the Notes box', [], {
+    platform: "win32",
+  });
+  assert.equal(missing, null);
+});

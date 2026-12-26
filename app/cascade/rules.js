@@ -112,6 +112,10 @@ function offScreen(
   if (!step || typeof step !== "object" || !step.action) return null;
   // The two that do look at the screen are left to pressRequest().
   if (step.action === "label" || step.action === "click") return null;
+  // Typing that names a box, or quotes the words, belongs to typeRequest():
+  // here the key table would type the whole sentence, quotes and all, into
+  // whatever happens to have the caret.
+  if (step.action === "type" && (fieldName(task) || quoted(task))) return null;
   return { steps: [step], route: step.action };
 }
 

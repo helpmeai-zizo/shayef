@@ -101,6 +101,7 @@ const everyday = [
     name: "a file or folder",
     task: "click Documents",
     launch: "explorer.exe",
+    args: ["C:\\Windows"],
   },
 ];
 
@@ -111,7 +112,7 @@ test(
     require("../scripts/windows-helper").build();
     const rows = [];
     for (const item of everyday) {
-      const child = spawn(item.launch, [], { stdio: "ignore" });
+      const child = spawn(item.launch, item.args || [], { stdio: "ignore" });
       try {
         await wait(2500);
         for (let run = 1; run <= 3; run++) {
