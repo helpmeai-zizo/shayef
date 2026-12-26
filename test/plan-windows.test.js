@@ -33,6 +33,8 @@ test(
   async () => {
     require("../scripts/windows-helper").build();
     const controls = require("../app/controls/windows");
+    // The app's own Windows input driver, for the keys a step presses.
+    const driver = require("../app/native");
     const latency = Number(process.env.PLAN_LATENCY || 2000);
 
     // Every read and every press below goes through the app's own code, so the
