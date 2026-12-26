@@ -170,11 +170,13 @@ async function run(plan, deps) {
           }
           tried.push("menu");
           await act([{ action: "press", text: "alt" }]);
-          // A menu takes a moment to appear. Reading it too early finds the
-          // window as it was, and acting on that would press a control that is
-          // not there yet.
-          await new Promise((done) => setTimeout(done, settle));
-          seen = await again();
+          // A menu takes a moment to appear. Reading it once too early finds
+          // the window as it was, so it is read until the item is there, with a
+          // short deadline rather than one fixed guess.
+          for (let look = 0; look < 4 && !seen.found; look++) {
+            await new Promise((done) => setTimeout(done, settle));
+            seen = await again();
+          }
           if (seen.found) item = seen.found;
           // A menu left open would change the screen for every step after this
           // one, so a route that does not pay off puts the window back.
