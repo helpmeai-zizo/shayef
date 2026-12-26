@@ -4010,6 +4010,7 @@ ipcMain.on("command", (event, input, editor) => {
   if (waylandOnly) return waylandCommand(event, input);
   const handled = manageLearning(input, editor);
   if (handled) return handled;
+  if (/^(?:try it|test it|جربه|جرب)$/i.test(input.trim())) return void selfTest();
   const task = desktopCommand(input);
   if (task) return computerCommand(task);
   const command = browserCommand(input);
@@ -4095,6 +4096,33 @@ ipcMain.on("next", (event, act, updateRequest) => {
     number,
   );
 });
+// One click, one harmless request, and a card with what really happened. It
+// opens Notepad itself, presses a menu item in it, looks at the window again,
+// and closes it. No model, no key, no setup.
+async function selfTest() {
+  const selftest = require("./selftest");
+  const windows = require("./controls/windows");
+  const report = await selftest.run({
+    open: async () => {
+      await openProgram("notepad");
+      return true;
+    },
+    close: async () => {
+      const items = (await guard.map({ named: true }).catch(() => null)) || [];
+      const shut = items.find(
+        (item) => item.role === "button" && item.name === "Close",
+      );
+      if (shut) await windows.press(shut.target).catch(() => {});
+    },
+    map: async () => (await guard.map({ named: true }).catch(() => null)) || [],
+    press: (options) => windows.press(options),
+    click: async (point) => driver.click(point, "left", 1),
+    wait: (ms) => delay(ms),
+  });
+  finish(selftest.card(report), "reply");
+  return true;
+}
+
 // The cascade answers what it can with no model call at all: a named control
 // in the window, a key from the app's table, an app from the index. A request
 // it cannot settle goes to the model exactly as before, so nothing is slower
