@@ -97,6 +97,18 @@ to the same provider the app already sends them to with a screenshot. Nothing
 new leaves the computer, and no image does. The key is read from the app's
 existing store, sent as a bearer token, and never written to a log.
 
+## The landing check, and where it stops
+
+The Windows test also decides three classes, performs the step, and reads the
+window again. On a hosted Windows runner the pointer reaches the control's exact
+centre (the row prints both rectangles) and the screen still does not change, on
+two classes that decide correctly. Cursor moves work there; injected clicks do
+not reach the desktop, which is what a non-interactive runner session does. The
+landing therefore has to be checked on a logged-in Windows desktop - his own
+machine, or any PC where the app runs as a normal user process - and not in CI.
+The CI run still covers what it can: the tree is read, the decision is made, the
+step is chosen, and nothing is sent when the tree has no such control.
+
 ## What these numbers do not say
 
 - They are not a Windows measurement. The deciding is pure JavaScript and runs
