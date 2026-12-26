@@ -17,7 +17,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { spawn } = require("node:child_process");
 const { plan: makePlan } = require("../app/plan/plan");
-const { run } = require("../app/plan/run");
+const { run: runPlan } = require("../app/plan/run");
 const cache = require("../app/plan/cache");
 const { controlMap } = require("../app/controls/map");
 
@@ -121,7 +121,7 @@ test(
       assert.equal(planned.modelCalls, 1, "planning took more than one call");
       assert.equal(planned.steps.length, steps.slice(0, 5).length);
 
-      const ran = await run(planned, { map: read, act, observe: read });
+      const ran = await runPlan(planned, { map: read, act, observe: read });
       const firstMs = now() - first;
       store.set(request, { app: "Notepad", title: "" }, planned);
 
@@ -129,7 +129,7 @@ test(
       const cached = store.get(request, { app: "Notepad", title: "" });
       assert.ok(cached, "the plan was not kept for the second run");
       const again = now();
-      const repeat = await run(cached, { map: read, act, observe: read });
+      const repeat = await runPlan(cached, { map: read, act, observe: read });
       const repeatMs = now() - again;
 
       // What the old way costs on the same request: the same local work, and
@@ -193,7 +193,9 @@ test(
     const rows = [];
     try {
       await wait(3000);
-      for (let run = 1; run <= 10; run++) {
+      // The loop counter is a pass number, not the runner: naming it run hid
+      // the imported function and failed only on Windows.
+      for (let pass = 1; pass <= 10; pass++) {
         // A menu left open from the run before would change the window for this
         // one, which is the runner's state and not the app's.
         try {
@@ -212,7 +214,7 @@ test(
           )
           .slice(0, 2);
         if (!named.length) {
-          rows.push({ run, why: "no menu to press", environment: true });
+          rows.push({ pass, why: "no menu to press", environment: true });
           continue;
         }
         const request =
@@ -230,6 +232,10 @@ test(
               }),
           },
         );
+        if (!planned) {
+          rows.push({ pass, why: "no plan", environment: true });
+          continue;
+        }
         const before = await read();
         const signature = (list) =>
           list
@@ -237,7 +243,7 @@ test(
             .sort()
             .join("|");
         let guessed = 0;
-        const result = await run(planned, {
+        const result = await runPlan(planned, {
           map: read,
           act: async (steps) => {
             for (const step of steps) {
@@ -261,7 +267,7 @@ test(
         const after = await read();
         const changed = signature(before) !== signature(after);
         rows.push({
-          run,
+          pass,
           steps: result.done.length,
           why: result.stopped,
           // Nothing changed on screen: the press did not reach this desktop.
@@ -276,7 +282,7 @@ test(
       );
       for (const row of rows)
         console.log(
-          `${row.run} | ${row.steps ?? 0} | ${row.calls ?? 0} | ${row.why || "-"} | ${row.why ? (row.environment ? "environment" : "APP") : "-"} | ${row.guessed ?? 0}`,
+          `${row.pass} | ${row.steps ?? 0} | ${row.calls ?? 0} | ${row.why || "-"} | ${row.why ? (row.environment ? "environment" : "APP") : "-"} | ${row.guessed ?? 0}`,
         );
       const right = rows.filter((row) => !row.why).length;
       const environment = rows.filter(
