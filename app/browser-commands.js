@@ -77,6 +77,7 @@ const errors = {
   offsite: "“{name}” leads to another site, so Shayef won’t press it.",
   blocked: "“{name}” is on the page but it is switched off.",
   private: "Shayef won’t type into “{name}”.",
+  covered: "“{name}” is on the page but something is covering it.",
   changed: "The page changed. Check the control and try again.",
   unconfirmed:
     "Shayef couldn’t confirm the change. Check the page before continuing.",

@@ -9,6 +9,8 @@ const korean = {
   "“{name}” is on the page but it is switched off.":
     "“{name}”은(는) 페이지에 있지만 사용할 수 없습니다.",
   "Shayef won’t type into “{name}”.": "Shayef는 “{name}”에 입력하지 않습니다.",
+  "“{name}” is on the page but something is covering it.":
+    "“{name}”은(는) 페이지에 있지만 다른 요소가 가리고 있습니다.",
 
   "Finished while you were away. The report is saved.":
     "자리에 없을 때 끝났습니다. 보고서를 저장했습니다.",
@@ -988,6 +990,8 @@ const simplifiedChinese = {
   "“{name}” is on the page but it is switched off.":
     "「{name}」在页面上，但已被禁用。",
   "Shayef won’t type into “{name}”.": "Shayef 不会在「{name}」里输入。",
+  "“{name}” is on the page but something is covering it.":
+    "「{name}」在页面上，但被别的东西挡住了。",
 
   "Finished while you were away. The report is saved.":
     "你不在时已完成，报告已保存。",
@@ -1962,6 +1966,8 @@ const traditionalChinese = {
   "“{name}” is on the page but it is switched off.":
     "「{name}」在頁面上，但已被停用。",
   "Shayef won’t type into “{name}”.": "Shayef 不會在「{name}」裡輸入。",
+  "“{name}” is on the page but something is covering it.":
+    "「{name}」在頁面上，但被別的東西擋住了。",
 
   "Finished while you were away. The report is saved.":
     "你不在時已完成，報告已儲存。",
@@ -2937,6 +2943,8 @@ const arabic = {
   "“{name}” is on the page but it is switched off.":
     "«{name}» موجود في الصفحة بس متعطّل.",
   "Shayef won’t type into “{name}”.": "شايف مش هيكتب في «{name}».",
+  "“{name}” is on the page but something is covering it.":
+    "«{name}» موجود في الصفحة بس في حاجة مغطياه.",
 
   "Finished while you were away. The report is saved.":
     "خلصت وانت مش قاعد. التقرير محفوظ.",

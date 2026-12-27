@@ -4,8 +4,15 @@
 // only scrolls, before anything starts watching the page for changes: a scroll
 // during the search would look like the page moving under the control.
 function reveal(action, name, origin, scope) {
+  // A form label usually ends in a colon and often marks a required field
+  // with an asterisk. A person says the words, so compare the words.
   const normalize = (s) =>
-    s.trim().replace(/\s+/gu, " ").normalize().toLowerCase();
+    s
+      .trim()
+      .replace(/\s+/gu, " ")
+      .normalize()
+      .toLowerCase()
+      .replace(/[\s:：*]+$/u, "");
   const wanted = normalize(name);
   const buttons =
     "[type=button], [type=submit], [type=reset], [type=checkbox], [type=radio]";
@@ -460,6 +467,21 @@ function locate(action, name, origin, scope, choice, reveal) {
     if (!count) return offsite ? "offsite" : "none";
     if (count > 1) return "several";
     if (off) return "offscreen";
+    // There, on the screen, and something else is lying on top of it. It is
+    // not missing, so do not say it is; the person can move what covers it.
+    const under = [...group.querySelectorAll(selector)].filter(
+      (el) => visible(el) && normalize(label(el)) === wanted,
+    );
+    if (
+      under.length === 1 &&
+      kind(under[0]) &&
+      (() => {
+        const { x, y, width, height } = under[0].getBoundingClientRect();
+        const hit = document.elementFromPoint(x + width / 2, y + height / 2);
+        return !hit || !under[0].contains(hit);
+      })()
+    )
+      return "covered";
     // There, visible, and switched off. Not missing, so do not say it is.
     const only = [...group.querySelectorAll(selector)].find(
       (el) => visible(el) && normalize(label(el)) === wanted,
