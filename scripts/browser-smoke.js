@@ -314,7 +314,7 @@ async function testControls(page, wc) {
     }),
     { code: "changed" },
   );
-  await refuse(click("Next"));
+  await refuse(click("Next"), "notfound");
   await run(click("Edit"), allow);
   assert.deepEqual(await page("targetClicks"), ["late", "may", "edit"]);
   await page(`
@@ -322,7 +322,7 @@ async function testControls(page, wc) {
     document.querySelectorAll("th")[0].textContent = "May";
     apr.remove();
   `);
-  await refuse(may);
+  await refuse(may, "notfound");
   await page(`
     area.innerHTML = '<dialog id="native"><button id="nativeEdit">Next</button></dialog>';
     native.showModal();
@@ -366,10 +366,10 @@ async function testControls(page, wc) {
     window.inputs = 0;
   `);
   const trip = { ...select("From", "Seoul"), scope: "Trip" };
-  await refuse(select("Month", "June"));
-  await refuse(select("From", "Nice"));
-  await refuse(select("From", "Lima"));
-  await refuse(select("From", "Boston"));
+  await refuse(select("Month", "June"), "private");
+  await refuse(select("From", "Nice"), "notfound");
+  await refuse(select("From", "Lima"), "notfound");
+  await refuse(select("From", "Boston"), "notfound");
   await assert.rejects(
     run(trip, () => false),
     { code: "cancelled" },
