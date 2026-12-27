@@ -13,6 +13,9 @@ const options = {
   localVoice: flag,
   slow: flag,
   shareControls: flag,
+  // One call may carry several clicks whose targets are visible at once. The
+  // app still proves each control is there before pressing it.
+  batchedClicks: flag,
   oneWindow: flag,
   automaticUpdates: flag,
   reviewMode: (value) => ["matters", "all", "never"].includes(value),

@@ -1289,3 +1289,129 @@ test("the control under the point is read from the newest screen", async () => {
   );
   assert.deepEqual(events, [], "nothing is pressed on a stale read");
 });
+
+// A batch of steps shares one picture. A click that follows a step which
+// changed the screen is allowed only when its own control can still be proved
+// to be there: identity, not the age of the picture, is what keeps it safe.
+const one = { ...button, id: "id-one", name: "One" };
+const two = { ...button, id: "id-two", name: "Two", x: 550, y: 560 };
+function spot(control, controls) {
+  const list = controlMap(view(...controls), bounds);
+  const found = list.find(
+    (item) => item.target?.control?.name === control.name,
+  );
+  assert.ok(found, `${control.name} is on the map`);
+  return { x: found.x, y: found.y };
+}
+async function batch(batched, { snapshot } = {}) {
+  const events = [];
+  const guard = new Guard({
+    bounds: () => bounds,
+    access: new Access(
+      {
+        snapshot: snapshot ?? (() => view(one, two)),
+        press: () => {
+          events.push("press");
+          return true;
+        },
+        matches: () => {
+          events.push("matches");
+          return true;
+        },
+      },
+      120,
+    ),
+    read: async () => "before",
+    patchMatches: (a, b) => a === b,
+    approve: async () => {
+      events.push("ask");
+      return true;
+    },
+    delay: noop,
+    reviewMode: () => "matters",
+    batched,
+  });
+  await guard.observe("before");
+  return { guard, events };
+}
+const pressed = (events) => events.filter((e) => e === "press").length;
+const twoClicks = () => [
+  { action: "click", ...spot(one, [one, two]) },
+  { action: "click", ...spot(two, [one, two]) },
+];
+
+test("two clicks on controls that are still there run in one batch", async () => {
+  const { guard, events } = await batch(true);
+  const steps = twoClicks();
+  let ran = 0;
+  await guard.bind("before", async (list) => {
+    for (const step of list) {
+      await guard.before(step, noop);
+      await guard.after(step, false);
+      ran++;
+    }
+  })(steps);
+  assert.equal(ran, 2);
+  assert.equal(pressed(events), 2, "both clicks were pressed");
+});
+
+test("a click whose control has gone is refused and names the step", async () => {
+  let gone = false;
+  const { guard, events } = await batch(true, {
+    snapshot: () => view(...(gone ? [] : [one, two])),
+  });
+  const steps = twoClicks();
+  await assert.rejects(
+    guard.bind("before", async (list) => {
+      await guard.before(list[0], noop);
+      await guard.after(list[0], false);
+      gone = true;
+      await guard.before(list[1], noop);
+    })(steps),
+    /Waiting for a new screen/,
+  );
+  assert.equal(pressed(events), 1, "only the first click was pressed");
+});
+
+test("a click on a point nothing can name stops the batch", async () => {
+  const { guard, events } = await batch(true);
+  await assert.rejects(
+    guard.bind("before", async (list) => {
+      await guard.before(list[0], noop);
+      await guard.after(list[0], false);
+      await guard.before(list[1], noop);
+    })([
+      { action: "click", ...spot(one, [one, two]) },
+      { action: "click", x: 60, y: 60 },
+    ]),
+    /Waiting for a new screen/,
+  );
+  assert.equal(pressed(events), 1);
+});
+
+test("a window that moved between two clicks stops the second", async () => {
+  let moved = false;
+  const at = () => (moved ? { ...two, x: two.x + 160 } : two);
+  const { guard, events } = await batch(true, {
+    snapshot: () => view(one, at()),
+  });
+  const steps = twoClicks();
+  await assert.rejects(
+    guard.bind("before", async (list) => {
+      await guard.before(list[0], noop);
+      await guard.after(list[0], false);
+      moved = true;
+      await guard.before(list[1], noop);
+    })(steps),
+    /Waiting for a new screen/,
+  );
+  assert.equal(pressed(events), 1);
+});
+
+test("with batching off, the old one-picture rule stands", async () => {
+  const { guard } = await batch(false);
+  await assert.rejects(
+    guard.bind("before", async () => {})(twoClicks()),
+    /Waiting for a new screen/,
+  );
+});

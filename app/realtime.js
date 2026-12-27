@@ -1,7 +1,7 @@
 const WebSocket = require("ws");
 const { modelTool, modelSteps, shortcutHint, openHint } = require("./commands");
 const look =
-  "Look at the new screen after each call, before deciding the next one. Put every action whose target is already visible in the same call, so a click does not cost a round trip; stop the call before any action that depends on what the screen becomes.";
+  "The picture you are given is the one this call acts on. Look at the new screen after each call, before deciding the next one. Put every action whose target is already visible in the same call, so a click does not cost a round trip: several clicks on controls you can all see now belong together. Shayef proves each control is still there before it presses and stops the call if one has gone, so a click may follow a click only when the second control is in the same picture. Stop the call before any action that depends on what the screen becomes, such as typing into a field that is not there yet or choosing from a menu a click opens.";
 // He asked to be told what it sees before it touches anything. One short
 // sentence, in his language, arrives as ordinary text and the bar shows it
 // while the steps run.
@@ -442,7 +442,7 @@ module.exports = Live;
 module.exports.instructions = instructions;
 // Every look costs seconds. Models that plan well can fill in a field, or
 // several, without one. Shayef still checks the target before each step.
-const pace = `The result of a call shows the screen after its last step, already settled, so don’t wait or move just to look again. Put steps that need no new look in one call: click a field, primary+a, type, tab, type. Start a new call before clicking something that an earlier step may have opened, moved or changed. Once the picture shows the result, answer without checking again. When the task is done, say in the user's language what you actually did, in the order you did it, and name anything you had to work around.`;
+const pace = `The result of a call shows the screen after its last step, already settled, so don’t wait or move just to look again. Put steps that need no new look in one call: click a field, primary+a, type, tab, type. Several clicks on controls you can all see in this picture belong in one call; Shayef proves each one is still there before it presses and stops the call if one has gone. Start a new call before any step that depends on what the screen becomes: a field that appears after a click, a menu a click opens, or something an earlier step moved. Once the picture shows the result, answer without checking again. When the task is done, say in the user's language what you actually did, in the order you did it, and name anything you had to work around.`;
 // How to understand people. The words often come from a speech recognizer.
 const manner = `
 Requests are often spoken, and the recognizer mishears words. When a word doesn’t fit, find the similar-sounding one that fits the request and the screen, such as “undo” for “undue”, and act on that. A new request can correct or continue the one before it. Keep the parts it leaves alone.

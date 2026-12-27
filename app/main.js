@@ -1101,6 +1101,9 @@ function settings() {
     slow: !!config.slow,
     reviewMode: reviewMode(),
     alwaysAsk: config.alwaysAsk || [],
+    // One call may carry several clicks whose targets are visible at once.
+    // Each of those still has to prove its control is there before it presses.
+    batched: config.batchedClicks !== false,
     // On unless he turned it off, so the switch shows what is happening.
     shareControls: config.shareControls !== false,
     // Only these desktops can name their buttons.

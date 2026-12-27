@@ -47,6 +47,10 @@ The build is not code-signed, so Windows shows "Windows protected your PC" on th
 
 The bar stays out of the way at the top of the screen. It grows only when it has something to show: a plan, an answer, or a question about something irreversible.
 
+### Several steps in one call
+
+The slowest part of every request was the wait for the next picture. Shayef used to take one picture, press one control, and take another picture before it would press anything else, because it had no way to know that the second control was still the one it had chosen from the first picture. Now one picture can carry several clicks: before each press, Shayef proves the control under the point is still the same control it read from that picture, and the moment one is gone, or the window moved, the call stops there and names the step it refused. That is the trade, and it is real: the model chooses the whole group from a single picture, so it can still choose a control that is present and no longer the right one, the way a person reading a page once can misread what a click just changed. What is guaranteed is narrower than "always right": nothing is pressed unless it is the control that was read, and nothing after a refusal is pressed at all. Typing into a field that a click opens, choosing from a menu a click opens, and anything that depends on what the screen becomes still wait for the next picture. The setting «Do several steps at once» turns this off, and it is on by default; with it off, every click waits for a new picture again, which is slower and, in exactly one way, safer.
+
 ## Privacy
 
 - The screen is read through Windows UI Automation, which returns the names and positions of controls. A picture is taken only when the controls cannot answer the request.

@@ -670,6 +670,14 @@ const pages = {
           prefs.shareControls,
           attempt((on) => set("shareControls", on)),
         ),
+      toggles(
+        tr("Do several steps at once"),
+        tr(
+          "Fewer pauses between steps. It chooses the whole group from one picture, so it can still pick something that is there and no longer right.",
+        ),
+        prefs.batchedClicks,
+        attempt((on) => set("batchedClicks", on)),
+      ),
       section("updates", tr("Updates"), ""),
       opens(tr("Set up again"), "", () =>
         sky.invoke("openSetup", "welcome").catch(fail),

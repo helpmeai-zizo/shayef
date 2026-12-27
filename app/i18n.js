@@ -717,6 +717,9 @@ const korean = {
   "Share button names": "버튼 이름 공유",
   "Helps your AI find things. Names can include private text.":
     "AI가 항목을 찾는 데 도움이 됩니다. 이름에 개인 정보가 포함될 수 있습니다.",
+  "Do several steps at once": "한 번에 여러 단계 실행",
+  "Fewer pauses between steps. It chooses the whole group from one picture, so it can still pick something that is there and no longer right.":
+    "단계 사이 멈춤이 줄어듭니다. 한 장의 화면에서 여러 단계를 고르므로, 아직 있지만 이제 맞지 않는 항목을 고를 수 있습니다.",
   Updates: "업데이트",
   "Set up again": "다시 설정하기",
   "These happen right away, without your AI.": "AI 없이 바로 실행됩니다.",
@@ -1657,6 +1660,9 @@ const simplifiedChinese = {
   "Share button names": "共享按钮名称",
   "Helps your AI find things. Names can include private text.":
     "帮助 AI 找到内容。名称可能包含私人文字。",
+  "Do several steps at once": "一次做多个步骤",
+  "Fewer pauses between steps. It chooses the whole group from one picture, so it can still pick something that is there and no longer right.":
+    "步骤之间的停顿更少。它会从一张画面里选出整组步骤，所以仍可能选到还在但已经不对的内容。",
   Updates: "更新",
   "Set up again": "重新设置",
   "These happen right away, without your AI.": "这些会立即执行，无需 AI。",
@@ -2650,6 +2656,9 @@ const traditionalChinese = {
   "Share button names": "分享按鈕名稱",
   "Helps your AI find things. Names can include private text.":
     "協助 AI 找到內容。名稱可能包含私人內容。",
+  "Do several steps at once": "一次做多個步驟",
+  "Fewer pauses between steps. It chooses the whole group from one picture, so it can still pick something that is there and no longer right.":
+    "步驟之間的停頓更少。它會從一張畫面裡選出整組步驟，所以仍可能選到還在但已經不對的內容。",
   Updates: "更新",
   "Set up again": "重新設定",
   "These happen right away, without your AI.": "這些會立即執行，不需 AI。",
@@ -3690,6 +3699,9 @@ const arabic = {
   "Share button names": "يشارك أسماء الزراير",
   "Helps your AI find things. Names can include private text.":
     "بيساعد الذكاء يلاقي الحاجات. الأسماء ممكن فيها نص خاص.",
+  "Do several steps at once": "يعمل كام خطوة مرة واحدة",
+  "Fewer pauses between steps. It chooses the whole group from one picture, so it can still pick something that is there and no longer right.":
+    "وقفات أقل بين الخطوات. بيختار المجموعة كلها من صورة واحدة، فممكن يختار حاجة لسه موجودة بس مش صح خلاص.",
   Updates: "التحديثات",
   "Set up again": "ظبط تاني",
   "These happen right away, without your AI.":

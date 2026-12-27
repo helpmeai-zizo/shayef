@@ -204,6 +204,8 @@ class Guard {
     showLabel,
     delay = wait,
     reviewMode = () => "all",
+    // One call may carry several clicks whose targets are visible at once.
+    batched = false,
     // What the person answered "Always" to, per kind, and how to remember it.
     alwaysKind = () => false,
     rememberKind = () => {},
@@ -232,6 +234,7 @@ class Guard {
       showLabel,
       delay,
       reviewMode,
+      batched,
       alwaysKind,
       rememberKind,
       front,
@@ -663,13 +666,24 @@ class Guard {
       }
       // The result of a click, scroll or app change cannot be the picture
       // used to choose a subsequent point. Reject the entire plan up front.
+      // A batch shares one picture. A click that follows a step which changed
+      // the screen is allowed only when its own control can still be proved to
+      // be there: identity is what keeps a press safe, not the age of the
+      // picture. When that proof is off, the old rule stands.
       let changed = false;
       for (const step of steps) {
-        if (changed && step.action.includes("click"))
+        if (changed && step.action.includes("click") && !this.batched)
           throw Error("Paused · Waiting for a new screen.");
         changed ||= mutates(step);
       }
-      return dispatch(steps, check, region);
+      this.afterChange = false;
+      // Only a batch shares one picture, so only a batch needs this gate.
+      this.inBatch = steps.length > 1;
+      try {
+        return await dispatch(steps, check, region);
+      } finally {
+        this.inBatch = false;
+      }
     };
     // The same click has a different ref on every image. Compare its point
     // locally for providers that suppress repeats, but dispatch the ref.
@@ -734,9 +748,14 @@ class Guard {
     this.aimed = null;
     signal.throwIfAborted();
     if (usesReference(step)) stale();
+    const click = step.action.includes("click");
+    // A batch shares one picture, so a step that changed the screen is not on
+    // its own a reason to stop: a click that can still prove its own control is
+    // there may follow. Anything that types, scrolls or drags still waits.
     if (
       (this.skipped || (this.unverified && !observation?.map)) &&
-      mutates(step)
+      mutates(step) &&
+      !(this.batched && click)
     )
       throw Error("Paused · Waiting for a new screen.");
     // The person clicked after Shayef's last input, and nobody has looked at
@@ -747,7 +766,6 @@ class Guard {
     // The click that should have chosen where they go wasn't sent, or nobody
     // knows who has the keyboard and the screen changed.
     if (this.unplaced && keys(step) && needsReview(step)) redrawn(step);
-    const click = step.action.includes("click");
     // The picture this click was planned on may already be an old one. The
     // control under the point is read from the newest screen when there is a
     // newer one, so the name check and the press agree with what is there now.
@@ -782,6 +800,15 @@ class Guard {
     // the click that lands on the wrong thing.
     if (click && item?.name && step.text && !sameName(step.text, item.name))
       throw Error("Paused · That is not the control you named.");
+    // This click follows a step that changed the screen in the same batch.
+    // Nothing is pressed unless the control it means is still the same one.
+    if (click && this.afterChange) {
+      this.afterChange = false;
+      if (!item?.name) throw Error("Paused · Waiting for a new screen.");
+      if ((await this.access.run("matches", item.target)) !== true)
+        throw Error("Paused · Waiting for a new screen.");
+      signal.throwIfAborted();
+    }
     const goal = capture?.goal;
     if (
       goal &&
@@ -1396,6 +1423,8 @@ class Guard {
     } = {},
   ) {
     if (!mutates(step)) return "";
+    // A click in the same batch now needs its own proof of identity.
+    if (this.inBatch) this.afterChange = true;
     this.newest = null;
     this.unfinished = false;
     const done = hand?.at ?? performance.now();
