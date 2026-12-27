@@ -2385,6 +2385,11 @@ async function captureMedia(kind, arg) {
   if (driver.gnome && kind === "record") shared();
   if (compositor && kind !== "record") {
     const img = await capture();
+    if (kind === "signature") {
+      const { hashPixels } = require("./screen-hash");
+      const small = img.resize({ width: 48 });
+      return hashPixels(small.toBitmap());
+    }
     if (kind === "zoom") return compositorDetail(img, arg);
     const { width, height } = img.getSize();
     if (kind === "crop") {
@@ -3436,6 +3441,8 @@ function connect() {
     // One line per action: how long he waited, and the picture it was read
     // from. Nothing is shown; it is written beside the startup lines.
     timed: (entry) => noteTurn(entry, config.frameWidth || 1920),
+    // A fingerprint of the screen, with no JPEG and no upload.
+    signature: () => media("signature"),
     // The uplink is behind: send smaller pictures until it catches up.
     congested: (on) => {
       congested = on;

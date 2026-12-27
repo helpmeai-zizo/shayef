@@ -36,6 +36,21 @@ function drawScreen(canvas, source, rect, detail = false) {
   return canvas.toDataURL("image/jpeg", detail ? 0.92 : 0.78);
 }
 
+// The same picture, folded into a few bytes. No JPEG, no upload: this is the
+// look that decides whether a picture is worth encoding at all.
+function frameSignature(canvas, source, rect) {
+  const { x, y, width, height } = rect;
+  const scale = Math.min(1, 48 / Math.max(width, height));
+  const w = Math.max(1, Math.round(width * scale));
+  const h = Math.max(1, Math.round(height * scale));
+  if (canvas.width !== w) canvas.width = w;
+  if (canvas.height !== h) canvas.height = h;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  context.drawImage(source, x, y, width, height, 0, 0, w, h);
+  const pixels = context.getImageData(0, 0, w, h).data;
+  return (typeof hashPixels === "function" ? hashPixels : () => "")(pixels);
+}
+
 // Freeze just this frame while encoding both images. Only the close-up goes
 // to the model. The overview stays local for focus and later click checks.
 function detailSample(canvas, video, box) {
@@ -53,4 +68,4 @@ function detailSample(canvas, video, box) {
   }
 }
 if (typeof module !== "undefined")
-  module.exports = { detailRect, drawScreen, detailSample };
+  module.exports = { detailRect, drawScreen, frameSignature, detailSample };

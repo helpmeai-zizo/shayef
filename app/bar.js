@@ -786,6 +786,13 @@ async function media(kind, arg, fresh = false, windowOnly = false) {
     return blob.arrayBuffer();
   }
   const { videoWidth: w, videoHeight: h } = video;
+  if (kind === "signature")
+    return frameSignature(frameCanvas, video, {
+      x: 0,
+      y: 0,
+      width: w,
+      height: h,
+    });
   if (kind === "zoom") return detailSample(frameCanvas, video, arg);
   if (kind !== "crop")
     return drawScreen(frameCanvas, video, { x: 0, y: 0, width: w, height: h });

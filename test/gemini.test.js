@@ -1646,3 +1646,30 @@ test("a live session sends one frame a second, at the size the API takes", async
   await bot.screen.update();
   assert.ok(bot.screen.interval >= 1000, `interval ${bot.screen.interval}`);
 });
+
+test("a still screen costs a fingerprint, not an encoded picture", async (t) => {
+  const { ScreenStream } = require("../app/gemini");
+  let signature = "one";
+  const frames = [];
+  const stream = new ScreenStream(
+    async () => {
+      frames.push(1);
+      return blue;
+    },
+    () => {},
+    () => {},
+    () => 0,
+  );
+  t.after(() => stream.close());
+  stream.signature = async () => signature;
+  await stream.update();
+  assert.equal(frames.length, 1, "the first look encodes a picture");
+  // Nothing moved: the same fingerprint must not cost another encode.
+  await stream.update();
+  await stream.update();
+  assert.equal(frames.length, 1, "a still screen encodes nothing");
+  // One change is worth exactly one picture.
+  signature = "two";
+  await stream.update();
+  assert.equal(frames.length, 2);
+});

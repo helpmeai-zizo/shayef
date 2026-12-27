@@ -158,6 +158,24 @@ class ScreenStream {
     }
   }
   async capture(signal, inline) {
+    // A cheap fingerprint first. Encoding a full picture only to learn that
+    // nothing moved is the most expensive thing a still screen does, and on a
+    // live session it happens once a second forever.
+    // No await on a path with no fingerprint: a capture that has to start
+    // synchronously still does.
+    const sig =
+      inline || !this.signature
+        ? null
+        : await this.signature().catch(() => null);
+    if (signal.aborted) return;
+    if (
+      sig &&
+      sig === this.signatureBefore &&
+      this.version === this.displayVersion()
+    ) {
+      this.interval = Math.min(streamSlowest, this.interval * 1.5);
+      return;
+    }
     let frame = await this.frame(this.continuous, false, liveEdge);
     // Matching pixels on two screens don't make them the same target.
     const unchanged = () =>
@@ -170,11 +188,14 @@ class ScreenStream {
       this.previous = frame;
       this.version = this.displayVersion();
       this.sentAt = performance.now();
+      this.signatureBefore = sig;
       return frame.slice(jpeg.length);
     }
     if (signal.aborted || !frame) return;
     if (unchanged()) {
-      // Nothing moved: look again later, not at the same rate.
+      // Nothing moved: look again later, not at the same rate. The fingerprint
+      // is current, because this is the picture that was last sent.
+      this.signatureBefore = sig;
       this.interval = Math.min(streamSlowest, this.interval * 1.5);
       return;
     }
@@ -209,6 +230,7 @@ class ScreenStream {
     this.interval = Math.max(this.interval, (this.lastSent - started) * 2);
     this.previous = frame;
     this.version = this.displayVersion();
+    this.signatureBefore = sig;
   }
 }
 
@@ -889,4 +911,4 @@ class Gemini {
     this.error(message);
   }
 }
-module.exports = { Gemini };
+module.exports = { Gemini, ScreenStream };
