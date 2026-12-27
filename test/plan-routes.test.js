@@ -140,3 +140,26 @@ test("a key that leaves the screen unchanged does not count as the step", async 
   assert.match(result.stopped, /missing:Save/);
   assert.equal(result.done.length, 0);
 });
+
+test("a screen that has stopped changing is not waited on again", async () => {
+  // The menu route waits between looks. A screen that gives the same answer
+  // twice is not going to produce the control by waiting longer, so the rest
+  // of the schedule is not spent.
+  let reads = 0;
+  const started = Date.now();
+  const result = await run(one("Properties"), {
+    map: async () => {
+      reads++;
+      return screen(["Edit", "View"]);
+    },
+    act: async () => {},
+    observe: async () => quiet,
+    replan: async () => null,
+  });
+  const spent = Date.now() - started;
+  assert.match(result.stopped, /missing:Properties/);
+  // The full schedule is 60 + 120 + 180 + 240 = 600 ms. Stopping after two
+  // looks that agree must cost less than that.
+  assert.ok(spent < 600, `waited ${spent} ms`);
+  assert.ok(reads >= 2);
+});

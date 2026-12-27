@@ -182,10 +182,18 @@ async function run(plan, deps) {
           // A menu takes a moment to appear. Reading it once too early finds
           // the window as it was, so it is read until the item is there, with a
           // short deadline rather than one fixed guess.
+          // Look again while the screen is still changing, and stop as soon
+          // as two looks agree: a screen that has stopped moving will not
+          // produce the control by waiting longer, and the person is paying
+          // for every one of those waits.
+          const names = (reading) =>
+            (reading.items || []).map((item) => item.name).join("|");
           for (const wait of looks) {
             if (seen.found) break;
+            const before = names(seen);
             await new Promise((done) => setTimeout(done, wait));
             seen = await again();
+            if (!seen.found && names(seen) === before) break;
           }
           if (seen.found) item = seen.found;
           // A menu left open would change the screen for every step after this
