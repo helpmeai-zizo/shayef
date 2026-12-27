@@ -473,7 +473,13 @@ function createBrowser(electron) {
       // A key press acts on whatever the page has focused, so it asks first,
       // the same way a click does.
       const yes = await wait(
-        approve({ action: "press", text: key, role: "key", origin }),
+        approve({
+          action: "press",
+          text: key,
+          role: "key",
+          origin,
+          signal: controller.signal,
+        }),
       );
       if (yes !== true) fail("cancelled");
       if (check?.() === false) fail("cancelled");
