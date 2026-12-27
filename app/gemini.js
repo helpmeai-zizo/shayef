@@ -48,9 +48,18 @@ function history(done) {
 }
 // The live view is a stream, not a still: fast while something moves, slow
 // when nothing does, and never faster than the machine can capture.
-const streamSlowest = 1000;
-const streamFastest = 250;
-const streamStart = 500;
+// Google's Live API takes discrete frames at 1 FPS and recommends 768x768
+// for best results (docs.cloud.google.com/gemini/platform/models/live-api/
+// send-audio-video-streams, read 27 Dec 2026). Four frames a second of a
+// 1920-wide screen is six times the pixels at four times the rate, and it
+// competes with the audio on the same uplink.
+const streamSlowest = 2000;
+const streamFastest = 1000;
+const streamStart = 1000;
+// The long edge sent to a live session. 768 is what the docs recommend; we
+// send 1024 because the model still has to see small icons on a 1920 screen,
+// and the name check reads the control tree rather than the picture.
+const liveEdge = 1024;
 // The model acts on the last picture it was sent. An old picture, or one
 // still queued behind a slow uplink, is not this screen: a click read off it
 // lands wherever the target used to be.
@@ -149,7 +158,7 @@ class ScreenStream {
     }
   }
   async capture(signal, inline) {
-    let frame = await this.frame(this.continuous);
+    let frame = await this.frame(this.continuous, false, liveEdge);
     // Matching pixels on two screens don't make them the same target.
     const unchanged = () =>
       this.previous === frame && this.version === this.displayVersion();
@@ -175,7 +184,7 @@ class ScreenStream {
       // we already returned above, without holding up the tool response.
       await delay(Math.ceil(wait), null, { signal }).catch(() => {});
       if (signal.aborted) return;
-      frame = await this.frame(this.continuous);
+      frame = await this.frame(this.continuous, false, liveEdge);
     }
     if (signal.aborted || !frame) return;
     if (unchanged()) {
@@ -361,7 +370,7 @@ class Gemini {
           this.finishConnect = null;
           this.screen = new ScreenStream(
             // Whether somebody asked for something, or it's only listening.
-            (background) => this.frame(background, !!this.turn),
+            (background) => this.frame(background, !!this.turn, liveEdge),
             (data) => this.send(this.wire.image(data)),
             (e) => fail(e.message),
             this.displayVersion,

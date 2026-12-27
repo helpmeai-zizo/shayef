@@ -2399,7 +2399,13 @@ async function captureMedia(kind, arg) {
         })
         .toDataURL();
     }
-    const size = frameSize(congested, config.frameWidth || 1920);
+    // A live session names the longest edge it wants; the setting can only
+    // make that smaller, never larger.
+    const configured = config.frameWidth || 1920;
+    const size = frameSize(
+      congested,
+      arg?.edge > 0 ? Math.min(configured, arg.edge) : configured,
+    );
     return jpeg(img, size.quality, size.widest);
   }
   return new Promise((resolve, reject) => {
@@ -3621,7 +3627,7 @@ function connect() {
       progress(text);
     },
     displayVersion: () => displayVersion,
-    frame: async (background = false, working = false) => {
+    frame: async (background = false, working = false, edge = 0) => {
       const token = epoch;
       // A live conversation follows the person too, but only between requests.
       if (background !== true) await followScreen();
@@ -3657,7 +3663,7 @@ function connect() {
         background !== true &&
         guard.takeFrame()) || {
         hands: guard.hands(),
-        frame: await media("frame", phase),
+        frame: await media("frame", { phase, edge }),
       };
       if (version !== displayVersion) return "";
       if (token === epoch && (background !== true || working))

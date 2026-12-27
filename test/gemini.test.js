@@ -1490,8 +1490,10 @@ test("the live view streams faster while the screen moves and slower while it do
   at = 0;
   for (let i = 0; i < 4; i++) await bot.screen.update();
   const moving = bot.screen.interval;
-  assert.ok(moving < 500, `moving interval ${moving}`);
-  assert.ok(moving >= 250, "never faster than five frames a second");
+  // The Live API takes one frame a second, so a moving screen never goes
+  // faster than that, however much is happening.
+  assert.ok(moving >= 1000, `moving interval ${moving}`);
+  assert.ok(moving <= 2000, "never slower than one frame every two seconds");
   // Then nothing changes: it backs off instead of asking at the same rate.
   const still = frames.at(-1);
   frames.length = 0;
@@ -1503,8 +1505,8 @@ test("the live view streams faster while the screen moves and slower while it do
     `still interval ${bot.screen.interval}`,
   );
   assert.ok(
-    bot.screen.interval <= 1000,
-    "never slower than one frame a second",
+    bot.screen.interval <= 2000,
+    "never slower than one frame every two seconds",
   );
 });
 
@@ -1592,7 +1594,7 @@ test("a slow uplink drops what cannot be sent instead of ending the session", as
   bot.audio(Buffer.alloc(640));
   assert.deepEqual(errors, []);
   assert.equal(ws.sent.length, before, "no audio queued behind a full uplink");
-  assert.equal(bot.screen.interval, 1000, "pictures slow down to the floor");
+  assert.equal(bot.screen.interval, 2000, "pictures slow down to the floor");
   ws.bufferedAmount = 0;
   bot.audio(Buffer.alloc(640));
   assert.ok(ws.sent.length > before, "it catches up by itself");
@@ -1623,4 +1625,24 @@ test("an unsupported call names what it can do and keeps the turn alive", async 
   const sent = JSON.stringify(ws.sent);
   assert.match(sent, /This app can only do these actions/);
   assert.match(sent, /click/);
+});
+
+test("a live session sends one frame a second, at the size the API takes", async (t) => {
+  const edges = [];
+  const { bot } = setup(t, "gemini", {
+    frame: async (background, working, edge) => {
+      edges.push(edge);
+      return blue;
+    },
+  });
+  const ws = await start(bot);
+  bot.audio(Buffer.alloc(640));
+  await flush();
+  await bot.screen.update(true);
+  assert.equal(edges.at(-1), 1024, "the live edge is asked for, not 1920");
+  // One second between frames, never the old quarter-second cadence.
+  assert.ok(bot.screen.interval >= 1000, `interval ${bot.screen.interval}`);
+  ws.message({ voiceActivity: { type: "ACTIVITY_END" } });
+  await bot.screen.update();
+  assert.ok(bot.screen.interval >= 1000, `interval ${bot.screen.interval}`);
 });
