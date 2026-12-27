@@ -13,10 +13,11 @@
   background: linear-gradient(
     180deg,
     var(--color-surface-bright) 0%,
-    var(--color-accent) 18%,
-    var(--color-surface-solid) 40%,
-    var(--color-surface-bottom) 66%,
-    var(--color-surface-deep) 86%,
+    var(--color-accent) 12%,
+    var(--color-surface-solid) 26%,
+    var(--color-surface-bottom) 44%,
+    var(--color-surface-deep) 62%,
+    var(--color-ink) 78%,
     var(--color-ink) 100%
   );
   height: 100%;

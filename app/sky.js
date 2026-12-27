@@ -67,11 +67,22 @@ class Sky {
     // The brand crimson is the token the bar's own crimson comes from.
     const brand = read(canvas, "--color-sky", fallback.brand);
 
-    // The surface itself: the same two crimsons the window already uses, so
-    // the canvas and the window's own background never disagree.
+    // The surface itself: one journey, from the mark's brightest crimson at
+    // the top through its darker crimsons into the warm near-black. Every
+    // stop is a token, so the canvas and the window's own background agree.
+    const bright = read(canvas, "--color-surface-bright", top);
+    const solid = read(canvas, "--color-surface-solid", top);
+    const accent = read(canvas, "--color-accent", top);
+    const deep = read(canvas, "--color-surface-deep", bottom);
+    const ink = read(canvas, "--color-ink", bottom);
     const ground = c.createLinearGradient(0, 0, 0, 596);
-    ground.addColorStop(0, top);
-    ground.addColorStop(1, bottom);
+    ground.addColorStop(0, bright);
+    ground.addColorStop(0.12, accent);
+    ground.addColorStop(0.26, solid);
+    ground.addColorStop(0.44, bottom);
+    ground.addColorStop(0.62, deep);
+    ground.addColorStop(0.78, ink);
+    ground.addColorStop(1, ink);
     c.fillStyle = ground;
     c.fillRect(0, 0, 720, 596);
 
@@ -101,10 +112,12 @@ class Sky {
     c.fillStyle = glow;
     c.fillRect(0, 0, 720, 596);
     c.globalAlpha = 1;
+    // The foot deepens into the ink rather than back into crimson: the bottom
+    // of this window is the black end of the journey, not a dimmer red.
     const foot = c.createLinearGradient(0, 380, 0, 596);
     foot.addColorStop(0, "transparent");
-    foot.addColorStop(1, bottom);
-    c.globalAlpha = 0.35 + smooth(0.4, 1, up) * 0.35;
+    foot.addColorStop(1, ink);
+    c.globalAlpha = 0.28 + smooth(0.4, 1, up) * 0.3;
     c.fillStyle = foot;
     c.fillRect(0, 380, 720, 216);
     c.globalAlpha = 1;
