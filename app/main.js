@@ -3699,7 +3699,7 @@ const links = {
   deepseek: "https://platform.deepseek.com/api_keys",
   trustedrouter: "https://trustedrouter.com/console/api-keys",
   voiceGuide:
-    "https://github.com/helpmeai-zizo/shayef/blob/mazen-arabic/docs/local.md",
+    "https://github.com/helpmeai-zizo/shayef/blob/mazen-arabic/docs/local.md#add-voice-with-whisper",
 };
 // A spoken answer that is not part of a live session. Google's voice, with the
 // same key the app already holds. Anything wrong here returns null, and the bar
