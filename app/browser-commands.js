@@ -24,6 +24,8 @@ function browserCommand(input) {
   if (scoped && !context.scope) return invalid;
   const command = scoped ? scoped[2] : raw.replace(/^browser\s+/i, "");
   if (/^back$/iu.test(command.trim())) return { action: "back" };
+  if (/^(?:refresh|reload)$/iu.test(command.trim()))
+    return { action: "refresh" };
   const press = /^press\s+(.+)$/iu.exec(command.trim());
   if (press) {
     const key = cleanName(press[1]).toLowerCase();
@@ -89,6 +91,8 @@ const errors = {
   covered: "“{name}” is on the page but something is covering it.",
   noback: "There is no page before this one to go back to.",
   keyname: "Shayef doesn’t know the key “{name}”. Try Enter, Tab or Escape.",
+  frame:
+    "This page keeps part of itself inside a frame from another site, and Shayef won’t reach into it.",
   backaway: "Going back would leave this site, so Shayef won’t follow it.",
   changed: "The page changed. Check the control and try again.",
   unconfirmed:

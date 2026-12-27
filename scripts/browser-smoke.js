@@ -261,6 +261,13 @@ async function test() {
   await assert.rejects(run({ action: "press", text: "f13" }, approve), {
     code: "keyname",
   });
+  // A page that keeps part of itself in a frame says so, instead of pretending
+  // the thing is not there.
+  await evalFixture(
+    "document.body.insertAdjacentHTML('beforeend', '<iframe title=\"pay\" src=\"https://other.invalid/pay\"></iframe>')",
+  );
+  await assert.rejects(run(click("Pay now"), approve), { code: "frame" });
+  await evalFixture("document.querySelector('iframe')?.remove()");
   // Leave the fixture as the rest of the walk expects it.
   await evalFixture(
     "document.querySelector('div[style*=\"3000px\"]')?.remove(); scrollTo(0, 0)",

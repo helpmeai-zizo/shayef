@@ -7,9 +7,17 @@
   width: 720px;
 }
 #sky {
+  /* One surface that darkens the whole way down: the mark's brightest crimson
+     at the top, through its darker crimsons, into the warm near-black. No seam
+     and no second panel, so the window reads as one thing. */
   background: linear-gradient(
-    var(--color-surface-top),
-    var(--color-surface-bottom)
+    180deg,
+    var(--color-surface-bright) 0%,
+    var(--color-accent) 18%,
+    var(--color-surface-solid) 40%,
+    var(--color-surface-bottom) 66%,
+    var(--color-surface-deep) 86%,
+    var(--color-ink) 100%
   );
   height: 100%;
   inset: 0;
@@ -17,9 +25,11 @@
   width: 100%;
 }
 #scrim {
+  /* A dark veil, not a crimson one: the surface itself is already going dark
+     at the bottom, and a red veil there would drag it back to crimson. */
   background: linear-gradient(
     transparent 45%,
-    color-mix(in srgb, var(--color-surface-bottom) 78%, transparent) 88%
+    color-mix(in srgb, var(--color-ink) 62%, transparent) 92%
   );
   inset: 0;
   position: absolute;
@@ -146,7 +156,7 @@ h1 {
   text-wrap: pretty;
 }
 .copy {
-  bottom: 122px;
+  bottom: 92px;
   left: 72px;
   position: absolute;
   right: 40px;
@@ -708,36 +718,4 @@ h1 {
 }
 .foot .btn.sec:hover {
   background: var(--color-fill);
-}
-
-/* The second surface. The mark's own crimson above, the warm near-black from
-   the mark's deepest shade below, joined by a mint hairline. The question
-   stays on the crimson, where it is the loudest thing on the window. */
-#band {
-  background: var(--color-ink);
-  border-top: 2px solid var(--color-ok);
-  bottom: 0;
-  height: 96px;
-  left: 0;
-  position: absolute;
-  right: 0;
-}
-.foot {
-  bottom: 26px;
-}
-.foot .btn.pri {
-  color: var(--color-ink);
-}
-/* On the ink band the quiet actions need the warm off-white, not the crimson
-   that reads well on the surface above. */
-.foot .link {
-  color: var(--color-on-ink);
-  text-decoration-color: color-mix(
-    in srgb,
-    var(--color-on-ink) 40%,
-    transparent
-  );
-}
-.foot .link:hover {
-  color: var(--color-text);
 }

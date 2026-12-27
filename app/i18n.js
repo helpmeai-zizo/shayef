@@ -14,6 +14,8 @@ const korean = {
   "There is no page before this one to go back to.": "이전 페이지가 없습니다.",
   "Shayef doesn’t know the key “{name}”. Try Enter, Tab or Escape.":
     "Shayef가 “{name}” 키를 모릅니다. Enter, Tab, Escape를 써 보세요.",
+  "This page keeps part of itself inside a frame from another site, and Shayef won’t reach into it.":
+    "이 페이지는 다른 사이트의 프레임 안에 일부를 두고 있어서 Shayef가 그 안으로 들어가지 않습니다.",
   "Going back would leave this site, so Shayef won’t follow it.":
     "뒤로 가면 이 사이트를 벗어나므로 Shayef가 따라가지 않습니다.",
 
@@ -1002,6 +1004,8 @@ const simplifiedChinese = {
   "There is no page before this one to go back to.": "没有可以返回的上一页。",
   "Shayef doesn’t know the key “{name}”. Try Enter, Tab or Escape.":
     "Shayef 不认识「{name}」这个键。试试 Enter、Tab 或 Escape。",
+  "This page keeps part of itself inside a frame from another site, and Shayef won’t reach into it.":
+    "这个页面有一部分放在另一个网站的框架里，Shayef 不会进入其中。",
   "Going back would leave this site, so Shayef won’t follow it.":
     "返回会离开这个网站，Shayef 不会跟着去。",
 
@@ -1985,6 +1989,8 @@ const traditionalChinese = {
   "There is no page before this one to go back to.": "沒有可以返回的上一頁。",
   "Shayef doesn’t know the key “{name}”. Try Enter, Tab or Escape.":
     "Shayef 不認識「{name}」這個鍵。試試 Enter、Tab 或 Escape。",
+  "This page keeps part of itself inside a frame from another site, and Shayef won’t reach into it.":
+    "這個頁面有一部分放在另一個網站的框架裡，Shayef 不會進入其中。",
   "Going back would leave this site, so Shayef won’t follow it.":
     "返回會離開這個網站，Shayef 不會跟著去。",
 
@@ -2970,6 +2976,8 @@ const arabic = {
     "مفيش صفحة قبل دي أرجع لها.",
   "Shayef doesn’t know the key “{name}”. Try Enter, Tab or Escape.":
     "شايف مش عارف زرار «{name}». جرّب Enter أو Tab أو Escape.",
+  "This page keeps part of itself inside a frame from another site, and Shayef won’t reach into it.":
+    "الصفحة دي حاطة جزء منها جوه إطار من موقع تاني، وشايف مش بيدخل جوه الإطارات.",
   "Going back would leave this site, so Shayef won’t follow it.":
     "الرجوع ده بيطلع برة الموقع، فشايف مش هيروح له.",
 

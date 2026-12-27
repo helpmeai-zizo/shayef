@@ -284,6 +284,7 @@ async function why(debuggerClient, step, origin, wait) {
     if (said === "offsite") return "offsite";
     if (said === "blocked") return "blocked";
     if (said === "private") return "private";
+    if (said === "frame") return "frame";
     if (said === "covered") return "covered";
     if (said === "changed") return "changed";
     return "notfound";
@@ -490,6 +491,28 @@ function createBrowser(electron) {
     });
   }
 
+  async function refresh({ signal, check }) {
+    if (!isOpen()) fail("missing");
+    const tab = current;
+    const { win, origin } = tab;
+    const wc = win.webContents;
+    return operation(signal, "changed", async (controller, wait) => {
+      if (check?.() === false) fail("cancelled");
+      if (wc.isDestroyed() || win.isDestroyed() || current !== tab)
+        fail("changed");
+      const here = wc.getURL();
+      wc.reload();
+      for (let i = 0; i < 200; i++) {
+        await wait(new Promise((done) => setTimeout(done, 50)));
+        if (wc.isDestroyed() || win.isDestroyed() || current !== tab)
+          fail("changed");
+        if (!sameOrigin(wc.getURL(), origin)) fail("changed");
+        if (!wc.isLoadingMainFrame() && wc.getURL() === here) return true;
+      }
+      fail("changed");
+    });
+  }
+
   async function scroll(direction, { signal, check }) {
     if (!isOpen()) fail("missing");
     const tab = current;
@@ -516,6 +539,7 @@ function createBrowser(electron) {
     const { action, name, text, scope } = step ?? {};
     if (action === "back") return goBack({ signal, check });
     if (action === "scroll") return scroll(text, { signal, check });
+    if (action === "refresh") return refresh({ signal, check });
     if (action === "press") return pressKey(text, { signal, check, approve });
     if (
       !cleanName(name) ||

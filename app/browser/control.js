@@ -471,7 +471,13 @@ function locate(action, name, origin, scope, choice, reveal) {
       )
         off = true;
     }
-    if (!count) return offsite ? "offsite" : "none";
+    if (!count) {
+      // Nothing here, and the page keeps part of itself in frames. That is the
+      // honest answer: the thing may well be on the screen, just not somewhere
+      // this window will reach.
+      if (document.querySelector("iframe, frame")) return "frame";
+      return offsite ? "offsite" : "none";
+    }
     if (count > 1) return "several";
     if (off) return "offscreen";
     // There, on the screen, and something else is lying on top of it. It is
