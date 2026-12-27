@@ -122,6 +122,8 @@ const korean = {
     "일시 정지 · 새 화면을 기다리고 있습니다.",
   "Paused · The screen isn’t clear yet. One moment.":
     "일시 정지 · 화면이 아직 선명하지 않습니다. 잠시만요.",
+  "Paused · That is not the control you named.":
+    "일시 정지 · 말씀하신 그 버튼이 아닙니다.",
   "That action isn’t one I can do. Trying the nearest one instead.":
     "그 동작은 제가 할 수 없습니다. 가장 가까운 방법으로 해보겠습니다.",
   "Unsupported action":
@@ -1113,6 +1115,8 @@ const simplifiedChinese = {
   "Paused · Waiting for a new screen.": "已暂停 · 正在等待新画面。",
   "Paused · The screen isn’t clear yet. One moment.":
     "已暂停 · 画面还不清楚，请稍等。",
+  "Paused · That is not the control you named.":
+    "已暂停 · 这不是你说的那个按钮。",
   "That action isn’t one I can do. Trying the nearest one instead.":
     "这个操作我做不了，我换一个最接近的方式。",
   "Unsupported action":
@@ -2104,6 +2108,8 @@ const traditionalChinese = {
   "Paused · Waiting for a new screen.": "已暫停 · 正在等候新畫面。",
   "Paused · The screen isn’t clear yet. One moment.":
     "已暫停 · 畫面還不清楚，請稍等。",
+  "Paused · That is not the control you named.":
+    "已暫停 · 這不是你說的那個按鈕。",
   "That action isn’t one I can do. Trying the nearest one instead.":
     "這個操作我做不到，我換一個最接近的方式。",
   "Unsupported action":
@@ -3106,6 +3112,8 @@ const arabic = {
   "Paused · Waiting for a new screen.": "متوقف · مستني شاشة جديدة.",
   "Paused · The screen isn’t clear yet. One moment.":
     "الشاشة مش واضحة لسه، لحظة.",
+  "Paused · That is not the control you named.":
+    "متوقف · ده مش الزرار اللي قلته.",
   "That action isn’t one I can do. Trying the nearest one instead.":
     "الحاجة دي مش من اللي أقدر أعملها. بجرّب أقرب حاجة ليها.",
   "Unsupported action":

@@ -48,6 +48,23 @@ function needsReview(step) {
   if (step.action === "press") return !safeKey.test(step.text);
   return ["record", "copy_region", "type"].includes(step.action);
 }
+// A click can say which control it means. Two names that share nothing are
+// two different controls, and pressing the other one is how a request for the
+// YouTube mark opens Facebook. Letters, numbers and spaces only, so a name
+// with a shortcut or a role word still compares.
+function sameName(a, b) {
+  const clean = (text) =>
+    String(text)
+      .toLowerCase()
+      .replace(/[\u064b-\u0652]/g, "")
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim();
+  const one = clean(a),
+    other = clean(b);
+  // Nothing to compare, or nothing named, is not a conflict.
+  if (!one || !other) return true;
+  return one === other || one.includes(other) || other.includes(one);
+}
 const mutates = (s) =>
   s.action.includes("click") ||
   ["type", "press", "scroll", "open"].includes(s.action);
@@ -724,6 +741,11 @@ class Guard {
         ? hit(await (observation.map ??= this.map()), step.x, step.y)
         : null;
     signal.throwIfAborted();
+    // The click says which control it means, and the app knows the name of
+    // the control under the point. When they disagree, press nothing: this is
+    // the click that lands on the wrong thing.
+    if (click && item?.name && step.text && !sameName(step.text, item.name))
+      throw Error("Paused · That is not the control you named.");
     const goal = capture?.goal;
     if (
       goal &&

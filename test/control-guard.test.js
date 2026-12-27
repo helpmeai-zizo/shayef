@@ -287,11 +287,24 @@ test("an approval applies once to the original target and cannot come from model
     allow: false,
   });
   await guard.observe("before");
+  // A field the model writes is not an approval, even when it repeats the
+  // control's own name.
   await assert.rejects(
-    guard.before({ ...click, confirmed: true, text: "approved" }, noop),
+    guard.before({ ...click, confirmed: true, text: "Send" }, noop),
     /cancelled/,
   );
   assert.deepEqual(events, ["ask"]);
+  // A name that is not the control under the point is refused before anyone
+  // is asked, because nothing should be pressed at all.
+  const { guard: named, events: quiet } = setup({
+    snapshot: () => view({ ...button, name: "Send" }),
+  });
+  await named.observe("before");
+  await assert.rejects(
+    named.before({ ...click, text: "approved" }, noop),
+    /not the control you named/,
+  );
+  assert.deepEqual(quiet, []);
   for (const name of ["Send", "Buy now", "Delete", "Confirm", "Post", "전송"])
     assert(needsReview(click, { ...button, name, x: 500, y: 500 }));
   for (const step of [
@@ -1154,4 +1167,26 @@ test("open aliases resolve to listed programs and still run without review", () 
     const [step] = validate([{ action: "open", text }]);
     assert.equal(needsReview(step), false, text);
   }
+});
+
+test("a click that names a different control presses nothing", async () => {
+  // Two controls on one screen: the point is on Facebook, the click says
+  // YouTube. This is the request that opened the wrong site.
+  const youtube = { ...button, name: "YouTube", x: 100, y: 100 };
+  const facebook = { ...button, name: "Facebook", x: 550, y: 380 };
+  const { guard, events } = setup({ snapshot: () => view(youtube, facebook) });
+  await guard.observe("before");
+  await assert.rejects(
+    guard.before({ ...click, text: "YouTube" }, noop),
+    /not the control you named/,
+  );
+  assert.deepEqual(events, [], "nothing is pressed and nobody is asked");
+  // The same point, named correctly, goes ahead.
+  const { guard: second, events: pressed } = setup({
+    snapshot: () => view(youtube, facebook),
+  });
+  await second.observe("before");
+  const answer = await second.before({ ...click, text: "Facebook" }, noop);
+  assert.equal(answer.pressed, true);
+  assert.deepEqual(pressed, ["ask", "press"]);
 });
