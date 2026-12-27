@@ -82,6 +82,7 @@ const errors = {
   unconfirmed:
     "Shayef couldn’t confirm the change. Check the page before continuing.",
   refused: "Check the browser command. Use one site and one visible control.",
+  closing: "The browser is still closing. Try again in a moment.",
   load: "Couldn’t open this page. Check the site’s final https:// address.",
   cancelled: "Cancelled",
 };

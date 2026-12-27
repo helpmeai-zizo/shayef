@@ -320,6 +320,7 @@ async function preview(wc, box, wait) {
 
 function createBrowser(electron) {
   let current, pending;
+  let closing = false;
   function isOpen() {
     return !!current && !current.win.isDestroyed();
   }
@@ -328,7 +329,10 @@ function createBrowser(electron) {
   }
   function close() {
     cancel();
-    if (isOpen()) current.win.destroy();
+    if (isOpen()) {
+      closing = true;
+      current.win.destroy();
+    }
     current = undefined;
   }
 
@@ -364,9 +368,18 @@ function createBrowser(electron) {
 
   async function open(raw, { signal } = {}) {
     const url = browserURL(raw);
-    if (!url || isOpen()) fail("refused");
+    if (!url) fail("refused");
+    // A close that has just been asked for is not the person doing anything
+    // wrong. Give it a moment to finish instead of answering "check the
+    // command", and only then say the browser is still closing.
+    for (let i = 0; i < 20 && pending; i++)
+      await new Promise((done) => setTimeout(done, 100));
+    if (signal?.aborted) fail("cancelled");
+    if (pending || (isOpen() && closing)) fail("closing");
+    if (isOpen()) fail("refused");
     const origin = new URL(url).origin;
     return operation(signal, "load", async (controller, wait) => {
+      closing = false;
       const win = windowFor(electron || require("electron"), origin);
       const tab = (current = { win, origin });
       win.once("closed", () => {

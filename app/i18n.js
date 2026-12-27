@@ -78,6 +78,8 @@ const korean = {
     "페이지가 바뀌었습니다. 항목을 확인하고 다시 시도하세요.",
   "Check the browser command. Use one site and one visible control.":
     "브라우저 명령을 확인하세요. 한 사이트에서 화면에 보이는 항목 하나만 지정하세요.",
+  "The browser is still closing. Try again in a moment.":
+    "브라우저를 아직 닫는 중입니다. 잠시 후 다시 해 주세요.",
   "Couldn’t open this page. Check the site’s final https:// address.":
     "페이지를 열 수 없습니다. 사이트의 최종 https:// 주소를 확인하세요.",
   "Learning · {count}/8": "학습 중 · {count}/8",
@@ -1057,6 +1059,8 @@ const simplifiedChinese = {
     "页面已更改。请检查控件后重试。",
   "Check the browser command. Use one site and one visible control.":
     "请检查浏览器命令。每次只指定一个网站和一个可见的控件。",
+  "The browser is still closing. Try again in a moment.":
+    "浏览器还在关闭中，请稍等一下再试。",
   "Couldn’t open this page. Check the site’s final https:// address.":
     "无法打开此页面。请检查网站的最终 https:// 地址。",
   "Learning · {count}/8": "学习中 · {count}/8",
@@ -2033,6 +2037,8 @@ const traditionalChinese = {
     "頁面已變更。請檢查控制項後再試一次。",
   "Check the browser command. Use one site and one visible control.":
     "請檢查瀏覽器指令。每次只指定一個網站和一個可見的控制項。",
+  "The browser is still closing. Try again in a moment.":
+    "瀏覽器還在關閉中，請稍等一下再試。",
   "Couldn’t open this page. Check the site’s final https:// address.":
     "無法開啟此頁面。請檢查網站的最終 https:// 網址。",
   "Learning · {count}/8": "學習中 · {count}/8",
@@ -3019,6 +3025,8 @@ const arabic = {
     "الصفحة اتغيرت. اتأكد من الزرار وجرّب تاني.",
   "Check the browser command. Use one site and one visible control.":
     "اتأكد من أمر المتصفح. استخدم موقع واحد وزرار واحد ظاهر.",
+  "The browser is still closing. Try again in a moment.":
+    "المتصفح لسه بيقفل. استنى لحظة وجرّب تاني.",
   "Couldn’t open this page. Check the site’s final https:// address.":
     "ما قدرتش أفتح الصفحة دي. اتأكد من عنوان https:// النهائي بتاع الموقع.",
   "Learning · {count}/8": "بيتعلم · {count}/8",
