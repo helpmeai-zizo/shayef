@@ -409,11 +409,21 @@ test("Windows distinguishes listening from a Live request on the same screen str
   await client.frame(true, false);
   await client.frame(true, true);
   await client.frame(false, true);
-  assert.deepEqual(phases, [
-    ["frame", "listening"],
-    ["frame", "request"],
-    ["frame", undefined],
-  ]);
+  // The phase tells the capture what the picture is for; the edge is the
+  // live stream's size cap, which only a live session names.
+  assert.deepEqual(
+    phases.map(([kind, arg]) => [kind, arg?.phase]),
+    [
+      ["frame", "listening"],
+      ["frame", "request"],
+      ["frame", undefined],
+    ],
+  );
+  assert.deepEqual(
+    phases.map(([, arg]) => arg?.edge ?? 0),
+    [0, 0, 0],
+    "a direct call names no edge, so the configured width stands",
+  );
 });
 
 test("a paused local lookup cannot start a new AI request", async (t) => {
