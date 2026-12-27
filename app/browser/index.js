@@ -1,6 +1,6 @@
 const { randomUUID } = require("node:crypto");
 const { cleanName } = require("../controls/map");
-const { locate } = require("./control");
+const { locate, reveal } = require("./control");
 
 // All errors that cross into the bar are fixed codes. Chromium exceptions
 // may contain URLs, field data or page-controlled text.
@@ -132,6 +132,22 @@ function windowFor({ BrowserWindow, session }, origin) {
 // holds the node reference. Parameters are CDP data, never source text.
 async function locateControl(debuggerClient, step, origin, wait) {
   const { action, name, scope, text } = step;
+  // A control that is in the page but below the fold is not missing: it is
+  // scrolled into view first, before the search starts watching the page, then
+  // looked for once. That is what a person does.
+  await bring(debuggerClient, step, origin, wait);
+  // The scroll that just happened is not the page moving under the control, so
+  // it is allowed to settle before the search starts watching for changes.
+  await new Promise((done) => setTimeout(done, 200));
+  const found = await look(debuggerClient, step, origin, wait, false);
+  if (found) return found;
+  // Nothing pressable. The page is asked why, so the person is told which of
+  // the three it is instead of one message for all of them.
+  fail(await why(debuggerClient, step, origin, wait));
+}
+
+async function look(debuggerClient, step, origin, wait, reveal) {
+  const { action, name, scope, text } = step;
   const { frameTree } = await wait(
     debuggerClient.sendCommand("Page.getFrameTree"),
   );
@@ -153,10 +169,15 @@ async function locateControl(debuggerClient, step, origin, wait) {
         origin,
         scope ?? null,
         action === "select" ? text : null,
+        reveal === true,
       ].map((value) => ({ value })),
     }),
   );
-  if (result?.subtype === "error" || !result?.objectId) fail("ambiguous");
+  // Three different answers, three different things to say. Nothing found is
+  // not the same as two that fit, and neither is the page holding it off the
+  // screen.
+  if (result?.subtype === "error") fail("failed");
+  if (!result?.objectId) return null;
   const call = async (fn, ...values) => {
     const answer = await wait(
       debuggerClient.sendCommand("Runtime.callFunctionOn", {
@@ -196,6 +217,78 @@ async function locateControl(debuggerClient, step, origin, wait) {
 
 // Only the small region around a click goes to the local approval window.
 // Coordinates are thousandths relative to that region, just like the desktop.
+// Scroll the control into view when the page holds it but the screen does not.
+async function bring(debuggerClient, step, origin, wait) {
+  const { action, name, scope } = step;
+  try {
+    const { frameTree } = await wait(
+      debuggerClient.sendCommand("Page.getFrameTree"),
+    );
+    const { executionContextId } = await wait(
+      debuggerClient.sendCommand("Page.createIsolatedWorld", {
+        frameId: frameTree.frame.id,
+        worldName: "Shayef controls",
+      }),
+    );
+    await wait(
+      debuggerClient.sendCommand("Runtime.callFunctionOn", {
+        executionContextId,
+        functionDeclaration: reveal.toString(),
+        arguments: [action, name, origin, scope ?? null].map((value) => ({
+          value,
+        })),
+        returnByValue: true,
+      }),
+    );
+  } catch {}
+}
+
+// Which of the three empty answers it was.
+async function why(debuggerClient, step, origin, wait) {
+  const { action, name, scope, text } = step;
+  try {
+    const { frameTree } = await wait(
+      debuggerClient.sendCommand("Page.getFrameTree"),
+    );
+    const { executionContextId } = await wait(
+      debuggerClient.sendCommand("Page.createIsolatedWorld", {
+        frameId: frameTree.frame.id,
+        worldName: "Shayef controls",
+      }),
+    );
+    const { result } = await wait(
+      debuggerClient.sendCommand("Runtime.callFunctionOn", {
+        executionContextId,
+        functionDeclaration: locate.toString(),
+        arguments: [
+          action,
+          name,
+          origin,
+          scope ?? null,
+          action === "select" ? text : null,
+          false,
+        ].map((value) => ({ value })),
+      }),
+    );
+    if (!result?.objectId) return "notfound";
+    const answer = await wait(
+      debuggerClient.sendCommand("Runtime.callFunctionOn", {
+        objectId: result.objectId,
+        functionDeclaration: "function () { return this.reason(); }",
+        returnByValue: true,
+      }),
+    );
+    const said = answer.result?.value;
+    if (said === "several") return "several";
+    if (said === "offscreen") return "offscreen";
+    if (said === "offsite") return "offsite";
+    if (said === "changed") return "changed";
+    return "notfound";
+  } catch {
+    return "notfound";
+  }
+}
+
 async function preview(wc, box, wait) {
   const { x, y, width, height, viewportWidth, viewportHeight } = box;
   const size = wc.getOwnerBrowserWindow().getContentBounds();
@@ -367,7 +460,11 @@ function createBrowser(electron) {
         );
         const info = await control.ready();
         await checkpoint();
-        if (!info) fail("ambiguous");
+        // Ready said no. Ask the control which reason it is, so a page that
+        // changed, a control that leaves the site, one that is off the screen
+        // and one that was never there each get their own message.
+        if (!info)
+          fail(await why(client, { action, name, text, scope }, origin, wait));
         const picture = action === "click" ? await preview(wc, info, wait) : {};
         if ((await control.current()) !== true) fail("changed");
         await checkpoint();

@@ -4035,7 +4035,7 @@ async function runBrowser(command) {
   } catch (error) {
     if (token !== epoch || signal.aborted) return;
     finish(
-      tr(browserMessage(error?.code)),
+      tr(browserMessage(error?.code), { name: command.name || "" }),
       error?.code === "cancelled" ? "note" : "reply",
     );
   }

@@ -71,6 +71,10 @@ const errors = {
   missing:
     "Open a site first. Type “open browser” followed by its https:// address.",
   ambiguous: "Keep one matching control in view and check its name.",
+  several: "More than one control answers to “{name}”. Say which one.",
+  notfound: "“{name}” is not on this page.",
+  offscreen: "“{name}” is on the page but could not be brought into view.",
+  offsite: "“{name}” leads to another site, so Shayef won’t press it.",
   changed: "The page changed. Check the control and try again.",
   unconfirmed:
     "Shayef couldn’t confirm the change. Check the page before continuing.",

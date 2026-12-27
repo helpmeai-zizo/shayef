@@ -1,4 +1,12 @@
 const korean = {
+  "More than one control answers to “{name}”. Say which one.":
+    "“{name}”에 해당하는 항목이 여러 개입니다. 어느 것인지 말해 주세요.",
+  "“{name}” is not on this page.": "“{name}”은(는) 이 페이지에 없습니다.",
+  "“{name}” is on the page but could not be brought into view.":
+    "“{name}”은(는) 페이지에 있지만 화면으로 가져올 수 없습니다.",
+  "“{name}” leads to another site, so Shayef won’t press it.":
+    "“{name}”은(는) 다른 사이트로 이동하므로 Shayef가 누르지 않습니다.",
+
   "Finished while you were away. The report is saved.":
     "자리에 없을 때 끝났습니다. 보고서를 저장했습니다.",
   "Keep it open and awake: Shayef has to stay running, the machine has to stay awake, and the screen has to stay unlocked.":
@@ -967,6 +975,14 @@ const korean = {
 };
 
 const simplifiedChinese = {
+  "More than one control answers to “{name}”. Say which one.":
+    "有多个控件都叫「{name}」，请说明是哪一个。",
+  "“{name}” is not on this page.": "「{name}」不在这个页面上。",
+  "“{name}” is on the page but could not be brought into view.":
+    "「{name}」在页面上，但无法滚动到可见位置。",
+  "“{name}” leads to another site, so Shayef won’t press it.":
+    "「{name}」会跳到另一个网站，Shayef 不会点它。",
+
   "Finished while you were away. The report is saved.":
     "你不在时已完成，报告已保存。",
   "Keep it open and awake: Shayef has to stay running, the machine has to stay awake, and the screen has to stay unlocked.":
@@ -1930,6 +1946,14 @@ const simplifiedChinese = {
 };
 
 const traditionalChinese = {
+  "More than one control answers to “{name}”. Say which one.":
+    "有多個控制項都叫「{name}」，請說明是哪一個。",
+  "“{name}” is not on this page.": "「{name}」不在這個頁面上。",
+  "“{name}” is on the page but could not be brought into view.":
+    "「{name}」在頁面上，但無法捲動到可見位置。",
+  "“{name}” leads to another site, so Shayef won’t press it.":
+    "「{name}」會跳到另一個網站，Shayef 不會點它。",
+
   "Finished while you were away. The report is saved.":
     "你不在時已完成，報告已儲存。",
   "Keep it open and awake: Shayef has to stay running, the machine has to stay awake, and the screen has to stay unlocked.":
@@ -2894,6 +2918,14 @@ const traditionalChinese = {
 };
 
 const arabic = {
+  "More than one control answers to “{name}”. Say which one.":
+    "في أكتر من حاجة اسمها «{name}». قول أنهي واحدة.",
+  "“{name}” is not on this page.": "«{name}» مش في الصفحة دي.",
+  "“{name}” is on the page but could not be brought into view.":
+    "«{name}» موجودة في الصفحة بس معرفتش أوصلها للشاشة.",
+  "“{name}” leads to another site, so Shayef won’t press it.":
+    "«{name}» بيودّي على موقع تاني، فمش هضغطه.",
+
   "Finished while you were away. The report is saved.":
     "خلصت وانت مش قاعد. التقرير محفوظ.",
   "Keep it open and awake: Shayef has to stay running, the machine has to stay awake, and the screen has to stay unlocked.":

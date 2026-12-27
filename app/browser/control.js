@@ -1,6 +1,44 @@
 // Runs in a private Chromium world. Only names needed for the search enter
 // before approval. Field contents, page data and DOM references stay here.
-function locate(action, name, origin, scope, choice) {
+// A control that is in the page but below the fold is not missing. This pass
+// only scrolls, before anything starts watching the page for changes: a scroll
+// during the search would look like the page moving under the control.
+function reveal(action, name, origin, scope) {
+  const normalize = (s) =>
+    s.trim().replace(/\s+/gu, " ").normalize().toLowerCase();
+  const wanted = normalize(name);
+  const buttons =
+    "[type=button], [type=submit], [type=reset], [type=checkbox], [type=radio]";
+  const selector = {
+    type: `input:not(${buttons}), textarea`,
+    select: "select",
+    click: `button, a[href], input:is(${buttons}), [role=button], [role=link], [role=menuitem]`,
+  }[action];
+  if (!selector) return "none";
+  const matches = [];
+  for (const el of document.querySelectorAll(selector)) {
+    const label =
+      el.getAttribute("aria-label") ||
+      (el.labels?.length
+        ? Array.from(el.labels, (one) => one.textContent).join(" ")
+        : el.placeholder || el.textContent);
+    if (!label || normalize(label) !== wanted) continue;
+    if (
+      !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+    )
+      continue;
+    matches.push(el);
+  }
+  if (!matches.length) return "none";
+  if (matches.length > 1) return "several";
+  matches[0].scrollIntoView({ block: "center", inline: "center" });
+  return "scrolled";
+}
+
+// `reveal` is the second look: a control that is in the page but below the fold
+// is scrolled into view instead of being called missing. A person scrolls to
+// what they want to press; so does this.
+function locate(action, name, origin, scope, choice, reveal) {
   const normalize = (s) =>
     s.trim().replace(/\s+/gu, " ").normalize().toLowerCase();
   const wanted = normalize(name);
@@ -178,6 +216,11 @@ function locate(action, name, origin, scope, choice) {
   const focus = document.activeElement;
   const address = location.href;
   let stale = false;
+  // Seen in the page, but off the screen it was read on.
+  let offscreen = false;
+  // Seen in the page, but not a control this window may press: a link that
+  // leaves the site, a download, a new tab. It is there, so say that.
+  let offsite = false;
   // undefined means nothing has appeared yet. null is an unsafe or ambiguous
   // match, which ends discovery even if one of the matches later disappears.
   function find() {
@@ -206,10 +249,21 @@ function locate(action, name, origin, scope, choice) {
         y + height <= 0 ||
         x >= innerWidth ||
         y >= innerHeight
-      )
+      ) {
+        // In the page but not on the screen. On the second look it is brought
+        // into view, and the frame after that finds it where it now is.
+        if (reveal) {
+          offscreen = true;
+          el.scrollIntoView({ block: "center", inline: "center" });
+        }
         continue;
+      }
       const role = kind(el);
-      if (!role || result) return null;
+      if (!role) {
+        offsite = true;
+        continue;
+      }
+      if (result) return null;
       const option = action === "select" ? optionFor(el) : undefined;
       if (option === null) return null;
       const hit = document.elementFromPoint(x + width / 2, y + height / 2);
@@ -241,6 +295,10 @@ function locate(action, name, origin, scope, choice) {
         },
       };
     }
+    // Nothing pressable was in view. If the page does hold it, say so rather
+    // than calling it missing or ambiguous.
+    if (!result && offscreen) return { offscreen: true };
+    if (!result && offsite) return { offsite: true };
     return result;
   }
 
@@ -312,31 +370,37 @@ function locate(action, name, origin, scope, choice) {
   // Once seen, neither the control nor its group may be swapped out.
   // Two successive frames must agree before review.
   function ready() {
+    const said = wait();
+    return said;
+  }
+  function wait() {
     let last;
-    return waitFrames(1500, () => {
-      const now = find();
-      if (
-        now === null ||
-        (last &&
-          (now?.el !== last.el ||
-            now.group !== last.group ||
-            (last.option && last.option !== now.option)))
-      )
-        return null;
-      if (same(last, now)) {
-        target = now;
-        observer.observe(target.el, {
-          attributes: true,
-          childList: true,
-          characterData: true,
-          subtree: true,
-        });
-        for (let a = target.el.parentElement; a; a = a.parentElement)
-          observer.observe(a, { attributes: true, childList: true });
-        return target.info;
-      }
-      last = now;
-    });
+    return (
+      waitFrames(1500, () => {
+        const now = find();
+        if (
+          now === null ||
+          (last &&
+            (now?.el !== last.el ||
+              now.group !== last.group ||
+              (last.option && last.option !== now.option)))
+        )
+          return null;
+        if (same(last, now)) {
+          target = now;
+          observer.observe(target.el, {
+            attributes: true,
+            childList: true,
+            characterData: true,
+            subtree: true,
+          });
+          for (let a = target.el.parentElement; a; a = a.parentElement)
+            observer.observe(a, { attributes: true, childList: true });
+          return target.info;
+        }
+        last = now;
+      }) ?? null
+    );
   }
 
   // A page can accept the event and put the old selection back on the
@@ -352,8 +416,52 @@ function locate(action, name, origin, scope, choice) {
     return confirmed === true ? true : "unconfirmed";
   }
 
+  // Why nothing was pressable, asked only when the search came up empty:
+  // nothing in the page, several that fit, or the one that fits is off screen.
+  function reason() {
+    // The page or the window moved out from under the control between the
+    // search and the press. That is not the same as it never being there.
+    if (
+      stale ||
+      location.origin !== origin ||
+      location.href !== address ||
+      document.activeElement !== focus ||
+      window !== top ||
+      document.visibilityState !== "visible" ||
+      activeRoot() !== root
+    )
+      return "changed";
+    const group = container();
+    if (!group) return "none";
+    let count = 0;
+    let off = false;
+    let offsite = false;
+    for (const el of group.querySelectorAll(selector)) {
+      if (!visible(el) || normalize(label(el)) !== wanted) continue;
+      if (!kind(el)) {
+        offsite = true;
+        continue;
+      }
+      count++;
+      const { x, y, width, height } = el.getBoundingClientRect();
+      if (
+        width < 3 ||
+        height < 3 ||
+        x + width <= 0 ||
+        y + height <= 0 ||
+        x >= innerWidth ||
+        y >= innerHeight
+      )
+        off = true;
+    }
+    if (!count) return offsite ? "offsite" : "none";
+    if (count > 1) return "several";
+    return off ? "offscreen" : "none";
+  }
+
   return {
     ready,
+    reason,
     release,
     current() {
       return !!target && same(target, find());
@@ -399,4 +507,4 @@ function locate(action, name, origin, scope, choice) {
     },
   };
 }
-module.exports = { locate };
+module.exports = { locate, reveal };
