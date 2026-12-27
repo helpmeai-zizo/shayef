@@ -1211,3 +1211,44 @@ test("a backed-up uplink sends a smaller, rougher picture", () => {
   assert.deepEqual(frameSize(true, 1024), { quality: 62, widest: 1024 });
   assert.deepEqual(frameSize(false, 0), { quality: 82, widest: 1920 });
 });
+
+test("a point the tree cannot name is asked before it is pressed", async () => {
+  // The window names its controls, so an unnamed point is a guess worth one
+  // question. The click is at (100,100); the only control is elsewhere.
+  const { guard, events } = setup({
+    snapshot: () => view(button),
+    reviewMode: () => "matters",
+  });
+  await guard.observe("before");
+  const pressed = await guard.before({ action: "click", x: 100, y: 100 }, noop);
+  // The question comes first. Nothing is pressed natively, because there is no
+  // control to press: the pointer click happens after this, in the caller.
+  assert.deepEqual(events, ["ask"]);
+  assert.ok(!pressed.pressed);
+  // Refusing the question presses nothing.
+  const { guard: refused, events: quiet } = setup({
+    snapshot: () => view(button),
+    allow: false,
+    reviewMode: () => "matters",
+  });
+  await refused.observe("before");
+  await assert.rejects(
+    refused.before({ action: "click", x: 100, y: 100 }, noop),
+    /cancelled/,
+  );
+  assert.deepEqual(quiet, ["ask"]);
+});
+
+test("a window that names nothing is pressed without a question", async () => {
+  // A canvas or a page without accessibility has no names to offer, so a
+  // question would be the only thing every click ever got.
+  const { guard, events } = setup({
+    snapshot: () => view(),
+    reviewMode: () => "matters",
+  });
+  await guard.observe("before");
+  await guard.before({ action: "click", x: 100, y: 100 }, noop);
+  // Nobody is asked, and nothing is pressed natively: with no control under
+  // the point the caller does the pointer click, as it always did.
+  assert.deepEqual(events, []);
+});

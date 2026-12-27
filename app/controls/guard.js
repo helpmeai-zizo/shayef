@@ -745,11 +745,29 @@ class Guard {
     // knows who has the keyboard and the screen changed.
     if (this.unplaced && keys(step) && needsReview(step)) redrawn(step);
     const click = step.action.includes("click");
-    let item =
+    const map =
       click && step.x != null && observation
-        ? hit(await (observation.map ??= this.map()), step.x, step.y)
+        ? await (observation.map ??= this.map())
         : null;
+    let item = map ? hit(map, step.x, step.y) : null;
     signal.throwIfAborted();
+    // A point the tree cannot name is a guess. When this window does name its
+    // controls, an unnamed point is worth one question before it is pressed.
+    // A window that names nothing at all (a canvas, a video, a page without
+    // accessibility) would make every click a question, and there the picture
+    // is all there is.
+    // Two controls at one point are ambiguity, not emptiness: that is refused
+    // where it always was, never turned into a question.
+    const ambiguous =
+      click &&
+      !item &&
+      !!map?.some((entry) => entry && hit([entry], step.x, step.y));
+    const unnamed =
+      click &&
+      !item &&
+      !ambiguous &&
+      !step.text &&
+      (map || []).some((entry) => entry?.name);
     // The click says which control it means, and the app knows the name of
     // the control under the point. When they disagree, press nothing: this is
     // the click that lands on the wrong thing.
@@ -838,7 +856,7 @@ class Guard {
     // Clicking Allow, or pressing its shortcut, is the person's doing too, but
     // it changes nothing else.
     let allowed;
-    if (review && (requireReview || this.asks(step, item, kind))) {
+    if (review && (requireReview || unnamed || this.asks(step, item, kind))) {
       const typed = this.typed;
       const words = await this.written(app, item);
       signal.throwIfAborted();
