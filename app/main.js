@@ -2386,9 +2386,10 @@ async function captureMedia(kind, arg) {
   if (compositor && kind !== "record") {
     const img = await capture();
     if (kind === "signature") {
-      const { hashPixels } = require("./screen-hash");
+      const { encodeFrame } = require("./screen-hash");
       const small = img.resize({ width: 48 });
-      return hashPixels(small.toBitmap());
+      const { width, height } = small.getSize();
+      return encodeFrame(width, height, small.toBitmap());
     }
     if (kind === "zoom") return compositorDetail(img, arg);
     const { width, height } = img.getSize();

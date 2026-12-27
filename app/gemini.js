@@ -8,6 +8,7 @@ const { google, router } = require("./gemini-wire");
 const { tool: blenderTool } = require("./blender");
 const { record, summary, wall } = require("./step-summary");
 const { liveModels } = require("./providers");
+const { caretOnly, decodeFrame } = require("./screen-hash");
 const { googleLocationError } = require("./trouble");
 
 const jpeg = "data:image/jpeg;base64,";
@@ -157,6 +158,15 @@ class ScreenStream {
         );
     }
   }
+  // The same screen, or one that only differs where a text cursor blinks.
+  // Either way a picture would tell the model nothing new.
+  sameScreen(sig) {
+    if (sig === this.signatureBefore) return true;
+    const now = decodeFrame(sig),
+      before = decodeFrame(this.signatureBefore);
+    if (!now || !before) return false;
+    return caretOnly(before.bytes, now.bytes, now.width, now.height);
+  }
   async capture(signal, inline) {
     // A cheap fingerprint first. Encoding a full picture only to learn that
     // nothing moved is the most expensive thing a still screen does, and on a
@@ -168,11 +178,7 @@ class ScreenStream {
         ? null
         : await this.signature().catch(() => null);
     if (signal.aborted) return;
-    if (
-      sig &&
-      sig === this.signatureBefore &&
-      this.version === this.displayVersion()
-    ) {
+    if (sig && this.sameScreen(sig) && this.version === this.displayVersion()) {
       this.interval = Math.min(streamSlowest, this.interval * 1.5);
       return;
     }

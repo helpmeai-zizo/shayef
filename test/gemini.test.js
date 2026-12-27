@@ -1673,3 +1673,44 @@ test("a still screen costs a fingerprint, not an encoded picture", async (t) => 
   await stream.update();
   assert.equal(frames.length, 2);
 });
+
+test("a blinking caret does not cost a picture a second", async (t) => {
+  const { ScreenStream } = require("../app/gemini");
+  const { encodeFrame } = require("../app/screen-hash");
+  const width = 6,
+    height = 4;
+  const base = new Uint8Array(width * height * 4).fill(180);
+  const caret = (on) => {
+    const bytes = new Uint8Array(base);
+    if (on) for (let row = 1; row < 3; row++) bytes[(row * width + 2) * 4] = 20;
+    return encodeFrame(width, height, bytes);
+  };
+  const frames = [];
+  const stream = new ScreenStream(
+    async () => {
+      frames.push(1);
+      return blue;
+    },
+    () => {},
+    () => {},
+    () => 0,
+  );
+  t.after(() => stream.close());
+  let signature = caret(false);
+  stream.signature = async () => signature;
+  await stream.update();
+  assert.equal(frames.length, 1, "the first look encodes a picture");
+  // The cursor appears, then goes: neither is worth a picture.
+  signature = caret(true);
+  await stream.update();
+  signature = caret(false);
+  await stream.update();
+  assert.equal(frames.length, 1, "a caret is not a change");
+  // Something real, and the picture goes out.
+  const changed = new Uint8Array(base);
+  for (let column = 0; column < width; column++)
+    changed[(3 * width + column) * 4] = 0;
+  signature = encodeFrame(width, height, changed);
+  await stream.update();
+  assert.equal(frames.length, 2);
+});

@@ -48,7 +48,9 @@ function frameSignature(canvas, source, rect) {
   const context = canvas.getContext("2d", { willReadFrequently: true });
   context.drawImage(source, x, y, width, height, 0, 0, w, h);
   const pixels = context.getImageData(0, 0, w, h).data;
-  return (typeof hashPixels === "function" ? hashPixels : () => "")(pixels);
+  return typeof encodeFrame === "function"
+    ? encodeFrame(w, h, pixels)
+    : hashPixels(pixels);
 }
 
 // Freeze just this frame while encoding both images. Only the close-up goes

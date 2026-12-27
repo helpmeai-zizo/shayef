@@ -19,4 +19,55 @@ function hashPixels(pixels) {
   // we are here to catch.
   return hashBytes(pixels);
 }
-if (typeof module !== "undefined") module.exports = { hashBytes, hashPixels };
+// A text cursor blinks. That is a change nobody needs a new picture for, and
+// on a live session it would cost one picture a second forever. Two screens
+// are the same for our purposes when everything outside one narrow, short
+// vertical strip is identical: that is what a caret looks like.
+function caretOnly(previous, next, width, height) {
+  if (!previous || !next || previous.length !== next.length || !width)
+    return false;
+  let left = width,
+    right = -1,
+    top = height,
+    bottom = -1;
+  for (let row = 0; row < height; row++) {
+    for (let column = 0; column < width; column++) {
+      const at = (row * width + column) * 4;
+      if (
+        previous[at] === next[at] &&
+        previous[at + 1] === next[at + 1] &&
+        previous[at + 2] === next[at + 2]
+      )
+        continue;
+      if (column < left) left = column;
+      if (column > right) right = column;
+      if (row < top) top = row;
+      if (row > bottom) bottom = row;
+    }
+  }
+  if (right < 0) return true;
+  return right - left <= 2 && bottom - top <= 34;
+}
+
+// The small buffer as text, so it can cross a process boundary unchanged.
+function encodeFrame(width, height, bytes) {
+  let text = "";
+  for (let i = 0; i < bytes.length; i++) text += String.fromCharCode(bytes[i]);
+  return width + "x" + height + "|" + text;
+}
+function decodeFrame(value) {
+  const match = /^(\d+)x(\d+)\|([\s\S]*)$/.exec(String(value || ""));
+  if (!match) return null;
+  const bytes = new Uint8Array(match[3].length);
+  for (let i = 0; i < bytes.length; i++) bytes[i] = match[3].charCodeAt(i);
+  return { width: Number(match[1]), height: Number(match[2]), bytes };
+}
+
+if (typeof module !== "undefined")
+  module.exports = {
+    hashBytes,
+    hashPixels,
+    caretOnly,
+    encodeFrame,
+    decodeFrame,
+  };
