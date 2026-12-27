@@ -1266,3 +1266,26 @@ test("one yes covers unnamed presses for the rest of the session", async () => {
   await guard.before({ action: "click", x: 40, y: 40 }, noop);
   assert.deepEqual(events, ["ask"], "the answer is remembered for the session");
 });
+
+test("the control under the point is read from the newest screen", async () => {
+  // The click was planned on a picture that has since been replaced, and the
+  // control at that point is a different one now. The name check must compare
+  // against what is there, not against the older read.
+  let reads = 0;
+  const moved = { ...button, name: "Facebook", x: 550, y: 380 };
+  const { guard, events } = setup({
+    snapshot: () => {
+      reads++;
+      return view(reads === 1 ? button : moved);
+    },
+    reviewMode: () => "matters",
+  });
+  await guard.observe("before");
+  // A newer picture arrives without being observed as a request.
+  guard.saw("after", { clicks: 0, strokes: 0, at: 0 });
+  await assert.rejects(
+    guard.before({ ...click, text: "Search" }, noop),
+    /not the control you named/,
+  );
+  assert.deepEqual(events, [], "nothing is pressed on a stale read");
+});

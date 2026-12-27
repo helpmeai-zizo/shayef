@@ -748,9 +748,14 @@ class Guard {
     // knows who has the keyboard and the screen changed.
     if (this.unplaced && keys(step) && needsReview(step)) redrawn(step);
     const click = step.action.includes("click");
+    // The picture this click was planned on may already be an old one. The
+    // control under the point is read from the newest screen when there is a
+    // newer one, so the name check and the press agree with what is there now.
     const map =
       click && step.x != null && observation
-        ? await (observation.map ??= this.map())
+        ? this.newest && observation.frame !== this.newest
+          ? await this.map()
+          : await (observation.map ??= this.map())
         : null;
     let item = map ? hit(map, step.x, step.y) : null;
     signal.throwIfAborted();
