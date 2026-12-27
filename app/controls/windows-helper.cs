@@ -294,7 +294,10 @@ public sealed class ActiveWindow {
         // A visible button may have no InvokePattern. Keep its identity for
         // read-only checks, but never arm an invocation for that button.
         object pattern;
-        pointerOnly = row.role == "button" &&
+        // A link is pressed through its own pattern when it has one. When it
+        // does not, it is read-only here and the pointer does the work, the
+        // same rule a button already follows.
+        pointerOnly = (row.role == "button" || row.role == "link") &&
           !node.TryGetCurrentPattern(InvokePattern.Pattern, out pattern);
         if (!pointerOnly) target = node;
         controls.Add(row);
@@ -313,7 +316,7 @@ public sealed class ActiveWindow {
     object pattern;
     // A control is asked to do what it does, through its own pattern. A
     // pointer is only needed by the controls that expose none.
-    if (role == "button") {
+    if (role == "button" || role == "link") {
       if (!current.TryGetCurrentPattern(InvokePattern.Pattern, out pattern))
         return false;
       ((InvokePattern)pattern).Invoke();
@@ -350,7 +353,8 @@ public sealed class ActiveWindow {
   }
 
   static bool Pressable(string role) {
-    return role == "button" || role == "menuitem" || role == "splitbutton" ||
+    return role == "button" || role == "link" ||
+      role == "menuitem" || role == "splitbutton" ||
       role == "combobox" || role == "radio" || role == "tab" ||
       role == "listitem" || role == "treeitem" || role == "checkbox" ||
       role == "switch";

@@ -199,9 +199,11 @@ test("Windows reads control state locally and rejects a missing or different ans
 });
 
 test("Windows presses a control by its own pattern, and never one without", async () => {
-  // No pattern to use: a link, a text field and a slider still need a pointer,
-  // so the helper is never asked to act on them.
-  for (const role of ["link", "edit", "slider"]) {
+  // No pattern to use: a text field and a slider still need a pointer, so the
+  // helper is never asked to act on them. A link is asked, because most links
+  // expose InvokePattern; the helper answers false when one does not, and then
+  // the pointer does the work. That is the YouTube mark and the Facebook icon.
+  for (const role of ["edit", "slider"]) {
     const child = bridge();
     assert.equal(
       await child.adapter.press({ window, control: { ...control, role } }),
@@ -209,6 +211,18 @@ test("Windows presses a control by its own pattern, and never one without", asyn
     );
     assert.equal(child.command, undefined);
   }
+  // A link is offered to the helper like any other pattern role, and the
+  // helper is told to invoke it rather than to move the pointer.
+  const link = bridge();
+  link.adapter
+    .press({ window, control: { ...control, role: "link" } })
+    .catch(() => {});
+  assert.ok(link.command, "a link is offered to the helper");
+  link.send({ ...snapshot, controls: [{ ...control, role: "link" }] });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.match(link.lines[0], /"press":true/);
+  assert.equal(link.lines.at(-1), "invoke");
+  link.close();
   // Every other role the app can act on is pressed through its pattern.
   for (const role of [
     "button",

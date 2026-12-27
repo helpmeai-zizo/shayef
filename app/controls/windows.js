@@ -106,10 +106,13 @@ function openHelper(start) {
 }
 
 // Roles Windows can act on through the control's own UI Automation pattern,
-// without a pointer: Invoke, ExpandCollapse, SelectionItem or Toggle. A link or
-// a text field has no such pattern and still needs a real click.
+// without a pointer: Invoke, ExpandCollapse, SelectionItem or Toggle. A link is
+// pressed through InvokePattern when it has one, and the helper reports back
+// that it does not, in which case the pointer does the work. A text field and a
+// slider always need the pointer.
 const pressable = new Set([
   "button",
+  "link",
   "menuitem",
   "splitbutton",
   "combobox",
