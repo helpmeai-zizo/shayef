@@ -72,6 +72,8 @@ async function test() {
   const approve = async ({ name, frame, origin: site, role, x, y }) => {
     calls++;
     assert.equal(site, origin);
+    // A key press has no control to photograph; it asks about the key alone.
+    if (role === "key") return true;
     if (role === "field") assert.equal(frame, undefined);
     else {
       assert.match(frame, /^data:image\/png;base64,/);
@@ -228,6 +230,41 @@ async function test() {
   assert.equal(wc.getURL(), origin + "/guide");
   await waitForFixturePaint(wc);
   await assert.rejects(run(click("Other site"), approve), { code: "offsite" });
+  // Back goes to the page before this one, inside the site, and it needs no
+  // approval because it presses nothing. Scroll moves the screen and is
+  // measured by the page's own scroll position.
+  const back = new Promise((resolve) => wc.once("did-finish-load", resolve));
+  await run({ action: "back" }, approve);
+  await back;
+  assert.equal(wc.getURL(), origin + "/next");
+  await waitForFixturePaint(wc);
+  await evalFixture(
+    "document.body.insertAdjacentHTML('beforeend', '<div style=\"height:3000px\"></div>')",
+  );
+  await run({ action: "scroll", text: "down" }, approve);
+  assert.ok(
+    (await evalFixture("Math.round(scrollY)")) > 0,
+    "scroll moved down",
+  );
+  await run({ action: "scroll", text: "up" }, approve);
+  assert.equal(await evalFixture("Math.round(scrollY)"), 0);
+  // A named key goes to whatever the page has focused, and a key Shayef does
+  // not know is refused by name instead of guessed at.
+  await evalFixture("document.getElementById('go').focus()");
+  const wasFocused = await evalFixture("document.activeElement.id");
+  await run({ action: "press", text: "tab" }, approve);
+  assert.notEqual(
+    await evalFixture("document.activeElement.id"),
+    wasFocused,
+    "Tab moved the focus",
+  );
+  await assert.rejects(run({ action: "press", text: "f13" }, approve), {
+    code: "keyname",
+  });
+  // Leave the fixture as the rest of the walk expects it.
+  await evalFixture(
+    "document.querySelector('div[style*=\"3000px\"]')?.remove(); scrollTo(0, 0)",
+  );
   await testControls(evalFixture, wc);
   await evalFixture(
     "sessionStorage.setItem('sample','yes');localStorage.setItem('sample','yes')",

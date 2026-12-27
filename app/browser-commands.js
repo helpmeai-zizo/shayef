@@ -23,6 +23,15 @@ function browserCommand(input) {
   const context = scoped ? { scope: cleanName(scoped[1]) } : {};
   if (scoped && !context.scope) return invalid;
   const command = scoped ? scoped[2] : raw.replace(/^browser\s+/i, "");
+  if (/^back$/iu.test(command.trim())) return { action: "back" };
+  const press = /^press\s+(.+)$/iu.exec(command.trim());
+  if (press) {
+    const key = cleanName(press[1]).toLowerCase();
+    return key ? { action: "press", text: key } : invalid;
+  }
+  const scroll = /^scroll(?:\s+(up|down))?$/iu.exec(command.trim());
+  if (scroll)
+    return { action: "scroll", text: (scroll[1] || "down").toLowerCase() };
   const click = /^click\s+(.+)$/iu.exec(command.trimEnd());
   if (click) {
     const name = cleanName(click[1]);
@@ -78,6 +87,9 @@ const errors = {
   blocked: "“{name}” is on the page but it is switched off.",
   private: "Shayef won’t type into “{name}”.",
   covered: "“{name}” is on the page but something is covering it.",
+  noback: "There is no page before this one to go back to.",
+  keyname: "Shayef doesn’t know the key “{name}”. Try Enter, Tab or Escape.",
+  backaway: "Going back would leave this site, so Shayef won’t follow it.",
   changed: "The page changed. Check the control and try again.",
   unconfirmed:
     "Shayef couldn’t confirm the change. Check the page before continuing.",

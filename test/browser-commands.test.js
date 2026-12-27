@@ -35,6 +35,20 @@ test("browser commands keep the older app launcher and unrelated requests intact
     text: "A = B  ",
   });
   assert.deepEqual(browserCommand("close browser"), { action: "close" });
+  // Back, scroll and press move through a page the way a person does.
+  assert.deepEqual(browserCommand("browser back"), { action: "back" });
+  assert.deepEqual(browserCommand("browser scroll"), {
+    action: "scroll",
+    text: "down",
+  });
+  assert.deepEqual(browserCommand("browser scroll up"), {
+    action: "scroll",
+    text: "up",
+  });
+  assert.deepEqual(browserCommand("browser press Enter"), {
+    action: "press",
+    text: "enter",
+  });
 });
 
 test("invalid browser requests never fall through or echo private details", () => {
@@ -43,6 +57,7 @@ test("invalid browser requests never fall through or echo private details", () =
     "open browser http://example.org",
     "please open browser https://invalid@invalid.example",
     "browser click",
+    "browser press",
     "browser in Travel click Edit",
     "browser in Password > click Edit",
     "browser in  > click First",

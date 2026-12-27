@@ -403,9 +403,114 @@ function createBrowser(electron) {
     });
   }
 
+  // Back and scroll change what is on the screen without pressing anything,
+  // so they ask nothing. Back is refused rather than followed when the page
+  // before this one is a different site: this window belongs to one site and
+  // following it would close the window under the person.
+  async function goBack({ signal, check }) {
+    if (!isOpen()) fail("missing");
+    const tab = current;
+    const { win, origin } = tab;
+    const wc = win.webContents;
+    return operation(signal, "changed", async (controller, wait) => {
+      const history = wc.navigationHistory;
+      if (check?.() === false) fail("cancelled");
+      if (wc.isDestroyed() || win.isDestroyed() || current !== tab)
+        fail("changed");
+      // Look at the page before this one first: this window belongs to one
+      // site, and following a page off it would close the window.
+      const at = history.getActiveIndex();
+      const before = at > 0 ? history.getEntryAtIndex(at - 1) : null;
+      if (!before) fail("noback");
+      if (!sameOrigin(before.url, origin)) fail("backaway");
+      const here = wc.getURL();
+      // The page's own history, the same thing the browser's back button does.
+      // The origin was checked above, so this cannot leave the site.
+      await wc.executeJavaScript("history.back()");
+      for (let i = 0; i < 100; i++) {
+        await wait(new Promise((done) => setTimeout(done, 50)));
+        if (wc.isDestroyed()) fail("changed");
+        if (wc.getURL() !== here && !wc.isLoadingMainFrame()) return true;
+      }
+      fail("noback");
+    });
+  }
+
+  // Keys the browser route will press, and the name Electron knows them by.
+  // A short list on purpose: these are the keys a person uses to move through
+  // a page, and nothing that could type into something unseen.
+  const KEYS = {
+    enter: "Return",
+    return: "Return",
+    tab: "Tab",
+    escape: "Escape",
+    esc: "Escape",
+    backspace: "Backspace",
+    up: "Up",
+    down: "Down",
+    left: "Left",
+    right: "Right",
+    pageup: "PageUp",
+    pagedown: "PageDown",
+    home: "Home",
+    end: "End",
+    space: "Space",
+  };
+
+  async function pressKey(text, { signal, check, approve }) {
+    if (!isOpen()) fail("missing");
+    const key = String(text || "")
+      .trim()
+      .toLowerCase();
+    if (!KEYS[key]) fail("keyname");
+    const tab = current;
+    const { win, origin } = tab;
+    const wc = win.webContents;
+    return operation(signal, "changed", async (controller, wait) => {
+      if (check?.() === false) fail("cancelled");
+      if (wc.isDestroyed() || win.isDestroyed() || current !== tab)
+        fail("changed");
+      // A key press acts on whatever the page has focused, so it asks first,
+      // the same way a click does.
+      const yes = await wait(
+        approve({ action: "press", text: key, role: "key", origin }),
+      );
+      if (yes !== true) fail("cancelled");
+      if (check?.() === false) fail("cancelled");
+      const keyCode = KEYS[key];
+      wc.sendInputEvent({ type: "keyDown", keyCode });
+      wc.sendInputEvent({ type: "keyUp", keyCode });
+      return true;
+    });
+  }
+
+  async function scroll(direction, { signal, check }) {
+    if (!isOpen()) fail("missing");
+    const tab = current;
+    const { win } = tab;
+    const wc = win.webContents;
+    return operation(signal, "changed", async (controller, wait) => {
+      if (check?.() === false) fail("cancelled");
+      if (wc.isDestroyed() || win.isDestroyed() || current !== tab)
+        fail("changed");
+      // Scrolled through the page's own API, so no input event is dispatched
+      // and nothing that is waiting for a press is disturbed.
+      const down = direction !== "up";
+      await wait(
+        wc.executeJavaScript(
+          `window.scrollBy({ top: ${down ? 1 : -1} * Math.round(innerHeight * 0.85), left: 0, behavior: "instant" })`,
+        ),
+      );
+      return true;
+    });
+  }
+
   async function perform(step, { signal, check, approve } = {}) {
     if (!isOpen()) fail("missing");
     const { action, name, text, scope } = step ?? {};
+    if (action === "back") return goBack({ signal, check });
+    if (action === "scroll") return scroll(text, { signal, check });
+    if (action === "press") return pressKey(text, { signal, check, approve });
     if (
       !cleanName(name) ||
       (scope !== undefined && !cleanName(scope)) ||

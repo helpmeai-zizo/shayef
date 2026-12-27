@@ -11,6 +11,11 @@ const korean = {
   "Shayef won’t type into “{name}”.": "Shayef는 “{name}”에 입력하지 않습니다.",
   "“{name}” is on the page but something is covering it.":
     "“{name}”은(는) 페이지에 있지만 다른 요소가 가리고 있습니다.",
+  "There is no page before this one to go back to.": "이전 페이지가 없습니다.",
+  "Shayef doesn’t know the key “{name}”. Try Enter, Tab or Escape.":
+    "Shayef가 “{name}” 키를 모릅니다. Enter, Tab, Escape를 써 보세요.",
+  "Going back would leave this site, so Shayef won’t follow it.":
+    "뒤로 가면 이 사이트를 벗어나므로 Shayef가 따라가지 않습니다.",
 
   "Finished while you were away. The report is saved.":
     "자리에 없을 때 끝났습니다. 보고서를 저장했습니다.",
@@ -994,6 +999,11 @@ const simplifiedChinese = {
   "Shayef won’t type into “{name}”.": "Shayef 不会在「{name}」里输入。",
   "“{name}” is on the page but something is covering it.":
     "「{name}」在页面上，但被别的东西挡住了。",
+  "There is no page before this one to go back to.": "没有可以返回的上一页。",
+  "Shayef doesn’t know the key “{name}”. Try Enter, Tab or Escape.":
+    "Shayef 不认识「{name}」这个键。试试 Enter、Tab 或 Escape。",
+  "Going back would leave this site, so Shayef won’t follow it.":
+    "返回会离开这个网站，Shayef 不会跟着去。",
 
   "Finished while you were away. The report is saved.":
     "你不在时已完成，报告已保存。",
@@ -1972,6 +1982,11 @@ const traditionalChinese = {
   "Shayef won’t type into “{name}”.": "Shayef 不會在「{name}」裡輸入。",
   "“{name}” is on the page but something is covering it.":
     "「{name}」在頁面上，但被別的東西擋住了。",
+  "There is no page before this one to go back to.": "沒有可以返回的上一頁。",
+  "Shayef doesn’t know the key “{name}”. Try Enter, Tab or Escape.":
+    "Shayef 不認識「{name}」這個鍵。試試 Enter、Tab 或 Escape。",
+  "Going back would leave this site, so Shayef won’t follow it.":
+    "返回會離開這個網站，Shayef 不會跟著去。",
 
   "Finished while you were away. The report is saved.":
     "你不在時已完成，報告已儲存。",
@@ -2951,6 +2966,12 @@ const arabic = {
   "Shayef won’t type into “{name}”.": "شايف مش هيكتب في «{name}».",
   "“{name}” is on the page but something is covering it.":
     "«{name}» موجود في الصفحة بس في حاجة مغطياه.",
+  "There is no page before this one to go back to.":
+    "مفيش صفحة قبل دي أرجع لها.",
+  "Shayef doesn’t know the key “{name}”. Try Enter, Tab or Escape.":
+    "شايف مش عارف زرار «{name}». جرّب Enter أو Tab أو Escape.",
+  "Going back would leave this site, so Shayef won’t follow it.":
+    "الرجوع ده بيطلع برة الموقع، فشايف مش هيروح له.",
 
   "Finished while you were away. The report is saved.":
     "خلصت وانت مش قاعد. التقرير محفوظ.",
