@@ -298,8 +298,7 @@ public sealed class ActiveWindow {
         // does not, it is read-only here and the pointer does the work, the
         // same rule a button already follows.
         pointerOnly = (row.role == "button" || row.role == "link") &&
-          !node.TryGetCurrentPattern(InvokePattern.Pattern, out pattern) &&
-          !HasDefaultAction(node);
+          !node.TryGetCurrentPattern(InvokePattern.Pattern, out pattern);
         if (!pointerOnly) target = node;
         controls.Add(row);
         return;
@@ -319,7 +318,7 @@ public sealed class ActiveWindow {
     // pointer is only needed by the controls that expose none.
     if (role == "button" || role == "link") {
       if (!current.TryGetCurrentPattern(InvokePattern.Pattern, out pattern))
-        return DefaultAction(current);
+        return false;
       ((InvokePattern)pattern).Invoke();
       return true;
     }
@@ -336,42 +335,21 @@ public sealed class ActiveWindow {
         ((InvokePattern)pattern).Invoke();
         return true;
       }
-      return DefaultAction(current);
+      return false;
     }
     if (role == "radio" || role == "tab" || role == "listitem" || role == "treeitem") {
       if (!current.TryGetCurrentPattern(SelectionItemPattern.Pattern, out pattern))
-        return DefaultAction(current);
+        return false;
       ((SelectionItemPattern)pattern).Select();
       return true;
     }
     if (role == "checkbox" || role == "switch") {
       if (!current.TryGetCurrentPattern(TogglePattern.Pattern, out pattern))
-        return DefaultAction(current);
+        return false;
       ((TogglePattern)pattern).Toggle();
       return true;
     }
     return false;
-  }
-
-  static bool HasDefaultAction(AutomationElement element) {
-    object pattern;
-    if (!element.TryGetCurrentPattern(LegacyIAccessiblePattern.Pattern, out pattern))
-      return false;
-    return !string.IsNullOrEmpty(((LegacyIAccessiblePattern)pattern).Current.DefaultAction);
-  }
-
-  // The last resort before the pointer: the control's own default action.
-  // Windows keeps this for older controls that expose no pattern of their own,
-  // and it still acts on the control itself rather than on a point.
-  static bool DefaultAction(AutomationElement current) {
-    object pattern;
-    if (!current.TryGetCurrentPattern(LegacyIAccessiblePattern.Pattern, out pattern))
-      return false;
-    var legacy = (LegacyIAccessiblePattern)pattern;
-    // No default action means pressing it this way would do nothing.
-    if (string.IsNullOrEmpty(legacy.Current.DefaultAction)) return false;
-    legacy.DoDefaultAction();
-    return true;
   }
 
   static bool Pressable(string role) {
