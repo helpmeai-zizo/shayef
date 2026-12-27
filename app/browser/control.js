@@ -46,8 +46,15 @@ function reveal(action, name, origin, scope) {
 // is scrolled into view instead of being called missing. A person scrolls to
 // what they want to press; so does this.
 function locate(action, name, origin, scope, choice, reveal) {
+  // A form label usually ends in a colon and often marks a required field
+  // with an asterisk. A person says the words, so compare the words.
   const normalize = (s) =>
-    s.trim().replace(/\s+/gu, " ").normalize().toLowerCase();
+    s
+      .trim()
+      .replace(/\s+/gu, " ")
+      .normalize()
+      .toLowerCase()
+      .replace(/[\s:：*]+$/u, "");
   const wanted = normalize(name);
   const inside = scope && normalize(scope);
   const optionName = choice && normalize(choice);
