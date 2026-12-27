@@ -743,7 +743,10 @@ async function media(kind, arg, fresh = false, windowOnly = false) {
     );
   }
   const previous = lastSample;
-  lastSample = null;
+  // A fingerprint is not a picture of the screen anyone acts on. Taking the
+  // sample it was waiting for would leave the next real picture older than
+  // the read it is meant to match.
+  if (kind !== "signature") lastSample = null;
   if (!windowOnly && kind === "frame" && arg === "listening")
     noteSample(display.getVideoTracks()[0], previous);
   if (!windowOnly && kind === "frame" && arg === "request") {
