@@ -241,13 +241,23 @@ async function test() {
   await evalFixture(
     "document.body.insertAdjacentHTML('beforeend', '<div style=\"height:3000px\"></div>')",
   );
+  // The scroll is applied by the page's own compositor, so on a loaded machine
+  // it can land a frame after the command returns. Wait for it rather than
+  // reading once and calling a slow machine a broken command.
+  const settled = async (want) => {
+    for (let i = 0; i < 40; i++) {
+      if ((await evalFixture("Math.round(scrollY)")) === want) return true;
+      await new Promise((done) => setTimeout(done, 50));
+    }
+    return false;
+  };
   await run({ action: "scroll", text: "down" }, approve);
   assert.ok(
-    (await evalFixture("Math.round(scrollY)")) > 0,
+    await settled(await evalFixture("Math.round(innerHeight * 0.85)")),
     "scroll moved down",
   );
   await run({ action: "scroll", text: "up" }, approve);
-  assert.equal(await evalFixture("Math.round(scrollY)"), 0);
+  assert.ok(await settled(0), "scroll came back up");
   // A named key goes to whatever the page has focused, and a key Shayef does
   // not know is refused by name instead of guessed at.
   await evalFixture("document.getElementById('go').focus()");
