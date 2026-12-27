@@ -146,7 +146,7 @@ h1 {
   text-wrap: pretty;
 }
 .copy {
-  bottom: 92px;
+  bottom: 122px;
   left: 72px;
   position: absolute;
   right: 40px;
@@ -708,4 +708,36 @@ h1 {
 }
 .foot .btn.sec:hover {
   background: var(--color-fill);
+}
+
+/* The second surface. The mark's own crimson above, the warm near-black from
+   the mark's deepest shade below, joined by a mint hairline. The question
+   stays on the crimson, where it is the loudest thing on the window. */
+#band {
+  background: var(--color-ink);
+  border-top: 2px solid var(--color-ok);
+  bottom: 0;
+  height: 96px;
+  left: 0;
+  position: absolute;
+  right: 0;
+}
+.foot {
+  bottom: 26px;
+}
+.foot .btn.pri {
+  color: var(--color-ink);
+}
+/* On the ink band the quiet actions need the warm off-white, not the crimson
+   that reads well on the surface above. */
+.foot .link {
+  color: var(--color-on-ink);
+  text-decoration-color: color-mix(
+    in srgb,
+    var(--color-on-ink) 40%,
+    transparent
+  );
+}
+.foot .link:hover {
+  color: var(--color-text);
 }
