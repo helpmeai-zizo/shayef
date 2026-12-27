@@ -225,6 +225,7 @@ const {
 } = require("./languages");
 const { LocalCommands, folders, programs, validate } = require("./commands");
 const cascade = require("./cascade");
+const { resolveAcross } = require("./controls/across");
 const plan = require("./plan");
 const learned = require("./learned");
 const profile = require("./profile");
@@ -2891,6 +2892,22 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
       validate([s]);
       if (windowOnly.active) scopedBatch([s]);
     }
+    // A request in one script naming a control whose own name is in another
+    // cannot be compared letter by letter. Ask one text-only question over the
+    // numbered control list, and press only what the answer names.
+    // Only a name in a non-Latin script can need this, and only it pays for
+    // the look: every Latin request keeps the path it had.
+    if (s.action?.includes("click") && s.text && !/[a-z]/i.test(s.text)) {
+      const items = await (guard.observation?.map ?? guard.map());
+      await check();
+      s = await resolveAcross({
+        step: s,
+        items,
+        app: screenName(),
+        asker: cascadeAsker(),
+      });
+      await check();
+    }
     const a = s.action;
     if (token !== epoch) throw Error("Cancelled");
     const pointerInput = a.includes("click") || a === "scroll";
@@ -4369,6 +4386,18 @@ async function selfTest() {
 // in the window, a key from the app's table, an app from the index. A request
 // it cannot settle goes to the model exactly as before, so nothing is slower
 // and nothing new can go wrong.
+// The one text-only question the cascade is allowed to ask, through the
+// connection the person already chose. Undefined when it cannot be asked.
+function cascadeAsker() {
+  const mode = provider();
+  return cascade.model.asker({
+    mode,
+    key: apiKey(),
+    model: modelSettings(config, providerEnv)[mode],
+    baseUrl: config.customBaseUrl,
+  });
+}
+
 function cascadeRun(input, token) {
   const mode = provider();
   return cascade.run.request(input, {
@@ -4377,12 +4406,7 @@ function cascadeRun(input, token) {
     // One question about the element, through the connection the person
     // already chose. Undefined when this connection cannot be asked that way,
     // and then the model is asked with the picture, as before.
-    ask: cascade.model.asker({
-      mode,
-      key: apiKey(),
-      model: modelSettings(config, providerEnv)[mode],
-      baseUrl: config.customBaseUrl,
-    }),
+    ask: cascadeAsker(),
     act,
     epoch: () => epoch,
     finish,
