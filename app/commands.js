@@ -326,8 +326,7 @@ const tool = {
               type: "string",
               description:
                 "Literal typing, label, shortcut or app name: " +
-                appNames.join(", ") +
-                ". On a click, the name of the control being pressed, copied from the control list.",
+                appNames.join(", "),
             },
             dy: {
               type: "integer",
