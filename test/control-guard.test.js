@@ -1202,3 +1202,12 @@ test("a name in another script is not treated as the wrong control", async () =>
   assert.equal(answer.pressed, true);
   assert.deepEqual(events, ["ask", "press"]);
 });
+
+test("a backed-up uplink sends a smaller, rougher picture", () => {
+  const { frameSize } = require("../app/controls/detail");
+  assert.deepEqual(frameSize(false, 1920), { quality: 82, widest: 1920 });
+  assert.deepEqual(frameSize(true, 1920), { quality: 62, widest: 1280 });
+  // A screen already configured smaller is never sent larger on a bad link.
+  assert.deepEqual(frameSize(true, 1024), { quality: 62, widest: 1024 });
+  assert.deepEqual(frameSize(false, 0), { quality: 82, widest: 1920 });
+});

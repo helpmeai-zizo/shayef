@@ -308,7 +308,12 @@ const {
 } = require("./browser-commands");
 const browser = createBrowser();
 const { Guard, needsReview, needsFocus } = require("./controls/guard");
-const { bindScreen, jpeg, compositorDetail } = require("./controls/detail");
+const {
+  bindScreen,
+  jpeg,
+  frameSize,
+  compositorDetail,
+} = require("./controls/detail");
 const { Answer } = require("./controls/answer");
 const {
   frontApp,
@@ -2364,6 +2369,8 @@ async function capture(signal) {
   if (img.isEmpty()) throw Error("No screen image from the desktop.");
   return img;
 }
+// A live session on a weak link asks for smaller pictures until it catches up.
+let congested = false;
 // Every picture of the screen, without Shayef's own pointer in it.
 const media = (kind, arg) =>
   unseen && kind !== "record"
@@ -2392,7 +2399,8 @@ async function captureMedia(kind, arg) {
         })
         .toDataURL();
     }
-    return jpeg(img);
+    const size = frameSize(congested, config.frameWidth || 1920);
+    return jpeg(img, size.quality, size.widest);
   }
   return new Promise((resolve, reject) => {
     const id = ++requestId;
@@ -3422,6 +3430,10 @@ function connect() {
     // One line per action: how long he waited, and the picture it was read
     // from. Nothing is shown; it is written beside the startup lines.
     timed: (entry) => noteTurn(entry, config.frameWidth || 1920),
+    // The uplink is behind: send smaller pictures until it catches up.
+    congested: (on) => {
+      congested = on;
+    },
     frameWidth: config.frameWidth || 1920,
     tr: trace,
     provider: mode,

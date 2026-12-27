@@ -13,6 +13,15 @@ function jpeg(img, quality = 82, widest = 1920) {
   return "data:image/jpeg;base64," + img.toJPEG(quality).toString("base64");
 }
 
+// A backed-up uplink cannot carry full-size pictures in time. Send a smaller,
+// rougher one until it catches up, then go back to the configured size.
+function frameSize(small, configured = 1920) {
+  const widest = configured > 0 ? configured : 1920;
+  return small
+    ? { quality: 62, widest: Math.min(widest, 1280) }
+    : { quality: 82, widest };
+}
+
 function compositorDetail(img, box) {
   const { width, height } = img.getSize();
   const { rect, region } = detailRect(width, height, box);
@@ -72,4 +81,4 @@ function bindScreen(
   bound.zoom = (box) => read([], box);
   return bound;
 }
-module.exports = { bindScreen, jpeg, compositorDetail };
+module.exports = { bindScreen, jpeg, frameSize, compositorDetail };

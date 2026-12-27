@@ -393,17 +393,26 @@ class Gemini {
       this.startVideo();
     }
     // Bound the backlog on a slow uplink. Acting on seconds-old input is
-    // unsafe, so drop what cannot go out in time and slow the pictures down
-    // until the uplink catches up. Only a stall that outlasts the bound ends
-    // the session, because silence would look like a dead app.
+    // unsafe, so drop what cannot go out in time, slow the pictures down and
+    // ask for smaller ones until the uplink catches up. Only a stall that
+    // outlasts the bound ends the session, because silence would look like a
+    // dead app.
     if (this.ws.bufferedAmount > backlog) {
       this.screen?.slow();
+      if (!this.congestedOn) {
+        this.congestedOn = true;
+        this.congested?.(true);
+      }
       this.stalledAt ??= performance.now();
       if (performance.now() - this.stalledAt > stallLimit) {
         this.stalledAt = null;
         return this.fail("Gemini Live upload stalled. Check your connection.");
       }
       return;
+    }
+    if (this.congestedOn) {
+      this.congestedOn = false;
+      this.congested?.(false);
     }
     this.stalledAt = null;
     this.send(this.wire.audio(data.toString("base64")));

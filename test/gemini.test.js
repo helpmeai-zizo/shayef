@@ -1564,6 +1564,24 @@ test("a stalled upload presses nothing on the picture it is still holding", asyn
   assert.equal(actions.length, 1);
 });
 
+test("a slow uplink asks for smaller pictures until it catches up", async (t) => {
+  const sizes = [];
+  const { bot, errors } = setup(t, "gemini", {
+    congested: (on) => sizes.push(on),
+  });
+  const ws = await start(bot);
+  bot.audio(Buffer.alloc(640));
+  await flush();
+  ws.bufferedAmount = 2 * 1024 * 1024;
+  bot.audio(Buffer.alloc(640));
+  bot.audio(Buffer.alloc(640));
+  assert.deepEqual(sizes, [true], "one word to the app, not one per frame");
+  ws.bufferedAmount = 0;
+  bot.audio(Buffer.alloc(640));
+  assert.deepEqual(sizes, [true, false]);
+  assert.deepEqual(errors, []);
+});
+
 test("a slow uplink drops what cannot be sent instead of ending the session", async (t) => {
   const { bot, errors } = setup(t);
   const ws = await start(bot);
