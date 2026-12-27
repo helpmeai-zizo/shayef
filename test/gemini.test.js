@@ -422,9 +422,18 @@ test("an invalid later call prevents the entire group from running", async (t) =
     },
   });
   await flush();
-  assert.deepEqual(actions, []);
-  assert.match(errors[0], /Unsupported action/);
-  assert.equal(ws.readyState, 3);
+  await bot.screen.update(true);
+  await flush();
+  assert.deepEqual(
+    actions,
+    [],
+    "no step runs when one in the group is invalid",
+  );
+  // An action the app does not have is answered with the ones it does, and
+  // the turn stays open, so the model can take the nearest supported route.
+  assert.match(JSON.stringify(ws.sent), /This app can only do these actions/);
+  assert.deepEqual(errors, []);
+  assert.equal(ws.readyState, 1);
 });
 test("Gemini rejects an unknown effect before the first action", async (t) => {
   const { bot, actions, errors } = setup(t);
@@ -1516,4 +1525,84 @@ test("an action reports how long he waited and the picture it was read from", as
   assert.equal(seen[0].width, 1920);
   assert.equal(seen[0].actions, 1);
   assert.equal(typeof seen[0].bytes, "number");
+});
+
+test("a stalled upload presses nothing on the picture it is still holding", async (t) => {
+  const { bot, actions, errors } = setup(t);
+  const ws = await start(bot);
+  bot.audio(Buffer.alloc(640));
+  await flush();
+  ws.message({ voiceActivity: { type: "ACTIVITY_END" } });
+  await bot.screen.update(true);
+  assert.equal(typeof bot.screen.sentAt, "number");
+  // The uplink backs up, so the picture the model holds is not this screen.
+  ws.bufferedAmount = 2 * 1024 * 1024;
+  ws.message({ toolCall: { functionCalls: [call] } });
+  await flush();
+  assert.deepEqual(actions, [], "nothing may run on a picture that is stale");
+  assert.deepEqual(errors, [], "a slow uplink is not a dead session");
+  await bot.screen.update(true);
+  await flush();
+  assert.match(JSON.stringify(ws.sent), /out of date or still uploading/);
+  // Once the uplink clears and a fresh picture goes out, the next call runs.
+  ws.bufferedAmount = 0;
+  await bot.screen.update(true);
+  ws.message({
+    toolCall: {
+      functionCalls: [
+        {
+          ...call,
+          id: "two",
+          args: {
+            steps: [{ action: "click", x: 300, y: 400, effect: "none" }],
+          },
+        },
+      ],
+    },
+  });
+  await flush();
+  assert.equal(actions.length, 1);
+});
+
+test("a slow uplink drops what cannot be sent instead of ending the session", async (t) => {
+  const { bot, errors } = setup(t);
+  const ws = await start(bot);
+  bot.audio(Buffer.alloc(640));
+  await flush();
+  const before = ws.sent.length;
+  ws.bufferedAmount = 2 * 1024 * 1024;
+  bot.audio(Buffer.alloc(640));
+  assert.deepEqual(errors, []);
+  assert.equal(ws.sent.length, before, "no audio queued behind a full uplink");
+  assert.equal(bot.screen.interval, 1000, "pictures slow down to the floor");
+  ws.bufferedAmount = 0;
+  bot.audio(Buffer.alloc(640));
+  assert.ok(ws.sent.length > before, "it catches up by itself");
+});
+
+test("an unsupported call names what it can do and keeps the turn alive", async (t) => {
+  const { bot, actions, errors } = setup(t);
+  const ws = await start(bot);
+  bot.audio(Buffer.alloc(640));
+  await flush();
+  ws.message({ voiceActivity: { type: "ACTIVITY_END" } });
+  await bot.screen.update(true);
+  ws.message({
+    toolCall: {
+      functionCalls: [
+        {
+          ...call,
+          args: { steps: [{ action: "fly", effect: "none" }] },
+        },
+      ],
+    },
+  });
+  await flush();
+  await bot.screen.update(true);
+  await flush();
+  assert.deepEqual(actions, []);
+  assert.deepEqual(errors, [], "an unsupported call must not end the session");
+  const sent = JSON.stringify(ws.sent);
+  assert.match(sent, /This app can only do these actions/);
+  assert.match(sent, /click/);
 });

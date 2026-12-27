@@ -120,6 +120,12 @@ const korean = {
   Cancelled: "취소했습니다",
   "Paused · Waiting for a new screen.":
     "일시 정지 · 새 화면을 기다리고 있습니다.",
+  "Paused · The screen isn’t clear yet. One moment.":
+    "일시 정지 · 화면이 아직 선명하지 않습니다. 잠시만요.",
+  "That action isn’t one I can do. Trying the nearest one instead.":
+    "그 동작은 제가 할 수 없습니다. 가장 가까운 방법으로 해보겠습니다.",
+  "Unsupported action":
+    "지원하지 않는 동작입니다. 클릭, 입력, 스크롤, 앱 열기, 페이지 열기 중 하나로 할 수 있습니다.",
   "Shayef did the first part, but can’t tell if it’s finished. Check the screen, then ask for the next step.":
     "Shayef가 첫 부분을 했지만 끝났는지 알 수 없습니다. 화면을 확인한 뒤 다음 단계를 요청하세요.",
   "Your voice and the screen with the active window go to {service} until you stop.":
@@ -1105,6 +1111,12 @@ const simplifiedChinese = {
   "Type browser commands in the bar.": "请在输入栏中键入浏览器命令。",
   Cancelled: "已取消",
   "Paused · Waiting for a new screen.": "已暂停 · 正在等待新画面。",
+  "Paused · The screen isn’t clear yet. One moment.":
+    "已暂停 · 画面还不清楚，请稍等。",
+  "That action isn’t one I can do. Trying the nearest one instead.":
+    "这个操作我做不了，我换一个最接近的方式。",
+  "Unsupported action":
+    "不支持的操作。我可以点击、输入、滚动、打开应用或打开网页。",
   "Shayef did the first part, but can’t tell if it’s finished. Check the screen, then ask for the next step.":
     "Shayef 已完成第一部分，但无法确定是否已全部完成。请查看屏幕，然后提出下一步。",
   "Your voice and the screen with the active window go to {service} until you stop.":
@@ -2090,6 +2102,12 @@ const traditionalChinese = {
   "Type browser commands in the bar.": "請在輸入列中鍵入瀏覽器指令。",
   Cancelled: "已取消",
   "Paused · Waiting for a new screen.": "已暫停 · 正在等候新畫面。",
+  "Paused · The screen isn’t clear yet. One moment.":
+    "已暫停 · 畫面還不清楚，請稍等。",
+  "That action isn’t one I can do. Trying the nearest one instead.":
+    "這個操作我做不到，我換一個最接近的方式。",
+  "Unsupported action":
+    "不支援的操作。我可以點擊、輸入、捲動、開啟應用程式或開啟網頁。",
   "Shayef did the first part, but can’t tell if it’s finished. Check the screen, then ask for the next step.":
     "Shayef 已完成第一部分，但無法確定是否已全部完成。請查看螢幕，然後提出下一步。",
   "Your voice and the screen with the active window go to {service} until you stop.":
@@ -3086,6 +3104,12 @@ const arabic = {
   "Type browser commands in the bar.": "اكتب أوامر المتصفح في الشريط.",
   Cancelled: "اتلغى",
   "Paused · Waiting for a new screen.": "متوقف · مستني شاشة جديدة.",
+  "Paused · The screen isn’t clear yet. One moment.":
+    "الشاشة مش واضحة لسه، لحظة.",
+  "That action isn’t one I can do. Trying the nearest one instead.":
+    "الحاجة دي مش من اللي أقدر أعملها. بجرّب أقرب حاجة ليها.",
+  "Unsupported action":
+    "مش قادر أعمل ده. أقدر أدوس، أكتب، أمرّر، أفتح برنامج، أو أفتح صفحة.",
   "Shayef did the first part, but can’t tell if it’s finished. Check the screen, then ask for the next step.":
     "شايف عمل الجزء الأول، بس مش متأكد إنه خلص. بص على الشاشة واطلب الخطوة اللي بعدها.",
   "Your voice and the screen with the active window go to {service} until you stop.":

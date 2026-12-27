@@ -50,6 +50,35 @@ test("a longer name that means the same is taken when nothing else is close", as
   assert.deepEqual(result.routes, ["again+nearer"]);
 });
 
+test("a name next to a look-alike never presses the look-alike", async () => {
+  // The report from the field: «دوس على علامة اليوتيوب» opened Facebook. Two
+  // icons in one row score alike, so the nearest-name route must decline
+  // rather than press the wrong one. Pressing nothing is the honest answer.
+  const acted = [];
+  const result = await run(one("علامة اليوتيوب"), {
+    map: async () => screen(["Facebook", "Twitter", "LinkedIn"]),
+    act: async (steps) => acted.push(...steps),
+    observe: async () => quiet,
+  });
+  assert.equal(
+    acted.filter((step) => step.action === "click").length,
+    0,
+    "no control may be pressed",
+  );
+  assert.notEqual(result.stopped, "");
+});
+
+test("a name next to a look-alike is pressed when the name itself is there", async () => {
+  const acted = [];
+  const result = await run(one("يوتيوب"), {
+    map: async () => screen(["فيسبوك", "يوتيوب", "تويتر"]),
+    act: async (steps) => acted.push(...steps),
+    observe: async () => quiet,
+  });
+  assert.equal(result.stopped, "");
+  assert.equal(acted[0].text, "يوتيوب");
+});
+
 test("the keyboard does the job when there is no control to press", async () => {
   const acted = [];
   const result = await run(one("Save"), {

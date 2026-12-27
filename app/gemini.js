@@ -51,6 +51,12 @@ function history(done) {
 const streamSlowest = 1000;
 const streamFastest = 250;
 const streamStart = 500;
+// The model acts on the last picture it was sent. An old picture, or one
+// still queued behind a slow uplink, is not this screen: a click read off it
+// lands wherever the target used to be.
+const staleBound = 2500;
+const backlog = 512 * 1024;
+const stallLimit = 20000;
 // Errors that mean the user or the session is done, not that this route
 // failed. Everything else is a wall the model can try to get round.
 function recoverable(error) {
@@ -121,6 +127,10 @@ class ScreenStream {
     this.controller.abort();
     this.previous = null;
   }
+  // The uplink is behind: ask for fewer pictures until it catches up.
+  slow() {
+    this.interval = streamSlowest;
+  }
   async update(inline = false) {
     const { signal } = this.controller;
     while (this.reading) await this.reading;
@@ -150,6 +160,7 @@ class ScreenStream {
         throw Error("Missing Gemini Live screen frame.");
       this.previous = frame;
       this.version = this.displayVersion();
+      this.sentAt = performance.now();
       return frame.slice(jpeg.length);
     }
     if (signal.aborted || !frame) return;
@@ -176,6 +187,7 @@ class ScreenStream {
     const started = performance.now();
     this.send(frame.slice(jpeg.length));
     this.lastSent = performance.now();
+    this.sentAt = this.lastSent;
     // What went out, so a round trip can be read against the picture it used.
     this.sentBytes = frame.length - jpeg.length;
     // Something changed, so the next look comes sooner; a still screen is
@@ -380,9 +392,20 @@ class Gemini {
       this.streaming = true;
       this.startVideo();
     }
-    // Bound the backlog on a slow uplink. Acting on seconds-old input is unsafe.
-    if (this.ws.bufferedAmount > 1024 * 1024)
-      return this.fail("Gemini Live upload stalled. Check your connection.");
+    // Bound the backlog on a slow uplink. Acting on seconds-old input is
+    // unsafe, so drop what cannot go out in time and slow the pictures down
+    // until the uplink catches up. Only a stall that outlasts the bound ends
+    // the session, because silence would look like a dead app.
+    if (this.ws.bufferedAmount > backlog) {
+      this.screen?.slow();
+      this.stalledAt ??= performance.now();
+      if (performance.now() - this.stalledAt > stallLimit) {
+        this.stalledAt = null;
+        return this.fail("Gemini Live upload stalled. Check your connection.");
+      }
+      return;
+    }
+    this.stalledAt = null;
     this.send(this.wire.audio(data.toString("base64")));
     // OpenRouter can deliver speech_stopped without a speech_started event.
     // Cancel a running batch locally while the provider detects the new turn.
@@ -576,6 +599,13 @@ class Gemini {
       this.renewIfIdle();
     }
   }
+  // Is the picture the model was given still this screen? A frame that never
+  // went out, an old one, or one stuck behind a slow uplink all answer no.
+  fresh() {
+    if (!this.screen?.previous || !this.screen.sentAt) return false;
+    if ((this.ws?.bufferedAmount ?? 0) > backlog) return false;
+    return performance.now() - this.screen.sentAt <= staleBound;
+  }
   renewIfIdle() {
     if (!this.renew || this.turn || this.speaking || this.closed) return;
     this.renew = false;
@@ -592,25 +622,54 @@ class Gemini {
     if (turn.pending || turn.rounds + calls.length > 40)
       throw Error("Paused. Ask to continue.");
     const ids = new Set();
-    const batches = calls.map((c) => {
-      if (
-        typeof c.id !== "string" ||
-        !c.id ||
-        ids.has(c.id) ||
-        this.seen.has(c.id)
-      )
-        throw Error("Invalid Gemini Live tool call.");
-      ids.add(c.id);
-      // A Blender operation runs on its own: it changes the scene, and its
-      // answer comes from Blender rather than from the next picture.
-      if (c.name === "blender") {
-        if (!this.blender || single || calls.length !== 1)
-          throw Error("Unsupported action");
-        return { blender: c.args };
-      }
-      if (c.name !== "desktop") throw Error("Invalid Gemini Live tool call.");
-      return modelSteps(c.args?.steps, this, single ? null : turn.invoke);
-    });
+    let batches;
+    try {
+      batches = calls.map((c) => {
+        if (
+          typeof c.id !== "string" ||
+          !c.id ||
+          ids.has(c.id) ||
+          this.seen.has(c.id)
+        )
+          throw Error("Invalid Gemini Live tool call.");
+        ids.add(c.id);
+        // A Blender operation runs on its own: it changes the scene, and its
+        // answer comes from Blender rather than from the next picture.
+        if (c.name === "blender") {
+          if (!this.blender || single || calls.length !== 1)
+            throw Error("Unsupported action");
+          return { blender: c.args };
+        }
+        if (c.name !== "desktop") throw Error("Invalid Gemini Live tool call.");
+        return modelSteps(c.args?.steps, this, single ? null : turn.invoke);
+      });
+    } catch (error) {
+      // Anything the app can read but will not do (an action it does not
+      // have, a reference it cannot use) is not a dead end. Malformed calls
+      // still fail, because guessing what they meant is how a wrong action
+      // runs.
+      if (!/^Unsupported/.test(String(error?.message))) throw error;
+      // A call the app cannot run is not a dead end. Say what it can do,
+      // send the screen back, and let the model take the nearest supported
+      // route instead of stopping the person with a generic error.
+      const can = modelTool({}).parameters.properties.steps.items.properties
+        .action.enum;
+      const output = `Nothing ran: ${error?.message || "that call could not be read"}. This app can only do these actions: ${can.join(", ")}. Do the same thing with one of them, on this screen.`;
+      const data = await this.screen.update(this.direct).catch(() => null);
+      if (this.say)
+        this.say(
+          "That action isn’t one I can do. Trying the nearest one instead.",
+        );
+      const results = calls.map((c) => ({
+        id: c.id,
+        name: c.name || "desktop",
+        response: { output },
+      }));
+      if (this.turn !== turn) return;
+      for (const message of this.wire.results(results, data))
+        this.send(message);
+      return;
+    }
     if (this.bind && !single && batches.length > 1)
       throw Error("Paused · Waiting for a new screen.");
     if (!this.screen.previous)
@@ -666,8 +725,18 @@ class Gemini {
         turn.invoke = this.bind?.(frame);
         turn.observed = true;
       }
+      // The picture the model answered belongs to an earlier screen when the
+      // uplink is behind or the last frame is old. Press nothing, send a
+      // fresh picture and let it ask again: acting on that picture is how a
+      // click lands on the wrong thing.
+      const stale = !this.fresh();
+      if (stale) {
+        this.screen.update().catch(() => {});
+        if (this.say)
+          this.say("Paused · The screen isn’t clear yet. One moment.");
+      }
       for (const [i, steps] of batches.entries()) {
-        const skip = repeat || (i > 0 && single);
+        const skip = repeat || stale || (i > 0 && single);
         let input = steps;
         if (!skip && turn.target && turn.reading) {
           const point = await turn.reading;
@@ -679,8 +748,9 @@ class Gemini {
         }
         let output;
         if (skip)
-          output =
-            "This action already ran. The duplicate was skipped. Stop and wait for a new request.";
+          output = stale
+            ? "Nothing ran: the picture of the screen was out of date or still uploading. A fresh picture follows. Wait for it, then ask again."
+            : "This action already ran. The duplicate was skipped. Stop and wait for a new request.";
         else {
           try {
             output = steps?.blender

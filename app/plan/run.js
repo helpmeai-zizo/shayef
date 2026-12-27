@@ -2,6 +2,7 @@
 // is now, acts through the control's own pattern, and checks what it expected.
 // The model is only asked again when a step contradicts the plan.
 const { pick, rank } = require("../cascade/ground");
+const { shared, withoutRoleWords } = require("../cascade/text");
 
 // A menu takes a moment to appear. These are the waits between looks: short
 // first, because most menus are there at once, longer only if they are not.
@@ -74,8 +75,14 @@ function nearer(items, target) {
     .sort((a, b) => b.score - a.score);
   const best = scored[0];
   if (!best) return null;
+  // A near name still has to share a real word with what was asked. Two icons
+  // side by side score alike, and pressing the wrong one looks like it worked,
+  // which is worse than asking. Without a shared word this rung declines.
+  const asked = withoutRoleWords(target);
+  const named = withoutRoleWords(best.item.name);
+  if (shared(asked, named) < 3) return null;
   const next = scored.find((one) => one.item !== best.item);
-  if (next && best.score - next.score < 0.08) return null;
+  if (next && best.score - next.score < 0.1) return null;
   return best.item;
 }
 
