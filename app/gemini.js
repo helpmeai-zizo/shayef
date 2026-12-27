@@ -8,7 +8,7 @@ const { google, router } = require("./gemini-wire");
 const { tool: blenderTool } = require("./blender");
 const { record, summary, wall } = require("./step-summary");
 const { liveModels } = require("./providers");
-const { caretOnly, decodeFrame } = require("./screen-hash");
+const { caretOnly, changedRect, decodeFrame } = require("./screen-hash");
 const { googleLocationError } = require("./trouble");
 
 const jpeg = "data:image/jpeg;base64,";
@@ -118,6 +118,14 @@ function openingFailure(code) {
 
 // One capture at a time. Skip unchanged background frames.
 // A tool result must never be paired with a frame taken before the action.
+// A change confined to this much of the screen can travel as a picture of that
+// part alone, on a connection that bills for pictures.
+const cropShare = 0.3;
+// The note that keeps the model's coordinates meaning the whole screen.
+function regionNote({ x, y, w, h }) {
+  return `This picture is only part of the screen: the region from ${x},${y} to ${x + w},${y + h} on the 0 to 1000 grid of the whole screen. Coordinates still refer to the whole screen. Nothing else changed.`;
+}
+
 class ScreenStream {
   constructor(frame, send, error, displayVersion = () => 0) {
     this.frame = frame;
@@ -158,6 +166,23 @@ class ScreenStream {
         );
     }
   }
+  // The part of the screen that changed, in 0-1000 of the whole screen, when
+  // that part is small enough to be worth sending on its own.
+  cropFor(sig) {
+    const now = decodeFrame(sig),
+      before = decodeFrame(this.signatureBefore);
+    if (!now || !before) return null;
+    const rect = changedRect(before.bytes, now.bytes, now.width, now.height);
+    if (!rect || rect.share > cropShare) return null;
+    const scale = 1000 / now.width;
+    // A margin, so the model can see what the change belongs to.
+    const pad = Math.max(2, Math.round(now.width * 0.04));
+    const left = Math.max(0, Math.floor((rect.x - pad) * scale));
+    const top = Math.max(0, Math.floor((rect.y - pad) * scale));
+    const right = Math.min(1000, Math.ceil((rect.x + rect.w + pad) * scale));
+    const bottom = Math.min(1000, Math.ceil((rect.y + rect.h + pad) * scale));
+    return { x: left, y: top, w: right - left, h: bottom - top };
+  }
   // The same screen, or one that only differs where a text cursor blinks.
   // Either way a picture would tell the model nothing new.
   sameScreen(sig) {
@@ -182,7 +207,11 @@ class ScreenStream {
       this.interval = Math.min(streamSlowest, this.interval * 1.5);
       return;
     }
-    let frame = await this.frame(this.continuous, false, liveEdge);
+    // A billed connection pays for every picture, so a small change travels as
+    // the part that changed, with a note saying where that part is.
+    const box = this.billed ? this.cropFor(sig) : null;
+    if (box && this.note) this.note(regionNote(box));
+    let frame = await this.frame(this.continuous, false, liveEdge, box);
     // Matching pixels on two screens don't make them the same target.
     const unchanged = () =>
       this.previous === frame && this.version === this.displayVersion();
@@ -398,11 +427,20 @@ class Gemini {
           this.finishConnect = null;
           this.screen = new ScreenStream(
             // Whether somebody asked for something, or it's only listening.
-            (background) => this.frame(background, !!this.turn, liveEdge),
+            (background, working, edge, box) =>
+              this.frame(background, !!this.turn, liveEdge, box),
             (data) => this.send(this.wire.image(data)),
             (e) => fail(e.message),
             this.displayVersion,
           );
+          // A connection that bills for pictures gets the changed part, with
+          // a note saying where it is. Gemini streams frames and pays nothing
+          // per picture, so it keeps whole ones.
+          this.screen.billed = !this.direct;
+          this.screen.note = (text) => {
+            const messages = this.wire.note?.(text);
+            if (messages) for (const message of messages) this.send(message);
+          };
           if (this.streaming) this.startVideo();
           resolve();
           return;

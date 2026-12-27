@@ -2413,6 +2413,25 @@ async function captureMedia(kind, arg) {
       congested,
       arg?.edge > 0 ? Math.min(configured, arg.edge) : configured,
     );
+    // A picture of one part of the screen, asked for in thousandths of it.
+    if (arg?.box) {
+      const { width, height } = img.getSize();
+      const { x, y, w, h } = arg.box;
+      const left = Math.max(0, Math.floor((x * width) / 1000));
+      const top = Math.max(0, Math.floor((y * height) / 1000));
+      const wide = Math.max(1, Math.ceil((w * width) / 1000));
+      const tall = Math.max(1, Math.ceil((h * height) / 1000));
+      return jpeg(
+        img.crop({
+          x: left,
+          y: top,
+          width: Math.min(wide, width - left),
+          height: Math.min(tall, height - top),
+        }),
+        92,
+        Math.max(wide, tall),
+      );
+    }
     return jpeg(img, size.quality, size.widest);
   }
   return new Promise((resolve, reject) => {
@@ -3652,7 +3671,12 @@ function connect() {
       progress(text);
     },
     displayVersion: () => displayVersion,
-    frame: async (background = false, working = false, edge = 0) => {
+    frame: async (
+      background = false,
+      working = false,
+      edge = 0,
+      box = null,
+    ) => {
       const token = epoch;
       // A live conversation follows the person too, but only between requests.
       if (background !== true) await followScreen();
@@ -3688,7 +3712,7 @@ function connect() {
         background !== true &&
         guard.takeFrame()) || {
         hands: guard.hands(),
-        frame: await media("frame", { phase, edge }),
+        frame: await media("frame", { phase, edge, box }),
       };
       if (version !== displayVersion) return "";
       if (token === epoch && (background !== true || working))

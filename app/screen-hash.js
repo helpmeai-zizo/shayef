@@ -49,6 +49,36 @@ function caretOnly(previous, next, width, height) {
   return right - left <= 2 && bottom - top <= 34;
 }
 
+// Where two screens differ, in the small buffer's pixels, with how much of the
+// frame that is. A small change can be sent as a picture of that part alone.
+function changedRect(previous, next, width, height) {
+  if (!previous || !next || previous.length !== next.length || !width)
+    return null;
+  let left = width,
+    right = -1,
+    top = height,
+    bottom = -1;
+  for (let row = 0; row < height; row++) {
+    for (let column = 0; column < width; column++) {
+      const at = (row * width + column) * 4;
+      if (
+        previous[at] === next[at] &&
+        previous[at + 1] === next[at + 1] &&
+        previous[at + 2] === next[at + 2]
+      )
+        continue;
+      if (column < left) left = column;
+      if (column > right) right = column;
+      if (row < top) top = row;
+      if (row > bottom) bottom = row;
+    }
+  }
+  if (right < 0) return null;
+  const w = right - left + 1,
+    h = bottom - top + 1;
+  return { x: left, y: top, w, h, share: (w * h) / (width * height) };
+}
+
 // The small buffer as text, so it can cross a process boundary unchanged.
 function encodeFrame(width, height, bytes) {
   let text = "";
@@ -68,6 +98,7 @@ if (typeof module !== "undefined")
     hashBytes,
     hashPixels,
     caretOnly,
+    changedRect,
     encodeFrame,
     decodeFrame,
   };

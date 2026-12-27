@@ -1714,3 +1714,82 @@ test("a blinking caret does not cost a picture a second", async (t) => {
   await stream.update();
   assert.equal(frames.length, 2);
 });
+
+test("a billed connection sends the part that changed, with a note saying where", async (t) => {
+  const { ScreenStream } = require("../app/gemini");
+  const { encodeFrame } = require("../app/screen-hash");
+  const width = 40,
+    height = 20;
+  const base = new Uint8Array(width * height * 4).fill(200);
+  const oneButton = new Uint8Array(base);
+  for (let row = 2; row < 5; row++)
+    for (let column = 3; column < 7; column++)
+      oneButton[(row * width + column) * 4] = 10;
+  const boxes = [],
+    notes = [],
+    sent = [];
+  const stream = new ScreenStream(
+    async (background, working, edge, box) => {
+      boxes.push(box);
+      return blue;
+    },
+    (data) => sent.push(data),
+    () => {},
+    () => 0,
+  );
+  t.after(() => stream.close());
+  stream.billed = true;
+  stream.note = (text) => notes.push(text);
+  let signature = encodeFrame(width, height, base);
+  stream.signature = async () => signature;
+  await stream.update();
+  assert.equal(boxes[0], null, "the first picture is the whole screen");
+  // One small thing changes: the picture is that part, and a note names it.
+  signature = encodeFrame(width, height, oneButton);
+  await stream.update();
+  assert.ok(boxes.at(-1), "a crop was asked for");
+  assert.ok(boxes.at(-1).w < 400 && boxes.at(-1).h < 400, "it is small");
+  assert.match(notes.at(-1), /part of the screen/);
+  assert.match(notes.at(-1), /0 to 1000/);
+  // A change across the whole screen is not cropped.
+  const everywhere = new Uint8Array(oneButton);
+  for (let i = 0; i < everywhere.length; i += 4) everywhere[i] = 5;
+  signature = encodeFrame(width, height, everywhere);
+  await stream.update();
+  assert.equal(
+    boxes.at(-1),
+    null,
+    "a whole-screen change sends the whole screen",
+  );
+});
+
+test("a streamed provider never crops and never captions", async (t) => {
+  const { ScreenStream } = require("../app/gemini");
+  const { encodeFrame } = require("../app/screen-hash");
+  const width = 40,
+    height = 20;
+  const base = new Uint8Array(width * height * 4).fill(200);
+  const small = new Uint8Array(base);
+  small[(3 * width + 4) * 4] = 0;
+  const boxes = [],
+    notes = [];
+  const stream = new ScreenStream(
+    async (background, working, edge, box) => {
+      boxes.push(box);
+      return blue;
+    },
+    () => {},
+    () => {},
+    () => 0,
+  );
+  t.after(() => stream.close());
+  stream.billed = false;
+  stream.note = (text) => notes.push(text);
+  let signature = encodeFrame(width, height, base);
+  stream.signature = async () => signature;
+  await stream.update();
+  signature = encodeFrame(width, height, small);
+  await stream.update();
+  assert.equal(boxes.at(-1), null);
+  assert.deepEqual(notes, []);
+});

@@ -142,6 +142,8 @@ function router(key, model, preferences, tool = baseTool) {
         image_url: "data:image/jpeg;base64," + data,
       }),
     text: (text) => [message({ type: "input_text", text }), respond],
+    // A line that rides with a picture and asks for no answer of its own.
+    note: (text) => [message({ type: "input_text", text })],
     results: (calls, _data, finished = false) => [
       ...calls.map((c) =>
         item({

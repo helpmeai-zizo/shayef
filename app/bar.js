@@ -789,6 +789,25 @@ async function media(kind, arg, fresh = false, windowOnly = false) {
     return blob.arrayBuffer();
   }
   const { videoWidth: w, videoHeight: h } = video;
+  // A picture of one part of the screen, asked for in thousandths of it.
+  if (kind === "frame" && arg?.box) {
+    const { x, y, w: bw, h: bh } = arg.box;
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round((w * bw) / 1000));
+    c.height = Math.max(1, Math.round((h * bh) / 1000));
+    c.getContext("2d").drawImage(
+      video,
+      (w * x) / 1000,
+      (h * y) / 1000,
+      (w * bw) / 1000,
+      (h * bh) / 1000,
+      0,
+      0,
+      c.width,
+      c.height,
+    );
+    return c.toDataURL("image/jpeg", 0.92);
+  }
   if (kind === "signature")
     return frameSignature(frameCanvas, video, {
       x: 0,
