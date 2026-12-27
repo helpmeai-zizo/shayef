@@ -1252,3 +1252,17 @@ test("a window that names nothing is pressed without a question", async () => {
   // the point the caller does the pointer click, as it always did.
   assert.deepEqual(events, []);
 });
+
+test("one yes covers unnamed presses for the rest of the session", async () => {
+  const { guard, events } = setup({
+    snapshot: () => view(button),
+    reviewMode: () => "matters",
+  });
+  await guard.observe("before");
+  await guard.before({ action: "click", x: 100, y: 100 }, noop);
+  assert.deepEqual(events, ["ask"], "the first unnamed press asks");
+  // The same session, another unnamed point: no second question.
+  await guard.observe("before");
+  await guard.before({ action: "click", x: 40, y: 40 }, noop);
+  assert.deepEqual(events, ["ask"], "the answer is remembered for the session");
+});

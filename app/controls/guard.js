@@ -269,6 +269,9 @@ class Guard {
     this.controller?.abort();
     this.controller = new AbortController();
     this.capture = null;
+    // One yes covers unnamed presses for as long as this guard lives, which is
+    // the whole session.
+    this.unnamedAnswered ??= false;
     // A numbered selection spans two commands and needs the original AX references.
     if (!keepAccess) this.access.close(options);
     this.observation = this.retry = this.cached = this.attempt = null;
@@ -767,6 +770,7 @@ class Guard {
       !item &&
       !ambiguous &&
       !step.text &&
+      !this.unnamedAnswered &&
       (map || []).some((entry) => entry?.name);
     // The click says which control it means, and the app knows the name of
     // the control under the point. When they disagree, press nothing: this is
@@ -872,6 +876,9 @@ class Guard {
       };
       const answer = await this.approve(proposal);
       if (!answer) throw Error("Action cancelled");
+      // A yes to a press nothing can name holds for the session. The guard
+      // outlives every request and is only rebuilt when the app starts.
+      if (unnamed) this.unnamedAnswered = true;
       // "Always" is an answer to this kind of step from now on, not only this
       // one. The step still runs, and the answer is remembered.
       if (answer === "always") {
