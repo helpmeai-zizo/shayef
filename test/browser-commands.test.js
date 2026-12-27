@@ -62,7 +62,7 @@ test("invalid browser requests never fall through or echo private details", () =
     "browser type Search = " + "abc".repeat(1700),
   ])
     assert.deepEqual(browserCommand(input), { action: "invalid" });
-  for (const code of ["toString", "private", "__proto__", null])
+  for (const code of ["toString", "no-such-code", "__proto__", null])
     assert.equal(browserMessage(code), browserMessage("refused"));
 });
 

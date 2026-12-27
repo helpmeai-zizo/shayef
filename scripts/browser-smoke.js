@@ -12,6 +12,7 @@ const page = `<!doctype html><title>Untrusted page title</title>
 <button disabled>Blocked</button><button hidden>Hidden</button>
 <button onclick="window.open('https://other.invalid')">New tab</button>
 <a href="https://other.invalid/">Other site</a>
+<a id="guide" href="/guide">Read the guide</a>
 <label>Query <input id="field" type="search"></label>
 <textarea aria-label="Details"></textarea>
 <input type="password" aria-label="Locked">
@@ -78,15 +79,16 @@ async function test() {
     }
     return true;
   };
-  for (const step of [
-    click("Missing"),
-    click("Same"),
-    click("Hidden"),
-    click("Blocked"),
-    click("Other site"),
-    type("Locked", "sample"),
-  ])
-    await assert.rejects(run(step, approve), { code: "ambiguous" });
+  // Each failure says which failure it is. One message for all of them is
+  // the defect this list exists to prevent.
+  await assert.rejects(run(click("Missing"), approve), { code: "notfound" });
+  await assert.rejects(run(click("Hidden"), approve), { code: "notfound" });
+  await assert.rejects(run(click("Same"), approve), { code: "several" });
+  await assert.rejects(run(click("Other site"), approve), { code: "offsite" });
+  await assert.rejects(run(click("Blocked"), approve), { code: "blocked" });
+  await assert.rejects(run(type("Locked", "sample"), approve), {
+    code: "private",
+  });
   assert.equal(calls, 0);
   console.log(
     "Isolated origin, denied permissions, ambiguous and unsafe targets",
@@ -217,6 +219,15 @@ async function test() {
   await ready;
   assert.equal(wc.getURL(), origin + "/next");
   await waitForFixturePaint(wc);
+  // A plain link with an exact name, pressed by name, really navigates. This
+  // is its own case because a link and a button reach the page by different
+  // paths, and a link that leaves the site is refused by name, not as missing.
+  const linked = new Promise((resolve) => wc.once("did-finish-load", resolve));
+  await run(click("Read the guide"), approve);
+  await linked;
+  assert.equal(wc.getURL(), origin + "/guide");
+  await waitForFixturePaint(wc);
+  await assert.rejects(run(click("Other site"), approve), { code: "offsite" });
   await testControls(evalFixture, wc);
   await evalFixture(
     "sessionStorage.setItem('sample','yes');localStorage.setItem('sample','yes')",
@@ -246,9 +257,9 @@ async function testControls(page, wc) {
     reviews++;
     return true;
   };
-  const refuse = async (step) => {
+  const refuse = async (step, code = "ambiguous") => {
     const was = reviews;
-    await assert.rejects(run(step, allow), { code: "ambiguous" });
+    await assert.rejects(run(step, allow), { code });
     assert.equal(reviews, was);
   };
   // Load, enable and move a button in three different turns.
@@ -283,7 +294,7 @@ async function testControls(page, wc) {
       '<div role="dialog" aria-modal="true" id="modal" hidden><button id="edit">Edit</button></div>';
   `);
   const may = { ...click("Edit"), scope: "May" };
-  await refuse(click("Edit"));
+  await refuse(click("Edit"), "several");
   await run(may, (proposal) => {
     assert.equal(proposal.scope, "May");
     return true;

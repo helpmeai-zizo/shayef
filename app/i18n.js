@@ -6,6 +6,9 @@ const korean = {
     "“{name}”은(는) 페이지에 있지만 화면으로 가져올 수 없습니다.",
   "“{name}” leads to another site, so Shayef won’t press it.":
     "“{name}”은(는) 다른 사이트로 이동하므로 Shayef가 누르지 않습니다.",
+  "“{name}” is on the page but it is switched off.":
+    "“{name}”은(는) 페이지에 있지만 사용할 수 없습니다.",
+  "Shayef won’t type into “{name}”.": "Shayef는 “{name}”에 입력하지 않습니다.",
 
   "Finished while you were away. The report is saved.":
     "자리에 없을 때 끝났습니다. 보고서를 저장했습니다.",
@@ -982,6 +985,9 @@ const simplifiedChinese = {
     "「{name}」在页面上，但无法滚动到可见位置。",
   "“{name}” leads to another site, so Shayef won’t press it.":
     "「{name}」会跳到另一个网站，Shayef 不会点它。",
+  "“{name}” is on the page but it is switched off.":
+    "「{name}」在页面上，但已被禁用。",
+  "Shayef won’t type into “{name}”.": "Shayef 不会在「{name}」里输入。",
 
   "Finished while you were away. The report is saved.":
     "你不在时已完成，报告已保存。",
@@ -1953,6 +1959,9 @@ const traditionalChinese = {
     "「{name}」在頁面上，但無法捲動到可見位置。",
   "“{name}” leads to another site, so Shayef won’t press it.":
     "「{name}」會跳到另一個網站，Shayef 不會點它。",
+  "“{name}” is on the page but it is switched off.":
+    "「{name}」在頁面上，但已被停用。",
+  "Shayef won’t type into “{name}”.": "Shayef 不會在「{name}」裡輸入。",
 
   "Finished while you were away. The report is saved.":
     "你不在時已完成，報告已儲存。",
@@ -2925,6 +2934,9 @@ const arabic = {
     "«{name}» موجودة في الصفحة بس معرفتش أوصلها للشاشة.",
   "“{name}” leads to another site, so Shayef won’t press it.":
     "«{name}» بيودّي على موقع تاني، فمش هضغطه.",
+  "“{name}” is on the page but it is switched off.":
+    "«{name}» موجود في الصفحة بس متعطّل.",
+  "Shayef won’t type into “{name}”.": "شايف مش هيكتب في «{name}».",
 
   "Finished while you were away. The report is saved.":
     "خلصت وانت مش قاعد. التقرير محفوظ.",

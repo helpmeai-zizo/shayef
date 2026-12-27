@@ -88,12 +88,14 @@ function locate(action, name, origin, scope, choice, reveal) {
       return "field";
     }
     if (el instanceof HTMLAnchorElement) {
+      // A link that leaves the site is not missing and not ambiguous. It is
+      // there, and it is one this window will not press, so say that.
       if (
         el.origin !== origin ||
         el.hasAttribute("download") ||
         (el.target && el.target !== "_self")
       )
-        return;
+        return "offsite";
       return "link";
     }
     if (el instanceof HTMLButtonElement || el.getAttribute("role") === "button")
@@ -259,11 +261,11 @@ function locate(action, name, origin, scope, choice, reveal) {
         continue;
       }
       const role = kind(el);
-      if (!role) {
+      if (role === "offsite") {
         offsite = true;
         continue;
       }
-      if (result) return null;
+      if (!role || result) return null;
       const option = action === "select" ? optionFor(el) : undefined;
       if (option === null) return null;
       const hit = document.elementFromPoint(x + width / 2, y + height / 2);
@@ -438,7 +440,8 @@ function locate(action, name, origin, scope, choice, reveal) {
     let offsite = false;
     for (const el of group.querySelectorAll(selector)) {
       if (!visible(el) || normalize(label(el)) !== wanted) continue;
-      if (!kind(el)) {
+      const role = kind(el);
+      if (role === "offsite") {
         offsite = true;
         continue;
       }
@@ -456,7 +459,16 @@ function locate(action, name, origin, scope, choice, reveal) {
     }
     if (!count) return offsite ? "offsite" : "none";
     if (count > 1) return "several";
-    return off ? "offscreen" : "none";
+    if (off) return "offscreen";
+    // There, visible, and switched off. Not missing, so do not say it is.
+    const only = [...group.querySelectorAll(selector)].find(
+      (el) => visible(el) && normalize(label(el)) === wanted,
+    );
+    if (only && kind(only) && only.matches(":disabled, [aria-disabled=true i]"))
+      return "blocked";
+    // A field it will not type into: a password, a card, a read-only box.
+    if (only && !kind(only)) return "private";
+    return "none";
   }
 
   return {

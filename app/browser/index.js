@@ -282,6 +282,8 @@ async function why(debuggerClient, step, origin, wait) {
     if (said === "several") return "several";
     if (said === "offscreen") return "offscreen";
     if (said === "offsite") return "offsite";
+    if (said === "blocked") return "blocked";
+    if (said === "private") return "private";
     if (said === "changed") return "changed";
     return "notfound";
   } catch {
