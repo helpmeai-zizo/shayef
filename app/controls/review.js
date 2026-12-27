@@ -325,6 +325,7 @@ function approve(
     });
     let registered = false,
       ready = 0,
+      held = false,
       read = false,
       voice;
     const trusted = (event) =>
@@ -339,8 +340,24 @@ function approve(
         finish(false, "stop");
         onStop?.();
       } else if (answer !== true) finish(false, "no");
-      else if (read && performance.now() - ready >= settle)
+      else if (read && ready && performance.now() - ready >= settle)
         finish(true, "allow");
+      // A click that lands before the picture has been read is not dropped.
+      // It is held, and it allows the moment the picture is there and the
+      // question has settled, so the person never has to press twice. The
+      // press still cannot happen before the picture has been read.
+      else {
+        held = true;
+        hold();
+      }
+    };
+    const hold = () => {
+      if (!held || pending !== panel || signal.aborted) return;
+      if (!read || !ready || performance.now() - ready < settle) {
+        setTimeout(hold, 40);
+        return;
+      }
+      finish(true, "allow");
     };
     const reached = (event) => {
       if (trusted(event)) read = true;
