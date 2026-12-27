@@ -1190,3 +1190,15 @@ test("a click that names a different control presses nothing", async () => {
   assert.equal(answer.pressed, true);
   assert.deepEqual(pressed, ["ask", "press"]);
 });
+
+test("a name in another script is not treated as the wrong control", async () => {
+  // Someone asking in Arabic for a control whose own name is in Latin letters
+  // must not be refused: the two cannot be compared, so nothing is claimed.
+  const { guard, events } = setup({
+    snapshot: () => view({ ...button, name: "YouTube" }),
+  });
+  await guard.observe("before");
+  const answer = await guard.before({ ...click, text: "علامة اليوتيوب" }, noop);
+  assert.equal(answer.pressed, true);
+  assert.deepEqual(events, ["ask", "press"]);
+});

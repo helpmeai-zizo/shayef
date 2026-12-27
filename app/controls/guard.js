@@ -63,6 +63,15 @@ function sameName(a, b) {
     other = clean(b);
   // Nothing to compare, or nothing named, is not a conflict.
   if (!one || !other) return true;
+  // Two scripts cannot be compared letter by letter. Someone asking in Arabic
+  // for a control whose own name is in Latin letters is not a wrong target.
+  const latin = /[a-z]/,
+    other_script = /[\u0600-\u06ff\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/;
+  if (
+    (latin.test(one) && other_script.test(other)) ||
+    (other_script.test(one) && latin.test(other))
+  )
+    return true;
   return one === other || one.includes(other) || other.includes(one);
 }
 const mutates = (s) =>
