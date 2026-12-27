@@ -17,7 +17,7 @@ const ids = (state) =>
     listening: false,
     ...state,
   })
-    .filter((item) => !item.line)
+    .filter((item) => !item.line && !item.status)
     .map((item) => item.id);
 
 test("the menu offers what makes sense now, and always a way out", () => {
@@ -40,6 +40,23 @@ test("the menu offers what makes sense now, and always a way out", () => {
     ids({ listening: undefined, updates: false, settings: false }),
     ["show", "quit"],
   );
+});
+
+test("the menu says what is happening, and nothing when it cannot", () => {
+  const first = (state) =>
+    entries({
+      tr,
+      keys: ["Ctrl", "Space"],
+      updates: true,
+      settings: true,
+      listening: false,
+      ...state,
+    })[0];
+  assert.equal(first({ text: "Working" }).status, true);
+  assert.equal(first({ text: "Working" }).label, "Shayef · Working");
+  // No state to read means no line, never a stale one.
+  assert.notEqual(first({ text: "" }).status, true);
+  assert.notEqual(first({}).status, true);
 });
 
 test("the menu page can only pick something it was offered", () => {

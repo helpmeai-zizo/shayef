@@ -717,7 +717,7 @@ const korean = {
   "This copy can’t update itself. Download the new one.":
     "이 앱은 스스로 업데이트할 수 없습니다. 새 버전을 다운로드하세요.",
   "Update automatically": "자동으로 업데이트",
-  "Restart to update": "다시 시작하여 업데이트",
+  "Apply the update": "업데이트 적용",
   "Shayef checks for updates": "Shayef가 업데이트를 확인합니다",
   "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.":
     "하루에 한 번 GitHub에 새 버전이 있는지 확인합니다. GitHub에는 인터넷 주소만 보이고, 말하거나 하는 일은 전달되지 않습니다.",
@@ -1642,7 +1642,7 @@ const simplifiedChinese = {
   "This copy can’t update itself. Download the new one.":
     "这个副本无法自行更新。请下载新版本。",
   "Update automatically": "自动更新",
-  "Restart to update": "重新启动以更新",
+  "Apply the update": "应用更新",
   "Shayef checks for updates": "Shayef 会检查更新",
   "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.":
     "每天向 GitHub 询问一次是否有新版本。GitHub 能看到你的网络地址，但看不到你说了什么或做了什么。",
@@ -2620,7 +2620,7 @@ const traditionalChinese = {
   "This copy can’t update itself. Download the new one.":
     "這個副本無法自行更新。請下載新版本。",
   "Update automatically": "自動更新",
-  "Restart to update": "重新啟動以更新",
+  "Apply the update": "套用更新",
   "Shayef checks for updates": "Shayef 會檢查更新",
   "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.":
     "每天向 GitHub 詢問一次是否有新版本。GitHub 能看到你的 IP 位址，但看不到你說了什麼或做了什麼。",
@@ -3645,7 +3645,7 @@ const arabic = {
   "This copy can’t update itself. Download the new one.":
     "النسخة دي ما تقدرش تحدّث نفسها. نزّل الجديدة.",
   "Update automatically": "حدّث تلقائي",
-  "Restart to update": "اعمل إعادة تشغيل للتحديث",
+  "Apply the update": "شغّل التحديث",
   "Shayef checks for updates": "شايف بيتأكد من التحديثات",
   "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.":
     "مرة كل يوم بيسأل GitHub إذا فيه نسخة جديدة. GitHub بيشوف عنوان النت بتاعك، بس مفيش حاجة بتقولها أو بتعملها.",

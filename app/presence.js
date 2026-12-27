@@ -25,14 +25,20 @@ function entries({
   updates,
   updateReady,
   settings,
+  text,
 }) {
   const list = [];
+  // What Shayef is doing, before what you can do. Only when the state is
+  // known: a menu must never show a state it could not read.
+  if (typeof text === "string" && text.trim())
+    list.push({ status: true, label: tr("Shayef") + " · " + text });
   if (fix) list.push({ ...fix, fix: true });
-  if (busy) list.push({ id: "stop", label: tr("Stop") });
+  if (busy) list.push({ id: "stop", label: tr("Stop"), icon: "menu-stop.png" });
   list.push({
     id: "show",
     label: tr("Ask Shayef"),
     hint: keys.join(mac ? " " : " + "),
+    icon: "icon-16.png",
   });
   if (!busy && listening !== undefined)
     list.push(
@@ -50,7 +56,7 @@ function entries({
   if (updates)
     list.push({
       id: "updates",
-      label: tr(updateReady ? "Restart to update" : "Check for updates"),
+      label: tr(updateReady ? "Apply the update" : "Check for updates"),
     });
   if (!list.at(-1).line) list.push({ line: true });
   list.push({ id: "quit", label: tr("Quit Shayef"), hint: mac ? "⌘ Q" : "" });
@@ -80,11 +86,22 @@ class Presence {
     if (entries(this.state()).some((item) => item.id === id)) this.choose(id);
   }
   template() {
-    return entries(this.state()).map((item) =>
-      item.line
-        ? { type: "separator" }
-        : { label: item.label, click: () => this.pick(item.id) },
-    );
+    return entries(this.state()).map((item) => {
+      if (item.line) return { type: "separator" };
+      const row = { label: item.label };
+      // A status line is a fact, not a choice: it does nothing when clicked.
+      if (item.status) row.enabled = false;
+      else row.click = () => this.pick(item.id);
+      // A missing or unreadable icon must never cost the person the menu.
+      if (item.icon)
+        try {
+          const icon = nativeImage
+            .createFromPath(path.join(__dirname, "../assets", item.icon))
+            .resize({ width: 16, height: 16 });
+          if (!icon.isEmpty()) row.icon = icon;
+        } catch {}
+      return row;
+    });
   }
   async apply(where) {
     this.choice = where;
