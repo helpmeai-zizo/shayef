@@ -253,6 +253,8 @@ test(
     };
     const child = spawn("notepad.exe", [], { stdio: "ignore" });
     const rows = [];
+    // Filled inside a pass, printed once the ten have run.
+    const outside = [];
     try {
       await wait(3000);
       // The loop counter is a pass number, not the runner: naming it run hid
@@ -317,7 +319,6 @@ test(
         // guess between the app and the runner. Every counted press now says
         // what the step asked for, what the read it acted on held, and what the
         // screen held a moment later, so a red explains itself.
-        const outside = [];
         const result = await runPlan(planned, {
           map: read,
           act: async (steps, context) => {
