@@ -112,3 +112,12 @@ test("reports are named in order and the newest few are kept", () => {
   assert.equal(kept.length, away.limits);
   assert.equal(kept.at(-1), list.at(-1));
 });
+
+test("a task leaves a report when he was away, or when it simply ran long", () => {
+  // He was not at the machine.
+  assert.equal(away.leave({ idle: 60, ms: 1000 }), "away");
+  // He stayed, but the task ran past a minute, so he may have missed the end.
+  assert.equal(away.leave({ idle: 0, ms: away.long }), "long");
+  assert.equal(away.leave({ idle: 12, ms: 20000 }), "");
+  assert.equal(away.leave(), "");
+});

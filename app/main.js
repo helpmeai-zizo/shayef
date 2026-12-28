@@ -2190,7 +2190,8 @@ function finish(message, kind = "done") {
     try {
       idle = powerMonitor.getSystemIdleTime();
     } catch {}
-    if (idle >= 60) {
+    const kind = away.leave({ idle, ms: lastRun?.ms || 0 });
+    if (kind) {
       const file = writeAwayReport({
         request: awayTask.request,
         done: lastRun?.list || [],
@@ -2202,11 +2203,15 @@ function finish(message, kind = "done") {
       if (file)
         end(
           "reply",
-          tr("Finished while you were away. The report is saved.") +
-            "\n" +
-            tr(
-              "Keep it open and awake: Shayef has to stay running, the machine has to stay awake, and the screen has to stay unlocked.",
-            ),
+          (kind === "away"
+            ? tr("Finished while you were away. The report is saved.") +
+              "\n" +
+              tr(
+                "Keep it open and awake: Shayef has to stay running, the machine has to stay awake, and the screen has to stay unlocked.",
+              ) +
+              "\n"
+            : tr("Finished. The report is saved at {path}.", { path: file }) +
+              "\n") + file,
         );
     }
     awayTask = null;

@@ -47,6 +47,19 @@ function report({ request, done = [], stopped = "", at } = {}, say = plain) {
   return rows.join("\n");
 }
 
+// How long a task has to run before it leaves a report even if he stayed: past
+// a minute he may have looked away for part of it, and the report is cheap.
+const long = 60000;
+
+// Whether a finished task leaves a report, and which sentence says so. "away"
+// means he was not at the machine, which is the one the bar can say plainly;
+// "long" means it ran long enough that he may have missed the end of it.
+function leave({ idle = 0, ms = 0 } = {}) {
+  if (idle >= 60) return "away";
+  if (ms >= long) return "long";
+  return "";
+}
+
 // A name for the file: sortable, and the same shape every time.
 function name(at = new Date()) {
   const pad = (n) => String(n).padStart(2, "0");
@@ -67,4 +80,4 @@ function keep(list, at = limits) {
   return [...list].sort().slice(-at);
 }
 
-module.exports = { keep, limits, name, report };
+module.exports = { keep, leave, limits, long, name, report };
