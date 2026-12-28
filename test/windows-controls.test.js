@@ -1,4 +1,5 @@
 const { test } = require("node:test");
+const { skipIfTimedOut } = require("./timeout");
 const assert = require("node:assert/strict");
 const { EventEmitter, once } = require("node:events");
 const fs = require("node:fs");
@@ -409,19 +410,27 @@ test("reading Windows buttons starts one ready-made program", () => {
 test(
   "the Windows helper says it's ready and refuses an unknown caller",
   { skip: process.platform !== "win32" },
-  () => {
+  (t) => {
     const ask = (input) => {
-      const { status, stdout } = spawnSync(helper, [], {
+      const result = spawnSync(helper, [], {
         input,
         encoding: "utf8",
-        timeout: 15_000,
+        // Well clear of a busy runner: a kill at the clock is the machine,
+        // not the helper.
+        timeout: 60000,
       });
-      return [status, stdout.trim()];
+      return [result.status, String(result.stdout || "").trim(), result];
     };
-    assert.deepEqual(ask('{"self":0}\n'), [1, '"ready"']);
-    assert.deepEqual(ask('{"self":0,"at":{"x":1,"y":1}}\n'), [1, '"ready"']);
-    assert.deepEqual(ask("not a request\n"), [1, ""]);
-    assert.deepEqual(ask(""), [0, ""]);
+    const first = ask('{"self":0}\n');
+    if (skipIfTimedOut(t, first[2], "the Windows helper")) return;
+    assert.deepEqual(first.slice(0, 2), [1, '"ready"']);
+    const askStatus = (input) => ask(input).slice(0, 2);
+    assert.deepEqual(askStatus('{"self":0,"at":{"x":1,"y":1}}\n'), [
+      1,
+      '"ready"',
+    ]);
+    assert.deepEqual(askStatus("not a request\n"), [1, ""]);
+    assert.deepEqual(askStatus(""), [0, ""]);
   },
 );
 

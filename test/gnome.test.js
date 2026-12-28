@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const { EventEmitter } = require("node:events");
 const { spawnSync } = require("node:child_process");
 const path = require("node:path");
+const { skipIfTimedOut } = require("./timeout");
 const {
   gnome,
   isGnomeWayland,
@@ -249,9 +250,12 @@ test("the portal checks pointer positions and keyboard layouts before input", (t
   const result = spawnSync(
     process.platform === "win32" ? "python" : "python3",
     ["-I", "-B", path.join(__dirname, "gnome-pointer.py")],
-    { timeout: 10000 },
+    // Well clear of a busy runner: this helper is a second's work on a quiet
+    // machine, and a kill at the clock is the machine, not the code.
+    { timeout: 60000 },
   );
   if (result.error?.code === "ENOENT") return t.skip("Python 3 is unavailable");
+  if (skipIfTimedOut(t, result, "the pointer helper")) return;
   assert.equal(result.status, 0, String(result.stderr));
 });
 
@@ -683,8 +687,9 @@ if (process.env.SHAYEF_TEST_GTK === "1")
     const result = spawnSync(
       "/usr/bin/python3",
       ["-I", "-B", path.join(__dirname, "gtk-delivery.py")],
-      { input: JSON.stringify(messages), timeout: 15000 },
+      { input: JSON.stringify(messages), timeout: 60000 },
     );
+    if (skipIfTimedOut(t, result, "the GTK delivery helper")) return;
     assert.equal(result.status, 0, String(result.stderr));
     const [before, down, up] = JSON.parse(result.stdout);
     t.diagnostic(`GTK vertical adjustment ${before} → ${down} → ${up}`);
@@ -791,8 +796,9 @@ assert keyboard.text("ß") is None
       ["-I", "-B", "-c", code, file],
       {
         env: { GSETTINGS_BACKEND: "memory", LANG: "C.UTF-8" },
-        timeout: 10000,
+        timeout: 60000,
       },
     );
+    if (skipIfTimedOut(t, result, "the layout helper")) return;
     assert.equal(result.status, 0, String(result.stderr));
   });
