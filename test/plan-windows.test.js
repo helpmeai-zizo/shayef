@@ -311,17 +311,45 @@ test(
         // no app can promise against, and is this runner's session.
         let guessed = 0;
         let vanished = 0;
+        let landed = 0;
+        // What a counted press actually saw. This test went red once on this
+        // invariant and green on a re-run of the same commit, which left the
+        // guess between the app and the runner. Every counted press now says
+        // what the step asked for, what the read it acted on held, and what the
+        // screen held a moment later, so a red explains itself.
+        const outside = [];
         const result = await runPlan(planned, {
           map: read,
           act: async (steps, context) => {
             for (const step of steps) {
               const grounded = context?.items || [];
-              if (
-                !grounded.some(
-                  (one) => one.name === step.text && one.target?.control,
-                )
-              ) {
+              const held = grounded.some(
+                (one) => one.name === step.text && one.target?.control,
+              );
+              if (!held) {
                 guessed++;
+                const now = await read().catch(() => []);
+                const said = String(step.text || "").toLowerCase();
+                outside.push({
+                  pass,
+                  step: [step.action, step.text, step.target]
+                    .filter(Boolean)
+                    .join(" "),
+                  grounded: grounded.length,
+                  similar: grounded
+                    .filter((one) =>
+                      String(one.name || "")
+                        .toLowerCase()
+                        .includes(said),
+                    )
+                    .map((one) => one.name)
+                    .slice(0, 3)
+                    .join(", "),
+                  onScreen: now.some((one) => one.name === step.text)
+                    ? "yes"
+                    : "no",
+                  onScreenNow: now.length,
+                });
                 continue;
               }
               const now = await read();
@@ -332,10 +360,11 @@ test(
                 vanished++;
                 continue;
               }
-              await controls.press({
+              const pressed = await controls.press({
                 window: item.target.window,
                 control: item.target.control,
               });
+              if (pressed === true) landed++;
               await wait(300);
             }
           },
@@ -351,6 +380,8 @@ test(
           environment: !!result.stopped && !changed,
           guessed,
           vanished,
+          landed,
+          changed,
           calls: planned.modelCalls + result.replans,
           ms: latency * planned.modelCalls,
         });
@@ -370,6 +401,19 @@ test(
       console.log(
         `real window, ${rows.length} runs: ${right} right, ${environment} stopped by this runner's session, ${app} stopped by the app`,
       );
+      if (outside.length) {
+        console.log(
+          "--- why a press was counted outside the read it acted on ---",
+        );
+        for (const one of outside)
+          console.log(
+            `pass ${one.pass}: step "${one.step}" | that read held ${one.grounded} controls | the same words under another name there: ${one.similar || "no"} | on screen a moment later: ${one.onScreen} of ${one.onScreenNow}`,
+          );
+        for (const row of rows)
+          console.log(
+            `pass ${row.pass}: presses that reported success ${row.landed ?? 0} | screen changed: ${row.changed === undefined ? "-" : row.changed ? "yes" : "no"}`,
+          );
+      }
       console.log(
         `app pressed a control that was not in the read it acted on: ${rows.reduce((sum, row) => sum + (row.guessed || 0), 0)} (must be 0)`,
       );
