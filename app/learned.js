@@ -29,7 +29,12 @@ function command(text) {
 function rows(entries) {
   return (entries || []).map(([one, plan]) => {
     const [app = "", , request = ""] = split(one);
-    return { app, request, steps: plan?.steps?.length || 0 };
+    // The sentence he said, not the normalized key it is stored under.
+    return {
+      app,
+      request: plan?.request || request,
+      steps: plan?.steps?.length || 0,
+    };
   });
 }
 

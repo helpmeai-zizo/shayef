@@ -113,3 +113,56 @@ test("the file is read on first use, not when the cache is made", (t) => {
     made.get("جهز فيديو النهاردة", { app: "Explorer", title: "Daily" }),
   );
 });
+
+test("the same request in another spelling, or with a please, costs nothing", () => {
+  const cache = require("../app/plan/cache").create();
+  const where = { app: "Premiere", title: "" };
+  cache.set("جهّز فيديو النهاردة من فضلك", where, {
+    steps: [{ action: "click", target: "Export" }],
+  });
+  // Diacritics, ة or ه, and the polite words a person adds when repeating
+  // themselves: the same request, so the same answer, with no model call.
+  for (const again of [
+    "جهز فيديو النهارده",
+    "جهز فيديو النهاردة",
+    "جهز فيديو النهاردة please",
+  ])
+    assert.ok(cache.get(again, where), again);
+  // A different request must never replay it.
+  assert.equal(cache.get("جهز صور النهاردة", where), null);
+  assert.equal(cache.get("جهز فيديو بكرة", where), null);
+  // And the list he reads shows his own sentence, not the normalized key.
+  const [, plan] = cache.entries()[0];
+  assert.equal(plan.request, "جهّز فيديو النهاردة من فضلك");
+});
+
+test("what an older build taught it is still found after the update", () => {
+  const made = cache.create({
+    load: () => [
+      // Exactly how the build before this one stored it: his words as typed.
+      [
+        "Premiere\u0000\u0000جهز فيديو النهاردة",
+        { steps: [{ action: "click" }] },
+      ],
+    ],
+  });
+  // The same sentence he typed before is still found: the old key is looked up
+  // as it was stored. A different spelling of it is not, because the old entry
+  // has nothing to match it against; that is one repeat, once, and after that
+  // it is saved the new way.
+  assert.ok(
+    made.get("جهز فيديو النهاردة", { app: "Premiere", title: "" }),
+    "the old key is still looked up",
+  );
+  // Saving it again writes one entry, under the new key, not two.
+  made.set(
+    "جهز فيديو النهاردة",
+    { app: "Premiere", title: "" },
+    {
+      steps: [{ action: "click" }],
+    },
+  );
+  assert.equal(made.size(), 1);
+  // Now the new spelling finds it, because it is stored the new way.
+  assert.ok(made.get("جهز فيديو النهارده", { app: "Premiere", title: "" }));
+});
