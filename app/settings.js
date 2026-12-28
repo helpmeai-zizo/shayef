@@ -679,6 +679,11 @@ const pages = {
         attempt((on) => set("batchedClicks", on)),
       ),
       opens(
+        tr("Test it on this computer"),
+        tr("Opens Notepad, types one line, and closes it without saving"),
+        sky.invoke("selfCheck").catch(fail),
+      ),
+      opens(
         tr("Your work"),
         tr("The folders and programs you use, in your own words"),
         sky.invoke("openSetup", "work").catch(fail),

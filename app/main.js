@@ -1283,6 +1283,27 @@ handle("openLink", (address) => {
   return shell.openExternal(url.href);
 });
 handle("openSetup", (step) => setup.open(step));
+// The check he can run himself: does this computer actually do what it is asked?
+// One window it opens, one line typed and read back, then that window closed
+// without saving anything. His own windows are never touched.
+handle("selfCheck", async () => {
+  const selfcheck = require("./selfcheck");
+  const { spawn } = require("node:child_process");
+  const result = await selfcheck.run({
+    open: () => spawn("notepad.exe", [], { stdio: "ignore" }),
+    read: async () =>
+      (await guard.access.run("snapshot", { named: true }))?.controls || [],
+    type: (text) => driver.type(text),
+    close: (child) => {
+      try {
+        child.kill();
+      } catch {}
+    },
+    wait: () => delay(200),
+  });
+  end("reply", selfcheck.sentence(result, tr));
+  return result;
+});
 // Setup reports where it is. Once somebody reaches the practice, Shayef is
 // ready to use, so closing the window there doesn't start it over next time.
 const onboard = (next) => ({

@@ -736,6 +736,17 @@ const korean = {
     "마지막 작업이 끝나기 전에 멈췄습니다: {steps}단계 중 {done}단계. 보고서 위치: {path}.",
   "Closing the lid stops a task on this machine, because Windows is set to sleep when the lid closes. If you want a task to keep going, set “When I close the lid” to “Do nothing” in Windows power settings. Shayef won’t change it for you.":
     "이 컴퓨터는 덮개를 닫으면 절전으로 설정되어 있어서, 실행 중인 작업이 멈춥니다. 작업을 계속하게 하려면 Windows 전원 설정에서 “덮개를 닫으면”을 “아무 것도 하지 않음”으로 바꾸세요. Shayef가 대신 바꾸지는 않습니다.",
+  "The screen worked. I opened Notepad, typed a line, read it back, and closed it without saving anything.":
+    "화면이 작동했습니다. 메모장을 열어 한 줄을 입력하고, 다시 읽어 확인한 뒤, 저장하지 않고 닫았습니다.",
+  "Notepad did not open, so nothing was tested. Nothing on your machine was changed.":
+    "메모장이 열리지 않아 아무것도 시험하지 못했습니다. 컴퓨터에는 아무것도 바뀌지 않았습니다.",
+  "I typed a line but could not read it back, so typing on this machine is not working yet. Nothing was saved.":
+    "한 줄을 입력했지만 다시 읽을 수 없었습니다. 이 컴퓨터에서는 입력이 아직 작동하지 않습니다. 저장된 것은 없습니다.",
+  "The check stopped: {why}. Nothing was saved.":
+    "점검이 멈췄습니다: {why}. 저장된 것은 없습니다.",
+  "Test it on this computer": "이 컴퓨터에서 시험해 보기",
+  "Opens Notepad, types one line, and closes it without saving":
+    "메모장을 열어 한 줄 입력하고 저장하지 않고 닫습니다.",
   Updates: "업데이트",
   "Set up again": "다시 설정하기",
   "These happen right away, without your AI.": "AI 없이 바로 실행됩니다.",
@@ -1693,6 +1704,17 @@ const simplifiedChinese = {
     "上一个任务没有做完就停了：{steps} 步里做了 {done} 步。报告在 {path}。",
   "Closing the lid stops a task on this machine, because Windows is set to sleep when the lid closes. If you want a task to keep going, set “When I close the lid” to “Do nothing” in Windows power settings. Shayef won’t change it for you.":
     "这台电脑合上盖子就会睡眠，所以正在运行的任务会停下。想让任务继续，就在 Windows 电源设置里把“关闭盖子时”改成“不采取任何操作”。Shayef 不会替你改。",
+  "The screen worked. I opened Notepad, typed a line, read it back, and closed it without saving anything.":
+    "屏幕能用了。我打开记事本，输入一行，读回来确认，然后没有保存就关掉了。",
+  "Notepad did not open, so nothing was tested. Nothing on your machine was changed.":
+    "记事本没有打开，所以什么都没测。电脑上没有任何改动。",
+  "I typed a line but could not read it back, so typing on this machine is not working yet. Nothing was saved.":
+    "我输入了一行，但读不回来，说明这台电脑上的输入还不能用。没有保存任何东西。",
+  "The check stopped: {why}. Nothing was saved.":
+    "检查停下了：{why}。没有保存任何东西。",
+  "Test it on this computer": "在这台电脑上试一下",
+  "Opens Notepad, types one line, and closes it without saving":
+    "打开记事本，输入一行，然后不保存关掉。",
   Updates: "更新",
   "Set up again": "重新设置",
   "These happen right away, without your AI.": "这些会立即执行，无需 AI。",
@@ -2703,6 +2725,17 @@ const traditionalChinese = {
     "上一個任務沒有做完就停了：{steps} 步裡做了 {done} 步。報告在 {path}。",
   "Closing the lid stops a task on this machine, because Windows is set to sleep when the lid closes. If you want a task to keep going, set “When I close the lid” to “Do nothing” in Windows power settings. Shayef won’t change it for you.":
     "這台電腦闔上蓋子就會睡眠，所以正在執行的任務會停下。想讓任務繼續，就在 Windows 電源設定裡把「關閉蓋子時」改成「不採取任何動作」。Shayef 不會替你改。",
+  "The screen worked. I opened Notepad, typed a line, read it back, and closed it without saving anything.":
+    "螢幕能用了。我開啟記事本，輸入一行，讀回來確認，然後沒有儲存就關掉了。",
+  "Notepad did not open, so nothing was tested. Nothing on your machine was changed.":
+    "記事本沒有開啟，所以什麼都沒測。電腦上沒有任何改動。",
+  "I typed a line but could not read it back, so typing on this machine is not working yet. Nothing was saved.":
+    "我輸入了一行，但讀不回來，表示這台電腦上的輸入還不能用。沒有儲存任何東西。",
+  "The check stopped: {why}. Nothing was saved.":
+    "檢查停下了：{why}。沒有儲存任何東西。",
+  "Test it on this computer": "在這台電腦上試一下",
+  "Opens Notepad, types one line, and closes it without saving":
+    "開啟記事本，輸入一行，然後不儲存關掉。",
   Updates: "更新",
   "Set up again": "重新設定",
   "These happen right away, without your AI.": "這些會立即執行，不需 AI。",
@@ -3760,6 +3793,17 @@ const arabic = {
     "آخر مهمة وقفت قبل ما تخلص: {done} من {steps} خطوات. التقرير في {path}.",
   "Closing the lid stops a task on this machine, because Windows is set to sleep when the lid closes. If you want a task to keep going, set “When I close the lid” to “Do nothing” in Windows power settings. Shayef won’t change it for you.":
     "لو قفلت الشاشة على الجهاز ده المهمة بتقف، لأن ويندوز متظبط إنه ينام لما تقفل الغطا. لو عايز المهمة تكمل، ظبط «لما أقفل الغطا» على «ما يعملش حاجة» في إعدادات الطاقة بتاعة ويندوز. شايف مش هيغيّرها بدالك.",
+  "The screen worked. I opened Notepad, typed a line, read it back, and closed it without saving anything.":
+    "الشاشة اشتغلت. فتحت Notepad، كتبت سطر، قريته تاني، وقفلته من غير ما أحفظ حاجة.",
+  "Notepad did not open, so nothing was tested. Nothing on your machine was changed.":
+    "Notepad مفتحش، فمافيش حاجة اتجربت. مفيش حاجة على الجهاز اتغيرت.",
+  "I typed a line but could not read it back, so typing on this machine is not working yet. Nothing was saved.":
+    "كتبت سطر بس مقدرتش أقراه تاني، يعني الكتابة على الجهاز ده لسه مش شغالة. مفيش حاجة اتحفظت.",
+  "The check stopped: {why}. Nothing was saved.":
+    "الاختبار وقف: {why}. مفيش حاجة اتحفظت.",
+  "Test it on this computer": "جرّبه على الجهاز ده",
+  "Opens Notepad, types one line, and closes it without saving":
+    "بيفتح Notepad، بيكتب سطر، وبيقفله من غير ما يحفظ.",
   Updates: "التحديثات",
   "Set up again": "ظبط تاني",
   "These happen right away, without your AI.":
