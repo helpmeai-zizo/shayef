@@ -725,6 +725,9 @@ const korean = {
   "Steps done: {n}": "실행한 단계: {n}",
   "Stopped: {why}": "중지: {why}",
   "Stopped: no, it finished": "중지: 아니요, 끝까지 마쳤습니다",
+  "Your work": "내 작업",
+  "The folders and programs you use, in your own words":
+    "사용하는 폴더와 프로그램을 내 말로 적어 둡니다.",
   Updates: "업데이트",
   "Set up again": "다시 설정하기",
   "These happen right away, without your AI.": "AI 없이 바로 실행됩니다.",
@@ -1673,6 +1676,9 @@ const simplifiedChinese = {
   "Steps done: {n}": "已做步骤：{n}",
   "Stopped: {why}": "停止：{why}",
   "Stopped: no, it finished": "停止：没有，已完成",
+  "Your work": "你的工作",
+  "The folders and programs you use, in your own words":
+    "你用到的文件夹和程序，用你自己的话记下来。",
   Updates: "更新",
   "Set up again": "重新设置",
   "These happen right away, without your AI.": "这些会立即执行，无需 AI。",
@@ -2674,6 +2680,9 @@ const traditionalChinese = {
   "Steps done: {n}": "已做步驟：{n}",
   "Stopped: {why}": "停止：{why}",
   "Stopped: no, it finished": "停止：沒有，已完成",
+  "Your work": "你的工作",
+  "The folders and programs you use, in your own words":
+    "你用到的資料夾和程式，用你自己的話記下來。",
   Updates: "更新",
   "Set up again": "重新設定",
   "These happen right away, without your AI.": "這些會立即執行，不需 AI。",
@@ -3722,6 +3731,9 @@ const arabic = {
   "Steps done: {n}": "خطوات اتعملت: {n}",
   "Stopped: {why}": "وقف: {why}",
   "Stopped: no, it finished": "وقف: لأ، خلّص",
+  "Your work": "شغلك",
+  "The folders and programs you use, in your own words":
+    "الفولدرات والبرامج اللي بتشتغل بيها، بكلامك انت.",
   Updates: "التحديثات",
   "Set up again": "ظبط تاني",
   "These happen right away, without your AI.":

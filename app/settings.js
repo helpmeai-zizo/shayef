@@ -678,6 +678,11 @@ const pages = {
         prefs.batchedClicks,
         attempt((on) => set("batchedClicks", on)),
       ),
+      opens(
+        tr("Your work"),
+        tr("The folders and programs you use, in your own words"),
+        sky.invoke("openSetup", "work").catch(fail),
+      ),
       section("updates", tr("Updates"), ""),
       opens(tr("Set up again"), "", () =>
         sky.invoke("openSetup", "welcome").catch(fail),
