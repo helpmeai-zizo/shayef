@@ -76,19 +76,16 @@ const keepAwake = () =>
     },
   }));
 // What ran while he was not looking, written where he can read it afterwards.
-function writeAwayReport({ request, done, stopped, tried, at = new Date() }) {
+function writeAwayReport({ request, done, stopped, at = new Date() }) {
   if (!reportsPath) return "";
   try {
     fs.mkdirSync(reportsPath, { recursive: true, mode: 0o700 });
     const away = require("./away");
     const file = path.join(reportsPath, away.name(at));
-    const text = away.report({
-      request,
-      done,
-      stopped,
-      tried,
-      at: at.toISOString(),
-    });
+    const text = away.report(
+      { request, done, stopped, at: at.toISOString() },
+      tr,
+    );
     const staged = file + "." + randomUUID();
     const fd = fs.openSync(staged, "wx", 0o600);
     try {
@@ -230,6 +227,7 @@ const plan = require("./plan");
 const learned = require("./learned");
 const profile = require("./profile");
 const planCache = require("./plan/cache");
+const { because } = require("./plan/because");
 const { windowsApps, openWindowsApp } = require("./windows-apps");
 const Live = require("./realtime");
 const { Gemini } = require("./gemini");
@@ -2196,8 +2194,9 @@ function finish(message, kind = "done") {
       const file = writeAwayReport({
         request: awayTask.request,
         done: lastRun?.list || [],
-        stopped: lastRun?.why || "",
-        tried: lastRun?.tried || "",
+        stopped: lastRun?.why
+          ? because(lastRun.why, lastRun.routes || [], planWords(tr))
+          : "",
         at: new Date(),
       });
       if (file)
@@ -4476,6 +4475,37 @@ const plans = planCache.create({
     fs.renameSync(staged, learnedPath);
   },
 });
+// The sentences a plan's outcome is said in. The message on screen and the
+// report he reads when he comes back to the machine use the same ones, so a
+// stop never reads as a code in one place and a sentence in the other.
+function planWords(tr) {
+  return {
+    noPlan: tr("Couldn’t plan that; doing it the old way."),
+    noStep: tr("Couldn’t carry that out; doing it the old way."),
+    stopped: (done, why) =>
+      tr("Did {done} steps, then stopped: {why}", { done, why }),
+    missing: (target) => tr("“{target}” is not on the screen.", { target }),
+    changed: tr("that step changed nothing."),
+    unsupported: tr("this build cannot do that step."),
+    stoppedShort: tr("the plan stopped."),
+    // What was tried when a control could not be found by any route.
+    tried: (target, routes) =>
+      tr("“{target}” is not on the screen, even after {routes}.", {
+        target,
+        routes,
+      }),
+    route: (name) =>
+      tr(
+        {
+          again: "reading it again",
+          nearer: "a nearer name",
+          keys: "the keyboard",
+          menu: "the menu",
+        }[name] || name,
+      ),
+  };
+}
+
 function planRun(input, token) {
   const mode = provider();
   const connection = {
@@ -4515,31 +4545,7 @@ function planRun(input, token) {
     tr,
     // Everything the person reads about a plan, translated where every other
     // word the app says is translated.
-    words: {
-      noPlan: tr("Couldn’t plan that; doing it the old way."),
-      noStep: tr("Couldn’t carry that out; doing it the old way."),
-      stopped: (done, why) =>
-        tr("Did {done} steps, then stopped: {why}", { done, why }),
-      missing: (target) => tr("“{target}” is not on the screen.", { target }),
-      changed: tr("that step changed nothing."),
-      unsupported: tr("this build cannot do that step."),
-      stoppedShort: tr("the plan stopped."),
-      // What was tried when a control could not be found by any route.
-      tried: (target, routes) =>
-        tr("“{target}” is not on the screen, even after {routes}.", {
-          target,
-          routes,
-        }),
-      route: (name) =>
-        tr(
-          {
-            again: "reading it again",
-            nearer: "a nearer name",
-            keys: "the keyboard",
-            menu: "the menu",
-          }[name] || name,
-        ),
-    },
+    words: planWords(tr),
   });
 }
 

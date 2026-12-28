@@ -3,6 +3,8 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const awake = require("../app/awake");
 const away = require("../app/away");
+const { because } = require("../app/plan/because");
+const { translate } = require("../app/i18n");
 
 test("the machine is held awake once, and let go once, whichever way out comes first", () => {
   const calls = [];
@@ -40,20 +42,63 @@ test("the report says what was asked, what ran and where it stopped", () => {
       { action: "open", target: "Daily" },
       { action: "click", target: "Edit" },
     ],
-    stopped: "missing:Export",
-    tried: "again+nearer+menu",
+    stopped: "“Export” is not on the screen.",
     at: "2026-12-26T23:10:00.000Z",
   });
   assert.match(text, /Request: جهز فيديو النهاردة/);
   assert.match(text, /Steps done: 2/);
   assert.match(text, /- open Daily/);
   assert.match(text, /- click Edit/);
-  assert.match(text, /Stopped: missing:Export \(tried: again\+nearer\+menu\)/);
+  assert.match(text, /Stopped: “Export” is not on the screen\./);
   const clean = away.report({
     request: "scroll down",
     done: [{ action: "scroll" }],
   });
   assert.match(clean, /Stopped: no, it finished/);
+});
+
+test("the report is written in his own language", () => {
+  const say = (text, values) => translate("ar", text, values);
+  const text = away.report(
+    {
+      request: "جهز فيديو النهاردة",
+      done: [{ action: "click", target: "Edit" }],
+      stopped: "مش موجود",
+      at: "2026-12-26T23:10:00.000Z",
+    },
+    say,
+  );
+  assert.match(text, /الطلب: /);
+  assert.match(text, /خطوات اتعملت: 1/);
+  assert.match(text, /وقف: مش موجود/);
+  const clean = away.report({ request: "افتح الملف" }, say);
+  assert.match(clean, /وقف: لأ، خلّص/);
+});
+
+test("a stop says the same words on screen and in the report", () => {
+  const words = {
+    missing: (target) => `“${target}” is not on the screen.`,
+    tried: (target, routes) =>
+      `“${target}” is not on the screen, even after ${routes}.`,
+    route: (name) => ({ nearer: "a nearer name", menu: "the menu" })[name],
+    changed: "that step changed nothing.",
+    unsupported: "this build cannot do that step.",
+    stoppedShort: "the plan stopped.",
+  };
+  assert.equal(because("missing:Export"), "“Export” is not on the screen.");
+  assert.equal(
+    because("missing:Export", ["again+nearer"]),
+    "“Export” is not on the screen, even after reading it again and a nearer name.",
+  );
+  assert.equal(because("missing:Export", [], words), words.missing("Export"));
+  assert.equal(because("not-done:click"), "that step changed nothing.");
+  assert.equal(because(""), "");
+  const text = away.report({
+    request: "جهز فيديو",
+    done: [{ action: "click", target: "Edit" }],
+    stopped: because("missing:Export", ["again+nearer"]),
+  });
+  assert.match(text, /Stopped: “Export” is not on the screen, even after/);
 });
 
 test("reports are named in order and the newest few are kept", () => {

@@ -2,6 +2,13 @@
 // short report he can read afterwards, and the newest few are kept.
 const limits = 20;
 
+// Without a translator, the sentence is English with its values filled in.
+function plain(text, values = {}) {
+  return String(text).replace(/\{(\w+)\}/g, (all, key) =>
+    Object.hasOwn(values, key) ? String(values[key]) : all,
+  );
+}
+
 function line(value, limit = 200) {
   return String(value ?? "")
     .replace(/\s+/g, " ")
@@ -10,12 +17,15 @@ function line(value, limit = 200) {
 }
 
 // The report as a person reads it: what he asked, what ran, what it left, and
-// where it stopped, including what it tried before stopping.
-function report({ request, done = [], stopped = "", tried = "", at } = {}) {
+// where it stopped, in his own language. `say` is the app's translator, so the
+// labels are the same words every other sentence uses, and the values are
+// filled the same way; the stop itself arrives already worded, because the
+// sentence that explains it is the one the app shows on screen.
+function report({ request, done = [], stopped = "", at } = {}, say = plain) {
   const rows = [
-    "Request: " + line(request),
-    "When: " + line(at || new Date().toISOString(), 40),
-    "Steps done: " + done.length,
+    say("Request: {request}", { request: line(request) }),
+    say("When: {when}", { when: line(at || new Date().toISOString(), 40) }),
+    say("Steps done: {n}", { n: done.length }),
   ];
   for (const step of done.slice(0, 12))
     rows.push(
@@ -31,10 +41,8 @@ function report({ request, done = [], stopped = "", tried = "", at } = {}) {
     );
   rows.push(
     stopped
-      ? "Stopped: " +
-          line(stopped, 200) +
-          (tried ? " (tried: " + line(tried, 200) + ")" : "")
-      : "Stopped: no, it finished",
+      ? say("Stopped: {why}", { why: line(stopped, 240) })
+      : say("Stopped: no, it finished"),
   );
   return rows.join("\n");
 }
