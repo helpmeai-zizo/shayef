@@ -134,3 +134,20 @@ test("a report written while the task is still going says so", () => {
   const done = away.report({ request: "افتح الملف", done: [] });
   assert.doesNotMatch(done, /Still running/);
 });
+
+test("the note he gets after a task that never finished says how far it got", () => {
+  const text = away.leftoverNote({
+    done: 2,
+    steps: 5,
+    file: "C:\\Users\\Mazen\\reports\\20261228-071500.txt",
+  });
+  assert.match(text, /2 of 5 steps/);
+  assert.match(text, /20261228-071500\.txt/);
+  // In his own language, and with the numbers still his numbers.
+  const arabic = away.leftoverNote(
+    { done: 2, steps: 5, file: "C:\\r\\a.txt" },
+    (text, values) => translate("ar", text, values),
+  );
+  assert.match(arabic, /2 من 5/);
+  assert.match(arabic, /a\.txt/);
+});

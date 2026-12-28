@@ -732,6 +732,10 @@ const korean = {
     "끝났습니다. 보고서 저장 위치: {path}",
   "Still running when this was written.":
     "이 보고서를 쓸 때 아직 실행 중이었습니다.",
+  "The last task stopped before it finished: {done} of {steps} steps. The report is at {path}.":
+    "마지막 작업이 끝나기 전에 멈췄습니다: {steps}단계 중 {done}단계. 보고서 위치: {path}.",
+  "Closing the lid stops a task on this machine, because Windows is set to sleep when the lid closes. If you want a task to keep going, set “When I close the lid” to “Do nothing” in Windows power settings. Shayef won’t change it for you.":
+    "이 컴퓨터는 덮개를 닫으면 절전으로 설정되어 있어서, 실행 중인 작업이 멈춥니다. 작업을 계속하게 하려면 Windows 전원 설정에서 “덮개를 닫으면”을 “아무 것도 하지 않음”으로 바꾸세요. Shayef가 대신 바꾸지는 않습니다.",
   Updates: "업데이트",
   "Set up again": "다시 설정하기",
   "These happen right away, without your AI.": "AI 없이 바로 실행됩니다.",
@@ -1685,6 +1689,10 @@ const simplifiedChinese = {
     "你用到的文件夹和程序，用你自己的话记下来。",
   "Finished. The report is saved at {path}.": "完成了。报告保存在 {path}。",
   "Still running when this was written.": "写这份报告时还在进行。",
+  "The last task stopped before it finished: {done} of {steps} steps. The report is at {path}.":
+    "上一个任务没有做完就停了：{steps} 步里做了 {done} 步。报告在 {path}。",
+  "Closing the lid stops a task on this machine, because Windows is set to sleep when the lid closes. If you want a task to keep going, set “When I close the lid” to “Do nothing” in Windows power settings. Shayef won’t change it for you.":
+    "这台电脑合上盖子就会睡眠，所以正在运行的任务会停下。想让任务继续，就在 Windows 电源设置里把“关闭盖子时”改成“不采取任何操作”。Shayef 不会替你改。",
   Updates: "更新",
   "Set up again": "重新设置",
   "These happen right away, without your AI.": "这些会立即执行，无需 AI。",
@@ -2691,6 +2699,10 @@ const traditionalChinese = {
     "你用到的資料夾和程式，用你自己的話記下來。",
   "Finished. The report is saved at {path}.": "完成了。報告儲存在 {path}。",
   "Still running when this was written.": "寫這份報告時還在進行。",
+  "The last task stopped before it finished: {done} of {steps} steps. The report is at {path}.":
+    "上一個任務沒有做完就停了：{steps} 步裡做了 {done} 步。報告在 {path}。",
+  "Closing the lid stops a task on this machine, because Windows is set to sleep when the lid closes. If you want a task to keep going, set “When I close the lid” to “Do nothing” in Windows power settings. Shayef won’t change it for you.":
+    "這台電腦闔上蓋子就會睡眠，所以正在執行的任務會停下。想讓任務繼續，就在 Windows 電源設定裡把「關閉蓋子時」改成「不採取任何動作」。Shayef 不會替你改。",
   Updates: "更新",
   "Set up again": "重新設定",
   "These happen right away, without your AI.": "這些會立即執行，不需 AI。",
@@ -3744,6 +3756,10 @@ const arabic = {
     "الفولدرات والبرامج اللي بتشتغل بيها، بكلامك انت.",
   "Finished. The report is saved at {path}.": "خلّص. التقرير اتحفظ في {path}",
   "Still running when this was written.": "كان لسه شغال لما التقرير ده اتكتب.",
+  "The last task stopped before it finished: {done} of {steps} steps. The report is at {path}.":
+    "آخر مهمة وقفت قبل ما تخلص: {done} من {steps} خطوات. التقرير في {path}.",
+  "Closing the lid stops a task on this machine, because Windows is set to sleep when the lid closes. If you want a task to keep going, set “When I close the lid” to “Do nothing” in Windows power settings. Shayef won’t change it for you.":
+    "لو قفلت الشاشة على الجهاز ده المهمة بتقف، لأن ويندوز متظبط إنه ينام لما تقفل الغطا. لو عايز المهمة تكمل، ظبط «لما أقفل الغطا» على «ما يعملش حاجة» في إعدادات الطاقة بتاعة ويندوز. شايف مش هيغيّرها بدالك.",
   Updates: "التحديثات",
   "Set up again": "ظبط تاني",
   "These happen right away, without your AI.":

@@ -67,6 +67,16 @@ function leave({ idle = 0, ms = 0 } = {}) {
   return "";
 }
 
+// The note he gets the next time he opens the app, when the task he left never
+// finished. It says what it got to and where the file is, because the file on
+// its own is not something he would go looking for.
+function leftoverNote({ done = 0, steps = 0, file = "" } = {}, say = plain) {
+  return say(
+    "The last task stopped before it finished: {done} of {steps} steps. The report is at {path}.",
+    { done, steps, path: file },
+  );
+}
+
 // A name for the file: sortable, and the same shape every time.
 function name(at = new Date()) {
   const pad = (n) => String(n).padStart(2, "0");
@@ -87,4 +97,12 @@ function keep(list, at = limits) {
   return [...list].sort().slice(-at);
 }
 
-module.exports = { keep, leave, limits, long, name, report };
+module.exports = {
+  keep,
+  leave,
+  leftoverNote,
+  limits,
+  long,
+  name,
+  report,
+};

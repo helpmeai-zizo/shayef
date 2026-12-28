@@ -103,6 +103,9 @@ function writeAwayReport({
       fs.closeSync(fd);
     }
     fs.renameSync(staged, file);
+    // The finished report speaks for itself, so the note for the next launch
+    // goes with it.
+    if (!running) fs.rmSync(file + ".state", { force: true });
     // Keep the newest few, so the folder cannot grow without end.
     const kept = away.keep(fs.readdirSync(reportsPath));
     for (const name of fs.readdirSync(reportsPath))
@@ -122,12 +125,82 @@ function checkpointAway(plan) {
     steps: Array.isArray(plan.steps) ? plan.steps.slice(0, 12) : [],
     done: Math.max(0, Math.min(plan.done | 0, 12)),
   };
-  writeAwayReport({
+  const file = writeAwayReport({
     request: awayTask.request,
     done: awaySoFar.steps.slice(0, awaySoFar.done),
     running: true,
     at: awayTask.at,
   });
+  // A note beside the report, for the next time he opens the app: how far it
+  // got, in numbers, without having to read the file to find out.
+  if (!file) return;
+  try {
+    const staged = file + ".state." + randomUUID();
+    fs.writeFileSync(
+      staged,
+      JSON.stringify({
+        done: awaySoFar.done,
+        steps: awaySoFar.steps.length,
+      }),
+      { mode: 0o600 },
+    );
+    fs.renameSync(staged, file + ".state");
+  } catch {}
+}
+
+// Read what a closed lid does on this machine, say it once, and never change
+// it. Reading fails quietly on anything that is not a Windows laptop.
+function tellAboutLid() {
+  if (process.platform !== "win32") return;
+  const { execFile } = require("node:child_process");
+  const lid = require("./lid");
+  execFile(
+    "powercfg",
+    ["/q", "SCHEME_CURRENT", ...lid.lidAction],
+    { windowsHide: true, timeout: 4000 },
+    (error, stdout) => {
+      if (error) return;
+      const setting = lid.read(stdout);
+      if (!setting || !lid.stops(setting)) return;
+      config = { ...config, lidTold: true };
+      try {
+        write(config);
+      } catch {}
+      end(
+        "note",
+        tr(
+          "Closing the lid stops a task on this machine, because Windows is set to sleep when the lid closes. If you want a task to keep going, set “When I close the lid” to “Do nothing” in Windows power settings. Shayef won’t change it for you.",
+        ),
+      );
+    },
+  );
+}
+
+// The task he left never finished. Say so once, with the numbers and the file,
+// and take the note away so it is not said twice.
+function leftOverReport() {
+  if (!reportsPath) return "";
+  try {
+    const notes = fs
+      .readdirSync(reportsPath)
+      .filter((one) => one.endsWith(".state"))
+      .sort();
+    if (!notes.length) return "";
+    const note = notes[notes.length - 1];
+    const at = path.join(reportsPath, note);
+    const state = JSON.parse(fs.readFileSync(at, "utf8"));
+    fs.rmSync(at, { force: true });
+    return require("./away").leftoverNote(
+      {
+        done: state.done | 0,
+        steps: state.steps | 0,
+        file: path.join(reportsPath, note.replace(/\.state$/, "")),
+      },
+      tr,
+    );
+  } catch {
+    return "";
+  }
 }
 
 function notePlan(entry) {
@@ -4019,6 +4092,10 @@ async function waylandCommand(event, input) {
   // A long task must not be stopped by the machine going to sleep.
   keepAwake().hold();
   awayTask = { request: input, at: new Date() };
+  // Once, on a laptop that will sleep when the lid closes: say so, and leave
+  // the setting alone. It is the one thing that decides whether a task he
+  // leaves running survives the lid.
+  if (!config.lidTold) tellAboutLid();
   lastRun = null;
   try {
     validate([step]);
@@ -4974,6 +5051,11 @@ else
       if (process.argv.includes("--settings") && !waylandOnly)
         return choose("settings");
       visibility.showOnReady(show, voice);
+      // A task he left that never finished leaves a line he can act on, once.
+      setTimeout(() => {
+        const left = leftOverReport();
+        if (left) end("note", left);
+      }, 1500);
     });
     bar.on("closed", () => {
       cleanup();
