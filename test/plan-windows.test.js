@@ -187,7 +187,26 @@ test(
         `plan once, same request again | 0 | ${repeat.done.length} | ${repeat.stopped ? "NO (" + repeat.stopped + ")" : "yes"} | 0 | ${round(repeatMs / 1000)}`,
       );
       console.log(
-        `local work per step: ${round(localMs / Math.max(1, planned.steps.length))} ms`,
+        `local work per step (one pass): ${round(localMs / Math.max(1, planned.steps.length))} ms`,
+      );
+      // One pass on a hosted runner is a sample, not a measurement: the same
+      // work on the same window can read twice as slow from one run to the
+      // next. The same steps run five times more, and the middle pass and the
+      // slowest one are what a change is judged by. The slowest is the number
+      // that matches a person on a laptop having a bad day.
+      const passes = [];
+      for (let i = 0; i < 5; i++) {
+        await new Promise((done) => setTimeout(done, 250));
+        const from = now();
+        const one = await runPlan(planned, { map: read, act, observe: read });
+        const took = now() - from;
+        if (one.done.length)
+          passes.push({ per: took / one.done.length, steps: one.done.length });
+      }
+      const per = passes.map((one) => one.per).sort((a, b) => a - b);
+      const middle = per.length ? per[Math.floor((per.length - 1) / 2)] : 0;
+      console.log(
+        `local work per step, ${passes.length} of 5 passes: median ${round(middle)} ms, slowest ${round(per[per.length - 1] || 0)} ms, fastest ${round(per[0] || 0)} ms`,
       );
       console.log(
         `app pressed a control that was not in the read it acted on: ${guessed} (must be 0)`,
