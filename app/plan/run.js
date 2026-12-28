@@ -254,8 +254,14 @@ async function run(plan, deps) {
         stopped: "unsupported:" + step.action,
       };
     // Reading the screen twice per step is only worth it when the step said
-    // what it expects to leave behind.
-    const before = step.expect ? await observe() : null;
+    // what it expects to leave behind. When the step acts on a control, the
+    // read it was grounded on is already that baseline, and a truer one: it is
+    // the screen the app acted on, not a later look at it.
+    const before = !step.expect
+      ? null
+      : grounded
+        ? { items: grounded }
+        : await observe();
     await act(Array.isArray(steps2) ? steps2 : [steps2], { items: grounded });
     if (step.expect && !kept(step, before, await observe()))
       return { done, replans, modelCalls, stopped: "not-done:" + step.action };

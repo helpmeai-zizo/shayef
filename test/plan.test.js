@@ -334,3 +334,32 @@ test("the run publishes its steps and which one is happening", async () => {
   assert.equal(seen[3].done, 3);
   assert.equal(seen.at(-1), null);
 });
+
+test("a step that names a control does not read the screen twice to check itself", async () => {
+  let reads = 0;
+  const screen = (name) => ({
+    items: [{ name, role: "button", x: 10, y: 10 }],
+    title: "Notepad",
+  });
+  const planned = {
+    steps: [
+      {
+        action: "click",
+        target: "Save",
+        expect: { control: "Saved" },
+      },
+    ],
+  };
+  const result = await run(planned, {
+    map: async () => {
+      reads++;
+      return [{ name: "Save", role: "button", x: 10, y: 10 }];
+    },
+    act: async () => {},
+    // The grounding read is the baseline, so this is only called for the
+    // "after" look, and only once.
+    observe: async () => screen("Saved"),
+  });
+  assert.equal(result.stopped, "");
+  assert.equal(reads, 1, "one read to ground the step");
+});
