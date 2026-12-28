@@ -10,6 +10,42 @@ const { shortcut } = require("../shortcuts");
 const { pick } = require("./ground");
 const { route } = require("./routes");
 const { plain, quoted, split, stripFiller } = require("./text");
+const { resolve } = require("../profile");
+
+// Opening his own work by the words he uses for it: the folder or program he
+// saved on the first run, at its exact path, with no model call and nothing
+// guessed from the screen. Only an opening request counts; anything else he
+// says about that folder is a new request once it is open.
+// Word by word: a word boundary does not work on Arabic letters in JavaScript,
+// and "افتح" inside another word is not the same request.
+const opening = new Set([
+  "open",
+  "show",
+  "افتح",
+  "افتحلي",
+  "روح",
+  "هات",
+  "وريني",
+  "اظهر",
+  "open,",
+]);
+function hisWork(task, profile) {
+  if (!profile) return null;
+  // A request with a second part is answered part by part below, so the folder
+  // is opened there and the rest is decided once the screen has changed.
+  if (split(task)) return null;
+  const words = plain(task)
+    .split(" ")
+    .map((one) => one.replace(/[,،.]/g, ""));
+  if (!words.some((one) => opening.has(one))) return null;
+  const [found] = resolve(profile, task);
+  if (!found?.path) return null;
+  return {
+    steps: [{ action: "open", text: found.path }],
+    route: "profile",
+    item: { name: found.name, path: found.path },
+  };
+}
 
 const stepFor = (item, action = "click") => ({
   action,
@@ -121,6 +157,7 @@ function offScreen(
 
 function plan(task, items, options = {}) {
   const whole =
+    hisWork(task, options.profile) ||
     typeRequest(task, items) ||
     offScreen(task, options) ||
     pressRequest(task, items);
@@ -139,6 +176,7 @@ function plan(task, items, options = {}) {
 
 module.exports = {
   fieldName,
+  hisWork,
   plan,
   offScreen,
   plan,

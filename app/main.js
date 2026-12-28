@@ -2661,6 +2661,12 @@ function restPointer() {
   pointerTimer = setTimeout(clearOverlay, 900);
 }
 async function openProgram(name) {
+  // An exact path he saved himself, from the profile: open it and nothing else.
+  if (/^(?:[a-z]:[\\/]|\\\\)/i.test(name) || String(name).startsWith("/")) {
+    const error = await shell.openPath(name);
+    if (error) throw Error("Could not open that folder.");
+    return;
+  }
   if (folders.includes(name)) {
     const error = await shell.openPath(app.getPath(name));
     if (error) throw Error("Could not open the " + name + " folder.");

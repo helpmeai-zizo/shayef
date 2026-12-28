@@ -1,7 +1,7 @@
 // Where the cascade meets the app. Everything it needs to run a step is passed
 // in, so the same code can be checked without Electron and without a desktop.
 const { decide } = require("./decide");
-const { offScreen } = require("./rules");
+const { hisWork, offScreen } = require("./rules");
 
 // A request the app should answer without a model, or false so the caller
 // carries on exactly as it did before.
@@ -16,6 +16,9 @@ async function request(input, options) {
     map,
     note = () => {},
     platform = process.platform,
+    // What he told us about his own work, so «افتح فيديو النهاردة» opens the
+    // folder he saved instead of asking a model to find it.
+    profile,
     review = false,
     token = epoch(),
     tr = (text) => text,
@@ -23,9 +26,11 @@ async function request(input, options) {
   if (review) return false;
   const started = performance.now();
 
-  // Keys, apps and scrolling need no screen at all. Reading the window first
+  // His own folder or program, named in his words, and keys, apps and
+  // scrolling: none of these need the screen, and reading the window first
   // would cost more than the whole answer.
-  const quick = offScreen(input, { language, platform });
+  const quick =
+    hisWork(input, profile) || offScreen(input, { language, platform });
   if (quick) {
     note({ ...quick, roundTrips: 0, ms: performance.now() - started });
     return dispatch(quick, { act, again, epoch, finish, token, tr });
@@ -37,7 +42,12 @@ async function request(input, options) {
   if (token !== epoch()) return true;
   if (!items?.length) return false;
 
-  const decided = await decide(input, { app, items, ask: options.ask });
+  const decided = await decide(input, {
+    app,
+    items,
+    ask: options.ask,
+    profile,
+  });
   if (token !== epoch()) return true;
   note(decided);
   if (decided.handoff) return false;

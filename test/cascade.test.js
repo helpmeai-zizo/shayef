@@ -480,3 +480,38 @@ test("typing that names a box never becomes one raw type step", () => {
   });
   assert.equal(missing, null);
 });
+
+test("his own folder, in his own words, opens with no model call and no screen", async () => {
+  const run = require("../app/cascade/run");
+  const profile = {
+    folders: [
+      { name: "Videos", path: "C:\\Users\\Mazen\\Videos", aliases: [] },
+    ],
+    programs: [],
+  };
+  const opened = [];
+  let read = 0;
+  const handled = await run.request("افتح فيديو النهاردة", {
+    act: async (steps) => opened.push(...steps),
+    app: "Explorer",
+    map: async () => {
+      read++;
+      return [];
+    },
+    profile,
+    finish: () => {},
+  });
+  assert.equal(handled, true, "the rule answered it");
+  assert.deepEqual(opened, [
+    { action: "open", text: "C:\\Users\\Mazen\\Videos" },
+  ]);
+  assert.equal(read, 0, "the screen was never read for this");
+  // A request that is not about opening his work is left to everything else.
+  const other = await run.request("جهز فيديو النهاردة", {
+    act: async () => assert.fail("nothing should be pressed"),
+    map: async () => [],
+    profile,
+    finish: () => {},
+  });
+  assert.equal(other, false);
+});
