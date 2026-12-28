@@ -76,14 +76,23 @@ const keepAwake = () =>
     },
   }));
 // What ran while he was not looking, written where he can read it afterwards.
-function writeAwayReport({ request, done, stopped, at = new Date() }) {
+// A task that is still going writes the same file as it goes, so a machine that
+// sleeps, a lid that closes or an app that stops leaves a report behind that
+// says what ran and where it got to, instead of nothing at all.
+function writeAwayReport({
+  request,
+  done,
+  stopped,
+  running = false,
+  at = new Date(),
+}) {
   if (!reportsPath) return "";
   try {
     fs.mkdirSync(reportsPath, { recursive: true, mode: 0o700 });
     const away = require("./away");
     const file = path.join(reportsPath, away.name(at));
     const text = away.report(
-      { request, done, stopped, at: at.toISOString() },
+      { request, done, stopped, running, at: at.toISOString() },
       tr,
     );
     const staged = file + "." + randomUUID();
@@ -104,6 +113,23 @@ function writeAwayReport({ request, done, stopped, at = new Date() }) {
     return "";
   }
 }
+// The report so far, written again each time a step finishes. Nothing here is
+// read by the app; it exists for the morning after a task the machine stopped.
+let awaySoFar = null;
+function checkpointAway(plan) {
+  if (!awayTask || !plan) return;
+  awaySoFar = {
+    steps: Array.isArray(plan.steps) ? plan.steps.slice(0, 12) : [],
+    done: Math.max(0, Math.min(plan.done | 0, 12)),
+  };
+  writeAwayReport({
+    request: awayTask.request,
+    done: awaySoFar.steps.slice(0, awaySoFar.done),
+    running: true,
+    at: awayTask.at,
+  });
+}
+
 function notePlan(entry) {
   if (!planPath) return;
   try {
@@ -2198,7 +2224,9 @@ function finish(message, kind = "done") {
         stopped: lastRun?.why
           ? because(lastRun.why, lastRun.routes || [], planWords(tr))
           : "",
-        at: new Date(),
+        // The same file the checkpoints went to, so the finished report
+        // replaces them instead of leaving two.
+        at: awayTask.at,
       });
       if (file)
         end(
@@ -4544,7 +4572,14 @@ function planRun(input, token) {
     review: reviewing() || windowOnly.active || !!request?.readOnly,
     // The bar draws the plan while it runs, so the person sees the steps and
     // which one is happening rather than one line of status.
-    show: (plan) => ui("plan", plan),
+    show: (plan) => {
+      ui("plan", plan);
+      // The report he reads tomorrow is written while the task runs, not only
+      // when it ends.
+      try {
+        checkpointAway(plan);
+      } catch {}
+    },
     store: plans,
     token,
     tr,

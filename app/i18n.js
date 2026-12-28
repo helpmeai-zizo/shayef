@@ -730,6 +730,8 @@ const korean = {
     "사용하는 폴더와 프로그램을 내 말로 적어 둡니다.",
   "Finished. The report is saved at {path}.":
     "끝났습니다. 보고서 저장 위치: {path}",
+  "Still running when this was written.":
+    "이 보고서를 쓸 때 아직 실행 중이었습니다.",
   Updates: "업데이트",
   "Set up again": "다시 설정하기",
   "These happen right away, without your AI.": "AI 없이 바로 실행됩니다.",
@@ -1682,6 +1684,7 @@ const simplifiedChinese = {
   "The folders and programs you use, in your own words":
     "你用到的文件夹和程序，用你自己的话记下来。",
   "Finished. The report is saved at {path}.": "完成了。报告保存在 {path}。",
+  "Still running when this was written.": "写这份报告时还在进行。",
   Updates: "更新",
   "Set up again": "重新设置",
   "These happen right away, without your AI.": "这些会立即执行，无需 AI。",
@@ -2687,6 +2690,7 @@ const traditionalChinese = {
   "The folders and programs you use, in your own words":
     "你用到的資料夾和程式，用你自己的話記下來。",
   "Finished. The report is saved at {path}.": "完成了。報告儲存在 {path}。",
+  "Still running when this was written.": "寫這份報告時還在進行。",
   Updates: "更新",
   "Set up again": "重新設定",
   "These happen right away, without your AI.": "這些會立即執行，不需 AI。",
@@ -3739,6 +3743,7 @@ const arabic = {
   "The folders and programs you use, in your own words":
     "الفولدرات والبرامج اللي بتشتغل بيها، بكلامك انت.",
   "Finished. The report is saved at {path}.": "خلّص. التقرير اتحفظ في {path}",
+  "Still running when this was written.": "كان لسه شغال لما التقرير ده اتكتب.",
   Updates: "التحديثات",
   "Set up again": "ظبط تاني",
   "These happen right away, without your AI.":

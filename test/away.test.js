@@ -121,3 +121,16 @@ test("a task leaves a report when he was away, or when it simply ran long", () =
   assert.equal(away.leave({ idle: 12, ms: 20000 }), "");
   assert.equal(away.leave(), "");
 });
+
+test("a report written while the task is still going says so", () => {
+  const text = away.report({
+    request: "جهز فيديو النهاردة",
+    done: [{ action: "click", target: "Edit" }],
+    running: true,
+    at: "2026-12-26T23:10:00.000Z",
+  });
+  assert.match(text, /Still running when this was written\./);
+  // A finished task never carries that line, so the two cannot be confused.
+  const done = away.report({ request: "افتح الملف", done: [] });
+  assert.doesNotMatch(done, /Still running/);
+});

@@ -21,7 +21,10 @@ function line(value, limit = 200) {
 // labels are the same words every other sentence uses, and the values are
 // filled the same way; the stop itself arrives already worded, because the
 // sentence that explains it is the one the app shows on screen.
-function report({ request, done = [], stopped = "", at } = {}, say = plain) {
+function report(
+  { request, done = [], stopped = "", running = false, at } = {},
+  say = plain,
+) {
   const rows = [
     say("Request: {request}", { request: line(request) }),
     say("When: {when}", { when: line(at || new Date().toISOString(), 40) }),
@@ -42,7 +45,11 @@ function report({ request, done = [], stopped = "", at } = {}, say = plain) {
   rows.push(
     stopped
       ? say("Stopped: {why}", { why: line(stopped, 240) })
-      : say("Stopped: no, it finished"),
+      : running
+        ? // Written while the task was still going. If this is the last line
+          // he reads, the machine slept or the app stopped before it finished.
+          say("Still running when this was written.")
+        : say("Stopped: no, it finished"),
   );
   return rows.join("\n");
 }
