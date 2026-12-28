@@ -38,8 +38,12 @@ test("the list reads in his order, with the app and his own words", () => {
   const entries = [
     [
       cache.key("جهز فيديو النهاردة", { app: "Explorer", title: "Daily" }),
-      { steps: [1, 2] },
+      // A plan saved by this build keeps the sentence he said, because the key
+      // is folded and a list of his own sentences must not be.
+      { steps: [1, 2], request: "جهز فيديو النهاردة" },
     ],
+    // An older entry has no sentence in it, and the key still holds his words
+    // exactly as he typed them, so that is what the list shows.
     [cache.key("افتح بريمير", { app: "", title: "" }), { steps: [1] }],
   ];
   const rows = learned.rows(entries);
