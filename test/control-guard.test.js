@@ -1013,7 +1013,9 @@ test("an ordinary click or an already selected tab can still settle early", asyn
       target: { control },
     });
     assert.equal(guard.takeFrame().frame, "changed");
-    assert.equal(elapsed, 200);
+    // Two looks: the first 25 ms after the step, because the look itself is
+    // most of what the app needs to react, and the second 100 ms later.
+    assert.equal(elapsed, 125);
   }
 });
 

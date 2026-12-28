@@ -1545,7 +1545,12 @@ class Guard {
       let quiet = 0,
         moved = looking && turned();
       for (let i = 0; i < rounds; i++) {
-        await this.delay(100);
+        // The look itself takes time: a full read of the screen is 100 ms or
+        // more, which is most of what an app needs to react. Waiting a full
+        // 100 ms before the first look was paying for that twice. A look that
+        // is too early is not a wrong answer: it only means the next round
+        // waits as before, and `same` is still corrected by the reads after it.
+        await this.delay(i === 0 ? 25 : 100);
         signal.throwIfAborted();
         const last = frame,
           from = at;
