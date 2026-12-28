@@ -207,3 +207,48 @@ test("a request in his words reaches the model with his own folder", async () =>
   );
   assert.match(sent, /This request names: folder «فيديوهات النهاردة»/);
 });
+
+test("a request in Arabic finds the folder the machine names in English", () => {
+  let mine = profile.add(empty, "folder", {
+    name: "Videos",
+    path: "C:\\Users\\Mazen\\Videos",
+  });
+  mine = profile.add(mine, "folder", {
+    name: "Reports",
+    path: "C:\\Reports",
+  });
+  // «فيديو» and «Videos» are the same work, and so are «صور» and «Pictures».
+  assert.equal(
+    profile.resolve(mine, "جهز فيديو النهاردة")[0].path,
+    "C:\\Users\\Mazen\\Videos",
+  );
+  const pictures = profile.add(empty, "folder", {
+    name: "Pictures",
+    path: "C:\\Users\\Mazen\\Pictures",
+  });
+  assert.equal(
+    profile.resolve(pictures, "رتّب الصور")[0].path,
+    "C:\\Users\\Mazen\\Pictures",
+  );
+  // A request about nothing he saved finds nothing, and adds no guess.
+  assert.deepEqual(profile.resolve(mine, "افتح الإعدادات"), []);
+});
+
+test("a name he actually said beats another folder of the same kind of work", () => {
+  let mine = profile.add(empty, "folder", {
+    name: "Videos",
+    path: "C:\\Videos",
+  });
+  mine = profile.add(mine, "folder", {
+    name: "فيديوهات النهاردة",
+    path: "C:\\Users\\Mazen\\Videos\\Daily",
+  });
+  // Both are the same kind of work, and he said one of them by name.
+  assert.equal(
+    profile.resolve(mine, "افتح فيديوهات النهاردة")[0].path,
+    "C:\\Users\\Mazen\\Videos\\Daily",
+  );
+  // Saying only the kind of work still finds both, so the planner can choose
+  // from the whole list rather than from one guess.
+  assert.equal(profile.resolve(mine, "جهز فيديو").length, 2);
+});

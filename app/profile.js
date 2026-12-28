@@ -102,23 +102,56 @@ function words(one) {
   return [...new Set(all.filter(Boolean))];
 }
 
+// His work, under the two names the machine keeps for it: he asks in Arabic for
+// a folder that is called «Videos» on disk. Only the words for his own work are
+// here, and a name that matches exactly always wins over one of these.
+const alike = new Map();
+for (const [id, names] of [
+  ["video", ["فيديو", "فيديوهات", "video", "videos", "movie", "movies"]],
+  ["photo", ["صوره", "صور", "photo", "photos", "picture", "pictures", "image"]],
+  ["document", ["مستند", "مستندات", "document", "documents", "docs"]],
+  ["download", ["تحميل", "تحميلات", "download", "downloads"]],
+  ["project", ["مشروع", "مشاريع", "project", "projects"]],
+  ["sound", ["صوت", "موسيقي", "music", "audio", "sound"]],
+  ["screen", ["سكرين", "screenshot", "screenshots"]],
+  ["work", ["شغل", "work"]],
+])
+  for (const name of names) alike.set(plain(name), id);
+
 // Which of his folders and programs the request is about, best match first. A
 // longer word that appears in the request beats a shorter one.
 function resolve(profile, request) {
   const said = plain(request);
   const found = [];
   if (!said) return found;
+  const asked = new Set(said.split(" "));
+  // The kinds of work the request names, whatever the script it names them in.
+  const about = new Set(
+    [...asked].map((word) => alike.get(word)).filter((id) => id !== undefined),
+  );
   for (const kind of ["folders", "programs"]) {
     for (const one of profile?.[kind] || []) {
+      let match = null;
       for (const word of words(one)) {
         const short = word.replace(/ /g, "").length < 3;
         // «في» is a preposition in most sentences, so a short word only counts
         // as a word of its own, never as a piece of a longer one.
-        if (short && !said.split(" ").includes(word)) continue;
+        if (short && !asked.has(word)) continue;
         if (!said.includes(word)) continue;
-        found.push({ ...one, word, score: word.length });
+        match = { ...one, word, score: word.length };
         break;
       }
+      // Nothing matched by name, so try the work itself: a folder called
+      // «Videos» is what he means when he says «فيديو».
+      if (!match && about.size) {
+        const shared = [
+          ...new Set(words(one).flatMap((word) => word.split(" "))),
+        ].filter((token) => about.has(alike.get(token)));
+        // Always below a name he actually said, which scores by its length.
+        if (shared.length)
+          match = { ...one, word: shared[0], score: shared.length };
+      }
+      if (match) found.push(match);
     }
   }
   return found.sort((a, b) => b.score - a.score);
